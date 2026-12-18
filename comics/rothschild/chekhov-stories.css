@@ -1,0 +1,127 @@
+.chekhov-edition {
+  --story-card: #302129;
+  --story-ink: #f5e8e3;
+  --story-edge: #8d656b;
+  --story-accent: #ecc3b6;
+}
+.chekhov-edition[data-reading-theme="light"] {
+  --story-card: #f3e5d7;
+  --story-ink: #30211f;
+  --story-edge: #b89381;
+  --story-accent: #734f44;
+}
+.chekhov-edition[data-reading-theme="light"]:not(.medium-reader) {
+  background: #e7d8ca;
+  color: #30211f;
+}
+.chekhov-edition:not(.medium-reader) .cover {
+  background: var(--story-card);
+  color: var(--story-ink);
+}
+.chekhov-edition:not(.medium-reader) .cover-copy p,
+.chekhov-edition:not(.medium-reader) .reading-intro { color: var(--story-accent); }
+.chekhov-edition .reading-intro {
+  width: min(calc(100% - 24px),790px);
+  margin: 0 auto 1.4rem;
+  font: .94rem/1.55 system-ui,sans-serif;
+}
+.chekhov-edition .reading-intro p { margin: .4rem 0; }
+.story-frames { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; }
+.story-frame {
+  position: relative; margin: 0; overflow: hidden; min-width: 0;
+  color: var(--story-ink); background: var(--story-card); border: 1px solid var(--story-edge);
+  border-radius: .32rem;
+}
+.story-frame:first-child, .story-frame:last-child { grid-column: 1 / -1; }
+.story-image-wrap { position: relative; }
+.story-art, .chekhov-edition .cover-art, .chekhov-edition .key-illustration .story-art {
+  display: block; min-height: 0; height: auto; aspect-ratio: 3/2;
+  background: var(--story-art) var(--panel-x,0%) var(--panel-y,0%) / 200% 200% no-repeat;
+}
+.chekhov-edition .cover-art { align-self: center; width: 100%; aspect-ratio: 1; min-height: 0; }
+.story-frame h3 {
+  margin: 0 0 .45rem; color: var(--story-accent); font: 600 .81rem/1.3 system-ui,sans-serif;
+}
+.story-frame figcaption { padding: .8rem clamp(.8rem,2.4vw,1.3rem); }
+.story-caption { margin: 0; font: 1.05rem/1.55 Georgia,serif; text-wrap: pretty; }
+.story-lines {
+  position: absolute; inset: auto .65rem .8rem; display: flex; justify-content: space-between;
+  align-items: flex-end; gap: .65rem; pointer-events: none;
+}
+.story-line {
+  position: relative; max-width: 83%; padding: .4rem .67rem; border: 1px solid #6a4543;
+  border-radius: .8rem; color: #38252a; background: #ffefe2; margin: 0;
+  font: clamp(.85rem,2.5vw,1.05rem)/1.24 Georgia,serif;
+}
+.story-line::after {
+  content: ""; position: absolute; left: 19%; top: -9px; width: 15px; height: 10px;
+  background: #ffefe2; clip-path: polygon(0 100%,25% 0,100% 100%);
+}
+.story-line:nth-child(even) { margin-left: auto; }
+.story-line:nth-child(even)::after { left: auto; right: 19%; transform: scaleX(-1); }
+.story-line small { display: block; color: #7a4b49; margin-bottom: .12rem; font: 600 .65rem/1.1 system-ui,sans-serif; }
+.story-frames + .reading-quiz { margin-top: 1.25rem; }
+.chekhov-edition .story-final-art { max-width: 26rem; margin: 0 auto 1rem; border-radius: .35rem; }
+.chekhov-edition:not(.medium-reader)[data-reading-theme="light"] .contents { background: #f3e5d7; }
+.chekhov-edition .finale-progress { width: fit-content; padding: .5rem .7rem; border-radius: .4rem; background: #30241d; }
+.chekhov-edition .original-text .act-heading { font-weight: 700; }
+@media (max-width: 520px) {
+  .story-frames { grid-template-columns: 1fr; }
+  .chekhov-edition .cover { grid-template-columns: 1fr; }
+  .chekhov-edition .cover-art { clip-path: none; aspect-ratio: 3/2; }
+}
+.story-image-wrap { overflow: hidden; }
+.story-image-wrap > .comic-inset {
+  position: absolute; z-index: 1; top: .7rem; right: .7rem;
+  width: 30%; height: auto; aspect-ratio: 1.1;
+  background: #593841;
+  padding: 2px;
+  clip-path: polygon(12% 0,100% 0,100% 100%,0 100%);
+}
+.comic-inset .story-art {
+  width: 100%; height: 100%; aspect-ratio: auto;
+  clip-path: polygon(12% 0,100% 0,100% 100%,0 100%);
+}
+.story-image-wrap .story-lines { z-index: 2; }
+.story-image-wrap .inset-left { left: .7rem; right: auto; clip-path: polygon(0 0,100% 0,88% 100%,0 100%); }
+.story-image-wrap .inset-left .story-art { clip-path: polygon(0 0,100% 0,88% 100%,0 100%); }
+.story-frame:nth-child(2) { border-radius: .32rem 1.05rem .32rem .32rem; }
+.story-frame:nth-child(3) { border-radius: 1.05rem .32rem .32rem .32rem; }
+.story-art.story-sheet-six, .cover-art.story-sheet-six, .chekhov-edition .key-illustration .story-art.story-sheet-six {
+  aspect-ratio: 1;
+  background-size: 300% 200%;
+}
+.short-story-frames { grid-template-columns: minmax(0,1fr); gap: .55rem; }
+.short-story-frames .story-frame:nth-child(even) { margin-left: clamp(.5rem,5vw,3rem); }
+.short-story-frames .story-frame:nth-child(odd) { margin-right: clamp(.5rem,5vw,3rem); }
+.medium-reader[data-layout="notes"] .chapter ~ .chapter .key-illustration { display: none; }
+
+.comic-spread { align-items: start; gap: clamp(.85rem, 3vw, 1.65rem); }
+.comic-spread .story-frame { grid-column: auto; border-radius: .32rem; }
+.comic-spread .spread-lead { grid-column: 1 / -1; width: min(100%, 38rem); }
+.comic-spread .spread-insert { border: 2px solid var(--story-edge); }
+.comic-spread .spread-insert .story-image-wrap {
+  clip-path: polygon(3% 0, 100% 0, 97% 100%, 0 100%);
+}
+.panel-voices,
+body:is([data-work="dog"], [data-work="sisters"]) .story-lines {
+  position: static; grid-column: 1 / -1; display: flex; flex-wrap: wrap;
+  justify-content: space-between; gap: .65rem; padding: .8rem .7rem .18rem;
+  pointer-events: auto;
+}
+.panel-voices .story-line { max-width: min(94%, 38ch); }
+.panel-voices .story-line + .story-line { margin-inline-start: auto; }
+body:is([data-work="dog"], [data-work="sisters"]) .story-image-wrap:has(> .comic-inset) {
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(4.5rem,24%); align-items: end;
+}
+body:is([data-work="dog"], [data-work="sisters"]) .story-image-wrap > .comic-inset {
+  position: static; width: calc(100% + .35rem); margin-inline-start: -.35rem;
+}
+@media (min-width: 641px) {
+  .comic-spread .story-frame:nth-child(even) { margin-top: 1.25rem; }
+  .comic-spread .spread-insert { transform: rotate(-1.25deg); }
+}
+@media (max-width: 640px) {
+  .comic-spread { grid-template-columns: minmax(0, 1fr); }
+  .comic-spread .spread-insert { margin-inline-start: max(.5rem, 4vw); }
+}

@@ -1,0 +1,42 @@
+.reading-toolbar { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; margin:0 0 1.3rem; padding:.75rem; border:1px solid #aa805d80; border-radius:8px; background:#2b211b; color:#fff1d7; }
+.reading-toolbar button,.reading-dialog button,.reading-add-note { min-height:44px; padding:.5rem .75rem; border:1px solid #b78a5b; border-radius:8px; background:#392a20; color:#fff1d7; font:500 .9rem/1.4 system-ui,sans-serif; cursor:pointer; }
+.reading-toolbar p { flex:0 0 100%; margin:0; font:.85rem/1.4 system-ui,sans-serif; color:#ffd393; }
+.reading-toolbar p:empty { display:none; }
+.reading-dialog { width:min(92vw,560px); max-height:85dvh; padding:1.4rem; border:1px solid #b78a5b; border-radius:12px; color:#fff1d7; background:#261e19; overflow:auto; }
+.reading-dialog::backdrop { background:#0b080bd6; }
+.reading-dialog h2 { font:400 1.7rem/1.2 Georgia,serif; }
+.reading-dialog p { line-height:1.55; }
+.reading-dialog label { display:grid; gap:.4rem; margin:.9rem 0; }
+.reading-dialog :is(select,textarea) { width:100%; min-height:44px; background:#171310; color:#fff1d7; border:1px solid #b78a5b; border-radius:7px; padding:.65rem; font:1rem/1.5 system-ui,sans-serif; }
+.reading-dialog textarea { resize:vertical; }
+.reading-dialog article { border-top:1px solid #aa805d80; padding-block:1rem; }
+.reading-dialog article p { white-space:pre-wrap; overflow-wrap:anywhere; }
+.reading-dialog article button { margin-right:.6rem; }
+.reading-dialog blockquote { margin:.7rem 0; border-left:2px solid #f7bd63; padding-left:.75rem; font:1rem/1.6 Georgia,serif; }
+.reading-dialog .close-reading-dialog {
+  float: right; display: grid; place-items: center;
+  inline-size: 44px; block-size: 44px; padding: 0;
+  font-size: 1.25rem; line-height: 1;
+}
+.reading-add-note { position:fixed; z-index:20; bottom:1rem; right:1rem; background:#ffd393; color:#251b16; box-shadow:0 3px 20px #0008; }
+.original-paragraph mark { background:#eac48b; color:#30251d; cursor:pointer; border-bottom:2px solid #ad6c2c; }
+[data-reading-theme="dark"] .original-paragraph mark { background:#674523; color:#fff1d7; }
+[data-reading-theme="light"].medium-reader .medium-layout { background:#f2e5cf; color:#30251d; }
+.reading-dialog [hidden], .reading-add-note[hidden] { display:none !important; }
+.reading-toolbar { position:sticky; top:5.25rem; z-index:7; box-shadow:0 6px 16px #100b1350; }
+html:has(.reading-toolbar) { scroll-padding-top:13rem; }
+.reading-source-toggle {
+  min-height: 44px; padding: .5rem .75rem; border: 1px solid #b78a5b; border-radius: 8px;
+  background: #392a20; color: #fff1d7; font: 500 .9rem/1.4 system-ui,sans-serif; cursor: pointer;
+}
+.reading-source-dialog a { color: #ffe2af; }
+#reading-clear-bookmark { background: transparent; }
+body[data-work="violin"][data-reading-theme="light"]:not(.medium-reader) {
+  background: #e7d8ca; color: #30211f; --line: #b89381;
+}
+body[data-work="violin"][data-reading-theme="light"]:not(.medium-reader) :is(.cover,.continuation,.contents) {
+  background: #f3e5d7; color: #30211f;
+}
+body[data-work="violin"][data-reading-theme="light"]:not(.medium-reader) :is(.cover-copy p,.speaker,.narration,.attribution) {
+  color: #523630;
+}

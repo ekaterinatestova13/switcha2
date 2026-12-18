@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101523">
+  <meta name="bookmark-service-url" content="">
+  <meta name="bookmark-publishable-key" content="">
+  <meta name="description" content="Свеча — литературный спиритический сеанс. Зажги свечу, услышь голос из прошлого и проживи один вечер с писателем.">
+  <title>Свеча — литературный сеанс</title>
+  <link rel="preload" href="assets/ritual-lit.jpg" as="image">
+  <link rel="stylesheet" href="style.css?v=edition-6">
+  <script defer src="episode.js?v=edition-3"></script>
+  <script defer src="authors.js?v=books4"></script>
+  <script defer src="culture.js?v=books3"></script>
+  <script defer src="readings.js?v=books3"></script>
+  <script defer src="mayakovsky.js?v=books3"></script>
+  <script defer src="walks.js?v=edition-4"></script>
+  <script defer src="biographies.js?v=biography-reading4"></script>
+  <script defer src="fortunes.js?v=chekhov-complete1"></script>
+  <script defer src="sound.js?v=books3"></script>
+  <script defer src="settings.js?v=reading5"></script>
+  <script defer src="workshop.js?v=edition-6"></script>
+  <script defer src="scene.js?v=edition-5"></script>
+  <script defer src="bookmark-account.js?v=2"></script>
+</head>
+<body>
+  <audio id="maya-reading" preload="none" hidden></audio>
+  <audio id="voice-preview" src="assets/voice-preview.wav" preload="none" hidden></audio>
+  <audio id="music-preview" src="assets/score-chekhov.wav" preload="none" loop hidden></audio>
+  <audio id="background-music" preload="none" loop hidden></audio>
+  <audio id="violin-audio" src="assets/bach-adagio.ogg" preload="none" hidden></audio>
+  <audio id="opening-audio" src="assets/violin-opening-male.wav" preload="none" hidden></audio>
+  <section class="opening" id="opening" aria-label="Начало сеанса">
+    <button type="button" class="tool-button opening-settings" data-open-settings aria-label="Настройки" aria-haspopup="dialog" title="Настройки">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 3h4l.5 2.4 1.8 1 2.3-.8 2 3.4-1.8 1.6v2.1l1.8 1.7-2 3.4-2.3-.8-1.8 1-.5 2.5h-4l-.5-2.5-1.8-1-2.3.8-2-3.4L5.2 13v-2.1L3.4 9.2l2-3.4 2.3.8 1.8-1z"/>
+            <circle cx="12" cy="12" r="2.8"/>
+          </svg>
+        </button>
+    <h1 class="opening-title"><img class="wordmark-art" src="assets/wordmark.svg" alt="Свеча" width="284" height="87"></h1>
+    <div class="opening-art" aria-hidden="true">
+      <img src="assets/opening-noir.jpg" alt="" width="1136" height="1420" fetchpriority="high">
+      <span class="opening-halo"></span>
+      <span class="opening-flame"></span>
+    </div>
+    <div class="opening-invitation">
+      <p class="location">Литературный спиритический сеанс</p>
+      <button type="button" class="opening-enter" id="enter">Зажечь свечу</button>
+      <div class="opening-options">
+        <div class="opening-level">
+          <label for="opening-level">Глубина игры</label>
+          <select id="opening-level" data-level>
+            <option value="easy">Легко</option><option value="medium">Вдумчиво</option><option value="deep">С полями</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </section>
+  <header class="top" id="top" hidden>
+    <div class="top-inner">
+      <a class="brand" href="./" aria-label="В самое начало" title="В самое начало"><img class="wordmark-art" src="assets/wordmark.svg" alt="Свеча" width="284" height="87"></a>
+      <div class="episode" aria-live="polite">
+        <a id="episode-name">Вход в сеанс</a>
+        <span id="episode-place">Стол сеанса</span>
+      </div>
+      <div class="session-progress">
+        <ol class="candles" id="candles" aria-label="Свечи сеанса">
+          <li class="candle" data-state="waiting" aria-label="Первая свеча не горит"><span class="candle-wax"></span><span class="candle-light"></span></li>
+          <li class="candle" data-state="waiting" aria-label="Вторая свеча не горит"><span class="candle-wax"></span><span class="candle-light"></span></li>
+          <li class="candle" data-state="waiting" aria-label="Третья свеча не горит"><span class="candle-wax"></span><span class="candle-light"></span></li>
+        </ol>
+      </div>
+      <div class="game-tools" aria-label="Управление игрой">
+        <button type="button" data-arrow-only class="tool-button" id="scene-back" aria-label="Назад" title="Назад"><svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+        <button type="button" class="tool-button" id="open-notes" aria-label="Что было на самом деле" title="Что было на самом деле" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v14M3 5c4-1 7 0 9 2 2-2 5-3 9-2v13c-4-1-7 0-9 2-2-2-5-3-9-2z"/></svg>
+        </button>
+        <button type="button" class="tool-button" id="music-info" aria-label="Музыка сеанса" title="Музыка сеанса" hidden>♫</button>
+        <button type="button" class="tool-button" id="end-session" aria-label="Завершить сеанс" title="Завершить сеанс"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5H5v14h7m-2-7h10m-4-4 4 4-4 4"/></svg></button>
+        <button type="button" class="tool-button" id="sound" aria-label="Звук" aria-pressed="true" title="Выключить звук">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3z"/>
+            <path class="audio-on" d="M16 9a4 4 0 0 1 0 6m2.5-8a7 7 0 0 1 0 10"/>
+            <path class="audio-off" d="m16 10 5 5m0-5-5 5"/>
+          </svg>
+        </button>
+        <button type="button" class="tool-button" id="open-settings" aria-label="Настройки" aria-haspopup="dialog" title="Настройки">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 3h4l.5 2.4 1.8 1 2.3-.8 2 3.4-1.8 1.6v2.1l1.8 1.7-2 3.4-2.3-.8-1.8 1-.5 2.5h-4l-.5-2.5-1.8-1-2.3.8-2-3.4L5.2 13v-2.1L3.4 9.2l2-3.4 2.3.8 1.8-1z"/>
+            <circle cx="12" cy="12" r="2.8"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <dialog class="settings" id="settings" aria-labelledby="settings-title">
+    <div class="settings-top">
+      <h2 id="settings-title">Настройки</h2>
+      <form method="dialog">
+        <button type="submit" class="tool-button" aria-label="Закрыть настройки" title="Закрыть" autofocus>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18"/>
+          </svg>
+        </button>
+      </form>
+    </div>
+    <fieldset class="audio-settings">
+      <legend>Звук</legend>
+      <label class="mixer-toggle"><input id="mixer-sound" type="checkbox"> Весь звук</label>
+      <p class="level-help">Передвинь ползунок, чтобы услышать пример.</p>
+      <label class="setting-row" for="voice-volume">Рассказчик <output id="voice-value" for="voice-volume"></output></label>
+      <input id="voice-volume" class="volume" type="range" min="0" max="100" data-mix="voice">
+      <label class="setting-row" for="ambient-volume">Море и ветер <output id="ambient-value" for="ambient-volume"></output></label>
+      <input id="ambient-volume" class="volume" type="range" min="0" max="100" data-mix="ambient">
+      <label class="setting-row" for="nature-volume">Птицы и шелест листьев <output id="nature-value" for="nature-volume"></output></label>
+      <input id="nature-volume" class="volume" type="range" min="0" max="100" data-mix="nature">
+      <label class="setting-row" for="effects-volume">Шаги, бумага и стук <output id="effects-value" for="effects-volume"></output></label>
+      <input id="effects-volume" class="volume" type="range" min="0" max="100" data-mix="effects">
+      <label class="setting-row" for="music-volume">Музыка <output id="music-value" for="music-volume"></output></label>
+      <input id="music-volume" class="volume" type="range" min="0" max="100" data-mix="music">
+    </fieldset>
+    <fieldset class="difficulty-options">
+      <legend>Глубина игры</legend>
+      <div class="depth-buttons">
+        <label><input type="radio" name="depth" value="easy" data-level><span>Легко</span></label>
+        <label><input type="radio" name="depth" value="medium" data-level><span>Вдумчиво</span></label>
+        <label><input type="radio" name="depth" value="deep" data-level><span>С полями</span></label>
+      </div>
+      <p class="level-help" data-level-help></p>
+    </fieldset>
+    <label class="setting-row">Тема чтения <select id="reading-theme-main"><option value="light">Светлая</option><option value="dark">Тёмная</option></select></label>
+  </dialog>
+
+  <dialog class="settings" id="session-guide" aria-labelledby="guide-title">
+    <div class="settings-top"><h2 id="guide-title">Как проходит ночь</h2><form method="dialog"><button class="tool-button" aria-label="Закрыть подсказку">×</button></form></div>
+    <ol class="guide-steps">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg><div><h3>Выбери маршрут</h3><p>После вызова откроется карта писателя. Можно осмотреть несколько мест или сразу пойти к нему домой.</p></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 20 1-5L16 4l4 4L9 19zm10-14 4 4M4 20h15"/></svg><div><h3>Познакомься с автором</h3><p>Постучи, познакомься с писателем и выбери книгу. «Легко» открывает комикс, «Вдумчиво» — текст, «С полями» — текст с твоими заметками.</p></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 19h20M6 16a6 6 0 0 1 12 0M12 3v3M4 8l2 2m14-2-2 2"/></svg><div><h3>Дождись рассвета</h3><p>В книге три части с вопросами. После каждой пройденной части гаснет свеча. В конце можно открыть предсказание из книги.</p></div></li>
+    </ol>
+  </dialog>
+
+  <dialog class="settings notes" id="notes" aria-labelledby="notes-title">
+    <div class="settings-top">
+      <h2 id="notes-title" tabindex="-1">Что было на самом деле</h2>
+      <form method="dialog"><button class="tool-button" aria-label="Закрыть заметки" autofocus>×</button></form>
+    </div>
+    <p class="location" id="notes-context"></p>
+    <p id="notes-text"></p>
+    <ul class="fact-list" id="notes-facts" hidden></ul>
+    <blockquote id="notes-quote" hidden></blockquote>
+    <div class="references">
+      <a id="notes-source" class="choice" data-arrow-link href="#" target="_blank" rel="noopener">Открыть источник<svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
+      <a id="notes-date" class="choice" href="#" target="_blank" rel="noopener" hidden>Как датируется текст</a>
+      <button class="choice" type="button" data-human>Неожиданно</button>
+      <button id="notes-biography" class="choice" type="button" data-biography>Биография автора</button>
+      <a id="notes-music" class="choice" data-arrow-link href="https://commons.wikimedia.org/wiki/File:J._S._Bach_%E2%80%93_Violin_Sonata_No.1_in_G_minor,_BWV_1001,_I._Adagio.ogg" target="_blank" rel="noopener" hidden>Музыка сцены · Бах, Adagio (CC0)<svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
+    </div>
+    <div class="references book-downloads" id="book-downloads" hidden>
+      <a class="choice" id="book-epub" download>Скачать EPUB</a>
+      <a class="choice" id="book-txt" download>Скачать TXT</a>
+    </div>
+    <div class="references book-downloads"><a class="choice" id="external-book" target="_blank" rel="noopener" hidden></a></div>
+  </dialog>
+
+  <dialog class="settings notes biography" id="biography" aria-labelledby="biography-title">
+    <div class="settings-top">
+      <h2 id="biography-title">Антон Чехов</h2>
+      <form method="dialog"><button class="tool-button" aria-label="Закрыть биографию" autofocus>×</button></form>
+    </div>
+    <header class="biography-hero">
+      <figure><img id="biography-portrait" width="216" height="270" alt=""><figcaption id="biography-portrait-credit" hidden><a href="https://commons.wikimedia.org/wiki/File:1898._%D0%90%D0%BD%D1%82%D0%BE%D0%BD_%D0%A7%D0%B5%D1%85%D0%BE%D0%B2.jpg" target="_blank" rel="noopener">Архивная фотография, 1898</a></figcaption></figure>
+      <div><p class="location" id="biography-years"></p><h3 id="biography-subtitle"></h3><p id="biography-intro"></p></div>
+    </header>
+    <article class="biography-reading" id="biography-reading" aria-label="Биография"></article>
+    <details class="biography-sources">
+      <summary>Источники биографии</summary>
+      <ul id="biography-sources"></ul>
+    </details>
+    <div class="biography-actions">
+      <button type="button" class="primary" id="biography-books">Что почитаем?</button>
+    </div>
+  </dialog>
+
+  <dialog class="settings notes painting-view" id="painting-view" aria-labelledby="painting-title">
+    <div class="settings-top"><h2 id="painting-title">Мёртвый Христос в гробу</h2><form method="dialog"><button class="tool-button" aria-label="Закрыть картину">×</button></form></div>
+    <p>Ганс Гольбейн Младший · 1521–1522 · Художественный музей Базеля</p>
+    <details><summary>Посмотреть репродукцию</summary><img src="assets/holbein.jpg" alt="Длинная горизонтальная картина Гольбейна с телом Христа в гробнице"></details>
+    <p>Достоевский увидел картину в Базеле в 1867 году. В «Идиоте» с её копией встречается Мышкин в доме Рогожина.</p>
+    <a class="plain-action" data-arrow-link href="https://kunstmuseumbasel.ch/en/exhibitions/2021/holbein-and-dostojewski/texts" target="_blank" rel="noopener">Разбор картины и романа<svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
+  </dialog>
+
+  <dialog class="settings notes fortune" id="fortune" aria-labelledby="fortune-title">
+    <div class="settings-top"><h2 id="fortune-title">Предсказание из книги</h2><form method="dialog"><button class="tool-button" aria-label="Закрыть предсказание">×</button></form></div>
+    <p class="location" id="fortune-book"></p>
+    <aside class="fortune-random" id="fortune-random" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c0 6-4 10-10 10 6 0 10 4 10 10 0-6 4-10 10-10-6 0-10-4-10-10Z"/><circle cx="12" cy="12" r="2"/></svg>
+      <div><strong>Книжный жребий</strong><p>Доверься случаю. Свеча сама выберет одну из сверенных цитат из этой книги.</p></div>
+    </aside>
+    <p class="fortune-guide" id="fortune-guide"></p>
+    <form class="fortune-form" id="fortune-form">
+      <div class="fortune-coordinates" id="fortune-coordinates">
+        <label>Страница <select id="fortune-page"></select></label>
+        <label>Отсчёт <select id="fortune-direction"><option value="top">Сверху</option><option value="bottom">Снизу</option></select></label>
+        <label>Строка <select id="fortune-line"></select></label>
+        <p class="fortune-guide" id="fortune-position" aria-live="polite"></p>
+      </div>
+      <label class="fortune-recipient">Кому адресовать карточку? <input id="fortune-recipient" type="text" maxlength="28" placeholder="Имя или ник" autocomplete="off"></label>
+      <label>Какой вопрос ты задаёшь книге? <input id="fortune-question" type="text" maxlength="100" placeholder="Например, что мне стоит заметить?" autocomplete="off"></label>
+      <button class="primary" id="fortune-submit" type="submit">Открыть карточку</button>
+    </form>
+    <article class="fortune-card" id="fortune-card" hidden>
+      <canvas id="fortune-canvas" width="1080" height="1350" hidden></canvas>
+      <img id="fortune-image" width="1080" height="1350" alt="Карточка предсказания для публикации" hidden>
+      <p class="fortune-guide" id="fortune-export-status" role="status" hidden></p>
+      <div class="fortune-details">
+        <p class="location" id="fortune-author" tabindex="-1"></p>
+        <p class="fortune-guide" id="fortune-date"></p>
+        <p id="fortune-asked" hidden></p>
+        <blockquote id="fortune-text" aria-live="polite"></blockquote>
+        <p id="fortune-source"></p>
+        <p><a id="fortune-edition" class="plain-action" target="_blank" rel="noopener" hidden>Открыть текст издания</a></p>
+        <div class="fortune-actions">
+          <a class="primary" id="fortune-save" aria-disabled="true">Скачать JPEG</a>
+          <button class="choice" type="button" id="fortune-share" hidden>Поделиться</button>
+          <button class="choice" type="submit" form="fortune-form" id="fortune-redraw" hidden>Другой жребий</button>
+          <a data-arrow-link class="plain-action" id="fortune-link" target="_blank" rel="noopener">Читать о произведении<svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
+        </div>
+      </div>
+    </article>
+  </dialog>
+
+  <dialog class="settings notes" id="author-picker" aria-labelledby="author-picker-title">
+    <div class="settings-top"><h2 id="author-picker-title">Кого позвать?</h2><form method="dialog"><button class="tool-button" aria-label="Закрыть выбор автора">×</button></form></div>
+    <div class="author-options" id="author-options"></div>
+  </dialog>
+
+  <dialog class="settings notes" id="music-dialog" aria-labelledby="score-title">
+    <div class="settings-top"><h2 id="score-title">Музыка сеанса</h2><form method="dialog"><button class="tool-button" aria-label="Закрыть">×</button></form></div>
+    <p id="score-copy"></p><button class="choice" type="button" data-open-settings>Громкость музыки</button>
+  </dialog>
+  <dialog class="settings bookmark-account" id="bookmark-account" aria-labelledby="bookmark-account-title">
+    <div class="settings-top">
+      <h2 id="bookmark-account-title">Твои закладки</h2>
+      <form method="dialog"><button class="tool-button" aria-label="Закрыть профиль">×</button></form>
+    </div>
+    <p>Подтверди почту, чтобы сохранить закладки из этого браузера в профиле.</p>
+    <form class="bookmark-account-form" id="bookmark-sign-in">
+      <label>Почта<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+      <label>Никнейм <small>При первом входе</small><input name="nickname" autocomplete="nickname" maxlength="40"></label>
+      <button class="primary" type="submit">Получить код</button>
+    </form>
+    <form class="bookmark-account-form" id="bookmark-verify" hidden>
+      <label>Код из письма<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required></label>
+      <button class="primary" type="submit">Подтвердить почту</button>
+      <button class="plain-action" type="button" id="bookmark-change-email">Изменить почту или запросить новый код</button>
+    </form>
+    <div id="bookmark-profile" hidden>
+      <p id="bookmark-profile-name"></p>
+      <div class="bookmark-profile-actions">
+        <button type="button" class="choice" id="sync-bookmarks">Синхронизировать закладки</button>
+        <button type="button" class="plain-action" id="bookmark-sign-out">Выйти из профиля</button>
+      </div>
+    </div>
+    <p id="bookmark-account-status" role="status"></p>
+  </dialog>
+  <dialog class="settings notes" id="human-story" aria-labelledby="human-title">
+    <div class="settings-top"><h2 id="human-title">Неожиданно</h2><form method="dialog"><button class="tool-button" aria-label="Закрыть">×</button></form></div>
+    <p class="location" id="human-author"></p>
+    <p id="human-context" class="human-context"></p>
+    <h3 id="human-fact-title"></h3><p id="human-copy" aria-live="polite"></p>
+    <a data-arrow-link class="plain-action" id="human-source" target="_blank" rel="noopener">Откуда мы знаем<svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
+    <div class="human-pagination"><button type="button" class="choice" id="human-next">Ещё неожиданное</button><span id="human-position" aria-live="polite"></span></div>
+  </dialog>
+
+  <main id="main" hidden>
+    <section class="experience" id="experience" data-phase="ritual" aria-label="Литературный сеанс">
+      <div class="stage">
+        <p class="scene-location" id="episode-step" hidden></p>
+        <div class="cabinet-intro">
+        <p class="room-task" id="room-task" hidden></p>
+        <button class="cabinet-clock" id="cabinet-clock" type="button" aria-label="Прослушать бой часов" hidden>
+          <span class="clock-case" aria-hidden="true">
+            <span class="room-clock"><i></i><b></b></span>
+            <span class="clock-pendulum"></span>
+          </span>
+          <span class="clock-reading"><span>Местное время</span><time id="cabinet-time"></time></span>
+        </button>
+        </div>
+        <div class="ritual-art" aria-hidden="true"></div>
+        <div class="atlas" inert aria-hidden="true">
+          <div class="map-art"></div>
+          <button type="button" class="map-place city" id="map-city"><span aria-hidden="true"></span>Ялта</button>
+          <button type="button" class="map-place dacha" id="map-dacha"><span aria-hidden="true"></span>Белая дача</button>
+          <div class="map-stops" id="map-stops"></div>
+        </div>
+        <div class="promenade-art" aria-hidden="true">
+          <div class="stop-art shore-art"></div><div class="stop-art pier-art"></div><div class="stop-art street-art"></div>
+          <div class="stop-art reverse-art"></div><div class="stop-art landing-art"></div>
+          <span class="shore-leaves"></span>
+        </div>
+        <div class="facade" aria-hidden="true"></div>
+        <div class="study" aria-hidden="true"></div>
+        <div class="guest-study" aria-hidden="true"></div>
+        <div class="cultural-view-art" aria-hidden="true"></div>
+        <div class="manuscript-world" aria-hidden="true"></div>
+        <div class="curtains" aria-hidden="true"></div>
+        <div class="light" aria-hidden="true"></div>
+        <div class="corridor-art" aria-hidden="true"></div>
+        <div class="scrim" aria-hidden="true"></div>
+
+        <section class="briefing" id="invocation" aria-labelledby="invocation-title" hidden>
+          <p class="location">Спиритический сеанс</p>
+          <h1 id="invocation-title" tabindex="-1">Кто услышит тебя?</h1>
+          <p>Огонь горит. Позови писателя из прошлого. Если кто-то ответит, свеча покажет дорогу к его дому.</p>
+          <button type="button" class="primary" id="call-author">Позвать писателя</button>
+          <p id="call-status" role="status"></p>
+        </section>
+
+        <section class="briefing" id="briefing" aria-labelledby="briefing-title" hidden>
+          <p class="location briefing-location"></p>
+          <h1 id="briefing-title" tabindex="-1">Кто-то откликнулся</h1>
+          <blockquote class="first-voice">
+            <p id="briefing-invitation">Заходите. Я ещё не сплю: сижу над черновиком.</p>
+            <footer id="briefing-signature"></footer>
+          </blockquote>
+          <p class="briefing-task" id="briefing-task" hidden></p>
+          <p class="briefing-rule">Выбери на карте прогулку или отправляйся к писателю. В кабинете можно познакомиться с ним и выбрать книгу.</p>
+          <button type="button" class="primary" id="meet">Открыть карту</button>
+          <div class="briefing-help">
+            <button type="button" class="plain-action icon-label" data-session-guide><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 19h20M6 16a6 6 0 0 1 12 0M12 3v3M4 8l2 2m14-2-2 2"/></svg>Как проходит ночь?</button>
+            <button type="button" class="plain-action" data-author-picker>Выбрать автора</button>
+          </div>
+        </section>
+        <section class="dialogue travel-card" id="map-visit" aria-labelledby="map-visit-title" hidden>
+          <p class="location" id="map-visit-address"></p>
+          <h2 id="map-visit-title" tabindex="-1"></h2>
+          <p id="map-visit-copy"></p>
+          <div class="travel-actions">
+            
+            <a data-arrow-link class="plain-action" id="map-visit-source" target="_blank" rel="noopener">Музейный источник<svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
+
+          </div>
+        </section>
+        <section class="dialogue travel-card" id="guest-room" aria-labelledby="guest-room-title" hidden>
+          <p class="location" id="guest-room-place"></p>
+          <h2 id="guest-room-title" tabindex="-1"></h2>
+          <p id="guest-room-copy"></p>
+          <div class="travel-actions" id="guest-objects"></div>
+
+
+        </section>
+        <div class="guest-hotspots" id="guest-hotspots" role="group" aria-label="Предметы в кабинете" hidden></div>
+          <aside class="room-detail guest-object-note" id="guest-object-note" aria-live="polite" hidden>
+            <p class="location" id="guest-object-title"></p>
+            <p id="guest-object-copy"></p>
+            <a data-arrow-link class="plain-action" id="guest-object-source" target="_blank" rel="noopener" hidden>Об экспонате<svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
+            <button type="button" class="plain-action" id="guest-object-painting" hidden>Открыть Гольбейна</button>
+            <button type="button" class="plain-action" id="close-guest-object">Назад к кабинету</button>
+          </aside>
+        <nav class="scene-dock" id="scene-dock" aria-label="Действия в сцене" hidden>
+          <button type="button" class="choice" id="scene-detail" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 11v5m0-8h.01"/></svg><span id="scene-detail-label">Детали места</span></button>
+          <button type="button" class="choice" data-human><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3c0 5-2 7-7 8 5 1 7 3 7 8 1-5 3-7 8-8-5-1-7-3-8-8Zm7 14v4m-2-2h4"/></svg><span>Неожиданно</span></button>
+          <button type="button" class="choice" data-biography><span aria-hidden="true">⌑</span><span>Биография</span></button>
+          <button type="button" class="choice" id="map-visit-back" aria-label="К карте" title="К карте" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg><span>К карте</span></button>
+          <button type="button" class="choice scene-dock-action" id="map-visit-action" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4h6v16h-6m-9-8h11m-4-4 4 4-4 4"/></svg><span></span></button>
+          <button type="button" class="choice scene-dock-action" id="knock" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h15M6 20V4h10v16m-3-8h.01m6-4 2-1m-2 5h3m-3 4 2 1"/></svg><span>Постучать</span></button>
+        </nav>
+        <section class="map-guide" id="map-guide" aria-labelledby="map-title" hidden>
+          <h2 id="map-title" tabindex="-1">Куда ведёт огонь?</h2>
+          <p id="map-period" class="location"></p>
+          <p>Выбери место на карте.</p>
+          <button type="button" class="plain-action icon-label" data-human><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M12 3c0 5-4 9-9 9 5 0 9 4 9 9 0-5 4-9 9-9-5 0-9-4-9-9Z"/></svg>Неожиданно</button>
+          <button type="button" class="plain-action icon-label" data-session-guide><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 19h20M6 16a6 6 0 0 1 12 0M12 3v3M4 8l2 2m14-2-2 2"/></svg>Как проходит ночь?</button>
+        </section>
+        <section class="shore-view" id="promenade" aria-label="Набережная Ялты" hidden>
+          <button type="button" id="shore-menu" class="shore-menu tool-button" aria-label="Детали набережной" title="Детали набережной" aria-controls="shore-card" aria-expanded="false">i</button>
+          <nav class="shore-navigation" aria-label="Маршрут по набережной">
+            <button type="button" data-arrow-only class="choice" id="shore-forward" aria-label="Следующая остановка"><svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
+            <span id="shore-dots" aria-hidden="true">● ○ ○</span>
+            <button type="button" data-arrow-only class="choice" id="shore-back" aria-label="Предыдущая остановка"><svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></button>
+            <button type="button" data-arrow-only class="choice" id="shore-turn" aria-label="Обернуться" title="Обернуться"><svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h10a5 5 0 0 1 0 10M4 10l5-5m-5 5 5 5"/></svg></button>
+          </nav>
+          <div class="dialogue travel-card" id="shore-card" hidden>
+          <div class="shore-progress"><span class="location" id="shore-progress">Ялта · Остановка 1 из 3</span></div>
+          <h2 id="promenade-title" tabindex="-1">У моря</h2>
+          <p id="shore-line"></p>
+          <div class="travel-actions shore-details" id="shore-details" aria-label="Детали остановки"></div>
+          <div class="travel-actions">
+            <button type="button" class="primary" id="shore-dacha">Пойти к Белой даче</button>
+            <button type="button" class="plain-action" id="shore-pier" hidden>Подойти к людям на пристани</button>
+            <button type="button" class="plain-action" id="back-map">Вернуться на карту</button>
+          </div>
+          </div>
+        </section>
+        <nav class="shore-navigation city-walk-navigation" id="city-walk-navigation" aria-label="Городская прогулка" hidden>
+          <button type="button" data-arrow-only class="choice" id="city-walk-next" aria-label="Идти вперёд" title="Идти вперёд"><svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
+          <span id="city-walk-position" aria-live="polite"></span>
+          <button type="button" data-arrow-only class="choice" id="city-walk-previous" aria-label="Шаг назад" title="Шаг назад"><svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></button>
+          <button type="button" data-arrow-only class="choice" id="city-walk-turn" aria-label="Обернуться" title="Обернуться"><svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h10a5 5 0 0 1 0 10M4 10l5-5m-5 5 5 5"/></svg></button>
+        </nav>
+        <section class="dialogue travel-card" id="grounds" aria-labelledby="grounds-title" hidden>
+          <p class="location">Белая дача · Сад</p>
+          <h2 id="grounds-title" tabindex="-1">Окно ещё горит</h2>
+          <p>В этом доме Чехов жил с матерью и сестрой. Здесь он работал над «Тремя сёстрами». За окном движется тень, будто тебя уже заметили.</p>
+          <div class="grounds-actions">
+            <button type="button" class="primary" id="enter-house">Переступить порог</button>
+            <button type="button" class="plain-action" id="return-yalta">Вернуться в Ялту</button>
+          </div>
+        </section>
+        <section class="dialogue travel-card" id="corridor" aria-labelledby="corridor-title" hidden>
+          <p class="location">Белая дача · Прихожая</p>
+          <h2 id="corridor-title" tabindex="-1">Свет в конце коридора</h2>
+          <p>Половицы отзываются под ногами. Дверь в кабинет приоткрыта.</p>
+          <button type="button" class="primary" id="enter-study">Войти в кабинет</button>
+        </section>
+        <div class="doorway-art" aria-hidden="true"></div>
+        <button type="button" class="stage-control" id="replay" hidden>Повторить вход</button>
+
+        <div class="comic" aria-hidden="true">
+          <div class="panel panel-pencil"></div>
+          <div class="panel panel-face"></div>
+        </div>
+
+        <section class="room-controls" id="room-controls" aria-label="Осмотреть кабинет" hidden>
+          <button type="button" class="object-hotspot pin-window" data-object="window" aria-label="Отодвинуть штору" data-label="Отодвинуть штору"></button>
+          <button type="button" class="object-hotspot pin-desk" data-object="desk" aria-label="Заглянуть за плечо" data-label="Заглянуть за плечо"></button>
+          <button type="button" class="object-hotspot pin-tea" data-object="tea" aria-label="Выпить чай" data-label="Выпить чай"></button>
+          <aside class="room-detail" id="room-detail" hidden>
+            <p class="location" id="room-detail-title"></p>
+            <p id="room-detail-copy"></p>
+            <blockquote id="room-detail-quote" hidden></blockquote>
+            <details class="room-sources" id="room-sources">
+              <summary>Источник</summary>
+              <a id="room-detail-source" class="plain-action" data-arrow-link href="#" target="_blank" rel="noopener"><span>Подробнее</span><svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
+              <button type="button" class="plain-action" id="close-room-sources">Закрыть источник</button>
+            </details>
+            <button type="button" class="plain-action" id="close-object">Назад к кабинету</button>
+          </aside>
+          <div class="room-prompt">
+            <p>Чехов сидит к тебе спиной. Осмотрись. Когда будешь готов, дай ему знать, что ты здесь.</p>
+          </div>
+        </section>
+
+        <section class="dialogue workbench" id="work-picker" aria-labelledby="work-picker-title" hidden>
+          <h2 id="work-picker-title" tabindex="-1">Что почитаем?</h2>
+          <p id="shelf-welcome">— Добрый вечер, голубчик. Рад, что заглянули. Вот, выбирайте.</p>
+          <button type="button" id="shelf-biography" class="plain-action" data-biography>Биография автора</button>
+          <p id="shelf-level-message" class="scene-note" role="status" hidden></p>
+          <div class="work-list" id="work-list"></div>
+        </section>
+
+        <section class="dialogue workbench" id="prologue" aria-labelledby="prologue-title" hidden>
+          <p class="location">Перед первой сценой</p>
+          <h2 id="prologue-title" tabindex="-1"></h2>
+          <p class="prologue-text" id="prologue-text"></p>
+          <div class="prologue-actions">
+            <button type="button" class="primary" id="enter-prologue">К первой сцене</button>
+            <button type="button" class="choice icon-label context-notes" data-context-notes><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v14M3 5c4-1 7 0 9 2 2-2 5-3 9-2v13c-4-1-7 0-9 2-2-2-5-3-9-2z"/></svg>Справка</button>
+          </div>
+        </section>
+
+        <section class="dialogue workbench manuscript-page" id="manuscript-page" aria-labelledby="manuscript-title" hidden>
+          <p class="location" id="manuscript-label">Рукопись · Строка из оригинала</p>
+          <h2 id="manuscript-title" tabindex="-1"></h2>
+          <blockquote id="manuscript-quote"></blockquote>
+          <button type="button" class="primary" id="enter-manuscript">Читать произведение</button>
+          <button type="button" class="plain-action" id="read-graphic-novel" hidden>Читать комикс</button>
+          <div class="manuscript-audio">
+            <button type="button" class="plain-action" id="hear-manuscript" hidden>Послушать начало</button>
+            <p class="scene-note" id="voice-note" role="status" hidden></p>
+          </div>
+        </section>
+
+        <dialog class="graphic-reader-dialog" id="graphic-reader" aria-labelledby="graphic-reader-title">
+          <header class="graphic-reader-bar">
+            <h2 id="graphic-reader-title">Скрипка Ротшильда</h2>
+            <button type="button" class="choice" id="reading-to-cabinet" aria-label="В кабинет">В кабинет</button>
+            <button type="button" class="choice" id="graphic-reader-scene">К игровой сцене</button>
+            <button type="button" class="choice" id="end-reading">Завершить сеанс</button>
+            <form method="dialog"><button class="tool-button" aria-label="Закрыть комикс">×</button></form>
+          </header>
+          <iframe title="Читать графический рассказ «Скрипка Ротшильда»"></iframe>
+        </dialog>
+
+        <section class="dialogue" id="quiet-ending" aria-labelledby="quiet-ending-title" hidden>
+          <p class="location">Рассвет</p>
+          <h2 id="quiet-ending-title" tabindex="-1">Сеанс завершён</h2>
+          <div class="ending-actions">
+            <button type="button" class="choice" id="quiet-restart">Начать новый сеанс</button>
+            <button type="button" class="choice" data-bookmark-account>Сохранить закладки</button>
+          </div>
+        </section>
+        <section class="dialogue workbench" id="workshop" aria-labelledby="work-title" hidden>
+          <div class="companion" id="companion" hidden>
+            <div class="companion-face" id="companion-face" role="img"></div>
+            <div class="companion-copy">
+              <p class="location" id="companion-name">Антон Чехов</p>
+              <p id="author-line" aria-live="polite"></p>
+              <button type="button" class="plain-action" id="maya-replay" hidden>Послушать ещё раз</button>
+            </div>
+            <div class="companion-object" role="img" aria-label="Яков"></div>
+          </div>
+          <p class="location" id="chapter-name"></p>
+          <h2 id="work-title" tabindex="-1"></h2>
+          <details class="miniature" id="miniature">
+            <summary>Посмотреть сцену</summary>
+            <p class="miniature-intro" id="miniature-intro" hidden></p>
+            <div class="miniature-frame" role="img" id="miniature-frame"></div>
+            <div class="miniature-caption">
+              <p id="miniature-line"></p>
+              <button type="button" class="plain-action" id="scene-sound"></button>
+            </div>
+          </details>
+          <p class="scene-note" id="work-context"></p>
+          <div class="author-reply" id="author-reply">
+            <button type="button" class="plain-action" id="ask-author">Спросить автора</button>
+            <button type="button" class="plain-action" data-context-notes>Что было на самом деле</button>
+            <button type="button" class="plain-action" id="scene-painting" hidden>Открыть Гольбейна</button>
+          </div>
+          <details class="original" id="original-details">
+            <summary>Строка из оригинала</summary>
+            <blockquote id="work-quote"></blockquote>
+            <p id="work-compare" hidden></p>
+          </details>
+          <p class="scene-note" id="branch-note" role="status" hidden></p>
+          <div id="editable">
+            <p class="edit-question" id="edit-question"></p>
+            <details class="hint" id="hint"><summary id="hint-title">Подсказка автора</summary><p id="hint-text"></p></details>
+            <div class="choices edit-options" id="edit-options"></div>
+            <details class="comparison" id="comparison" hidden>
+              <summary>Сравнить варианты</summary>
+              <table>
+                <thead><tr><th scope="col">Что изменить</th><th scope="col">Что изменится в сцене</th></tr></thead>
+                <tbody id="comparison-body"></tbody>
+              </table>
+            </details>
+          </div>
+          <div class="draft" id="draft" aria-live="polite" hidden>
+            <p id="draft-label" class="draft-label">Твой черновик</p>
+            <p id="draft-line"></p>
+            <p id="draft-effect"></p>
+          </div>
+          <nav class="edit-navigation" id="edit-navigation" aria-label="Выборы в сцене">
+            <button type="button" data-arrow-only id="previous-edit" aria-label="Предыдущий выбор"><svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+            <span id="edit-progress"></span>
+            <button type="button" data-arrow-only id="next-edit" aria-label="Следующий выбор"><svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+          </nav>
+          <button type="button" class="primary advance" id="advance" hidden>Сохранить сцену</button>
+          <details class="saved-draft" id="saved-draft" hidden><summary>Посмотреть свои правки</summary><ol id="saved-lines"></ol></details>
+          <section class="ending" id="ending" aria-label="Сеанс завершён" hidden>
+            <div class="ending-actions">
+              <button type="button" class="choice" id="reset" hidden>Начать новый сеанс</button>
+              <button type="button" class="primary" id="open-fortune" hidden>Открыть предсказание</button>
+            </div>
+            <aside class="bookmark-invitation" aria-labelledby="bookmark-invitation-title">
+              <h3 id="bookmark-invitation-title">Забери закладки с собой</h3>
+              <p>В этом браузере они сохраняются сами. С профилем можно продолжить чтение и на другом устройстве.</p>
+              <button type="button" class="choice" id="open-bookmark-account" data-bookmark-account>Сохранить закладки</button>
+            </aside>
+            <aside class="future-authors" aria-labelledby="future-title">
+              <p class="location">Скоро в подписке</p>
+              <h3 id="future-title">Кого позовём следующей ночью?</h3>
+              <ul class="future-silhouettes" id="future-track">
+                <li style="--preview-bust: url(assets/future-socrates.jpg)"><span>Сократ<small>Скоро</small></span></li>
+                <li style="--preview-bust: url(assets/future-dante.jpg)"><span>Данте<small>Скоро</small></span></li>
+                <li style="--preview-bust: url(assets/future-shakespeare.jpg)"><span>Шекспир<small>Скоро</small></span></li>
+                <li class="in-game" style="--preview-bust: url(assets/chekhov-moods.jpg)"><span>Чехов<small>В игре</small></span></li>
+                <li class="in-game" style="--preview-bust: url(assets/gogol-faces.jpg)"><span>Гоголь<small>В игре</small></span></li>
+                <li class="in-game" style="--preview-bust: url(assets/bulgakov-faces.jpg)"><span>Булгаков<small>В игре</small></span></li>
+                <li class="in-game" style="--preview-bust: url(assets/dostoevsky-faces.jpg)"><span>Достоевский<small>В игре</small></span></li>
+                <li class="in-game" style="--preview-bust: url(assets/maya-faces.jpg)"><span>Маяковский<small>В игре</small></span></li>
+              </ul>
+              <div class="future-navigation">
+                <button class="tool-button" type="button" data-carousel="prev" aria-label="Предыдущие авторы" aria-controls="future-track"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+                <span id="future-position" aria-live="polite"></span>
+                <button class="tool-button" type="button" data-carousel="next" aria-label="Следующие авторы" aria-controls="future-track"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+              </div>
+              <p>Другие эпохи, новые истории и отдельный сеанс с каждым собеседником.</p>
+              <ul class="future-prices">
+                <li>День <strong>10 ₽</strong></li>
+                <li>Неделя <strong>50 ₽</strong></li>
+                <li>Месяц <strong>100 ₽</strong></li>
+              </ul>
+              <button type="button" class="choice" id="future-subscribe" aria-describedby="future-status">Скоро откроется</button>
+              <span id="future-status" role="status"></span>
+            </aside>
+          </section>
+        </section>
+        <p class="candle-moment" id="candle-moment" role="status" hidden></p>
+      </div>
+    </section>
+
+  </main>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#181411">
+  <title>Свеча · Варианты логотипа</title>
+  <link rel="stylesheet" href="style.css?v=reading5">
+  <style>
+    html, body { background: #181411; }
+    main { width: min(91%, 1050px); margin: auto; padding: 2rem 0 3rem; }
+    header { margin-bottom: 1.65rem; }
+    header a { color: #d3b493; font-size: .87rem; text-decoration-thickness: 1px; text-underline-offset: .3em; }
+    h1 { margin: .55rem 0 0; font: 400 clamp(2.2rem, 6vw, 4.1rem)/1 Georgia, serif; }
+    .specimens { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr)); gap: .75rem; }
+    .specimen { border: 1px solid #785f49; border-radius: 12px; background: #24201c; overflow: hidden; }
+    .artboard {
+      display: grid; min-height: 192px; place-items: center; padding: 1rem;
+      background: radial-gradient(ellipse at 50% 65%, #322720, #211b17 78%);
+    }
+    .specimen:nth-child(2) .artboard, .specimen:nth-child(4) .artboard {
+      background: radial-gradient(ellipse at 50% 72%, #f5e4ce, #dfc5a4);
+      --ink: #322319;
+    }
+    .artboard .wordmark-art { width: min(74%, 270px); height: auto; }
+    .specimen-copy { padding: .8rem 1rem 1rem; }
+    .specimen-copy h2 { margin: 0 0 .25rem; font: 400 1.25rem/1.2 Georgia, serif; }
+    .specimen-copy p { margin: 0; color: #dcc2a8; font-size: .88rem; line-height: 1.45; }
+    
+    @media print {
+      body, .specimen, .artboard { background: #fff !important; }
+      h1, .specimen-copy p, .specimen-copy h2 { color: #000; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <a data-arrow-link href="./"><svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>К заставке</a>
+      <h1>Логотип «Свечи»</h1>
+    </header>
+    <div class="specimens">
+      <section class="specimen">
+        <div class="artboard"><img class="wordmark-art" src="assets/wordmark.svg" alt="Свеча" width="284" height="87"></div>
+        <div class="specimen-copy"><h2>Цветной</h2><p>Рабочий вариант на заставке и в шапке.</p></div>
+      </section>
+      <section class="specimen">
+        <div class="artboard"><img class="wordmark-art" src="assets/wordmark-mono.svg" alt="Свеча, одноцветный логотип" width="284" height="87"></div>
+        <div class="specimen-copy"><h2>Одноцветный</h2><p>Для печати.</p></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

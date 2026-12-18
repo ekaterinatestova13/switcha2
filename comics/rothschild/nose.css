@@ -1,0 +1,67 @@
+.nose-part {
+  display: inline-block;
+  margin-inline-end: .7rem;
+  font-variant-numeric: lining-nums;
+  color: var(--story-accent);
+  font-size: .73em;
+}
+.nose-panels { gap: clamp(.85rem, 3vw, 1.45rem); align-items: start; }
+.nose-panels .nose-break { grid-column: 1 / -1; }
+.nose-full { border: 0; border-radius: .6rem; }
+.nose-full .story-image-wrap { isolation: isolate; border-radius: .6rem; }
+.nose-writing { aspect-ratio: 1.65; }
+.nose-snuff, .nose-doctor { aspect-ratio: 2; }
+.nose-writing .story-art, .nose-snuff .story-art, .nose-doctor .story-art {
+  position: absolute; inset: auto 0 0; width: 100%;
+}
+.nose-doctor .story-art { inset: 0 0 auto; }
+.nose-full figcaption {
+  max-width: 62ch;
+  margin-inline: auto;
+  padding: clamp(.7rem, 3vw, 1.2rem);
+}
+.nose-full figcaption .story-caption + .story-caption { margin-top: .66rem; }
+.nose-full figcaption .story-caption { line-height: 1.62; }
+.nose-panels .nose-detail { right: .6rem; top: .6rem; }
+.nose-detail .story-art {
+  transform: scale(1.75);
+  transform-origin: var(--detail-x) var(--detail-y);
+  clip-path: none;
+}
+.nose-full .nose-overprint, .nose-full .nose-bubble {
+  position: absolute;
+  z-index: 2;
+  inset: auto .7rem .75rem auto;
+  max-width: min(calc(100% - 1.4rem), 28ch);
+  margin: 0;
+  padding: .5rem .7rem;
+  font: clamp(.84rem, 2.1vw, 1.08rem)/1.35 Georgia, serif;
+  text-wrap: pretty;
+}
+.nose-full:nth-child(odd) .nose-overprint { left: .7rem; right: auto; }
+.nose-full .nose-overprint {
+  background: #251b27ed;
+  color: #fff3e8;
+  border: 1px solid #d5afa870;
+  border-radius: .35rem;
+}
+.nose-full .nose-bubble {
+  color: #36222b;
+  background: #fff0e8;
+  border: 1px solid #583641;
+  border-radius: .85rem;
+}
+.nose-full .nose-bubble::after {
+  content: "";
+  position: absolute;
+  left: 22%;
+  top: -9px;
+  width: 18px;
+  height: 10px;
+  clip-path: polygon(0 100%, 20% 0, 100% 100%);
+  background: #fff0e8;
+}
+@media (max-width: 640px) {
+  .nose-panels { grid-template-columns: minmax(0, 1fr); }
+  .nose-full .nose-overprint, .nose-full .nose-bubble { max-width: min(81%, 28ch); }
+}
