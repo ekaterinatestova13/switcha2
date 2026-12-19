@@ -163,14 +163,17 @@ function createWorkshop({ settings, sound, onSelect, onSave, onFinish, onReturnT
   function fillShelf() {
     ui['work-list'].replaceChildren();
     const guest = guestAuthors[ui.experience.dataset.author];
-    ui['shelf-welcome'].textContent = guest?.welcome || '— Добрый вечер, голубчик. Рад, что заглянули. Вот, выбирайте.';
+    const reader=document.querySelector('.autograph').textContent;
+    ui['shelf-welcome'].textContent = guest?.welcome || (reader
+      ? '— Ну вот, '+reader+', теперь ваша очередь выбирать.'
+      : '— Теперь ваша очередь выбирать.');
     ui['shelf-biography'].textContent = 'Биография автора';
     const books = guest?.books || chekhovBooks;
     const easy = settings.level() === 'easy';
     const message = document.querySelector('#shelf-level-message');
     message.hidden = !easy;
     message.textContent = books.some(id => comicBooks.has(id))
-      ? 'На лёгком уровне откроются книги, для которых уже есть комикс.'
+      ? 'Лёгкое чтение · истории в картинках'
       : 'Для этих книг комиксы ещё готовятся. Для чтения выбери «Вдумчиво» или «С полями» в настройках.';
     books.forEach(id => {
       const item = workshopWorks[id];

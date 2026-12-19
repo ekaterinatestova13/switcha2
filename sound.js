@@ -306,6 +306,38 @@ function createRoomSound(settings) {
       oscillator.stop(start + duration + .02);
   }
 
+  let purring;
+  function purr(enabled){
+    if(!enabled){
+      if(purring){
+        const {player,gain}=purring;
+        const now=context.currentTime;
+        gain.gain.setTargetAtTime(0,now,.06);
+        player.stop(now+.32);
+        purring=null;
+      }
+      return;
+    }
+    if(purring || context?.state!=='running' || !settings.sound) return;
+    const player=context.createBufferSource(), gain=context.createGain();
+    const rate=context.sampleRate;
+    const clip=context.createBuffer(1,rate*6,rate), samples=clip.getChannelData(0);
+    let breath=0;
+    for(let i=0;i<samples.length;i++){
+      const t=i/rate, lung=Math.sin(t*Math.PI);
+      const pulse=2*Math.PI*25*t+1.3*Math.sin(t*Math.PI)+.3*Math.sin(t*7*Math.PI);
+      breath=.87*breath+.13*(Math.random()-.5);
+      const rasp=Math.pow(.5+.5*Math.cos(pulse),3);
+      samples[i]=Math.pow(Math.abs(lung),.45)*(.23+.77*rasp)*
+        (.21*Math.sin(pulse*3)+.19*Math.sin(pulse*4)+.09*Math.sin(pulse*5)+breath*1.1);
+    }
+    player.buffer=clip;player.loop=true;player.connect(gain).connect(effects);
+    gain.gain.value=.44;
+    player.onended=()=>{player.disconnect();gain.disconnect();};
+    player.start();
+    purring={player,gain};
+  }
+
   function readLine(source) {
     if (!active || !settings.sound || !settings.mix.voice) return;
     reading.pause();
@@ -333,7 +365,11 @@ function createRoomSound(settings) {
     }
     if (context?.state !== 'running') return;
     const time = context.currentTime + delay;
-    if (action === 'pen') {
+    if (action === 'key') {
+      rustle(time,.037,.063,1670,.008);
+      tone(time,220+Math.random()*40,.046,.039);
+      rustle(time+.05,.028,.028,3500,.003);
+    } else if (action === 'pen') {
       for (let i=0;i<15;i++) rustle(time+i*.112,.105+i%3*.028,.025+i%4*.006,2300+500*(i%5),.03);
     } else if (action === 'ink') {
       rustle(time,.14,.08,1200,.01);
@@ -342,16 +378,12 @@ function createRoomSound(settings) {
       tone(time+.065,2430,.28,.009,'sine');
     } else if (action === 'gull') {
       gull(time);
-    } else if (action === 'footstep' || action === 'approach' || action === 'trip') {
+    } else if (action === 'footstep' || action === 'approach') {
       const weight = (action === 'approach' ? .78 : 1) * (.8 + Math.random() * .28);
       // Sole compresses, then rolls onto the toe with a short scrape.
       rustle(time, .23, .102 * weight, 390 + Math.random() * 110, .019);
       rustle(time + .026, .18, .032 * weight, 1800, .036);
       rustle(time + .105 + Math.random() * .038, .24, .047 * weight, 930, .04);
-      if (action === 'trip') {
-        rustle(time + .06, .42, .38, 2600, .05);
-        rustle(time + .24, .24, .39, 640, .009);
-      }
     } else if (action === 'dog') {
       [0, .25].forEach(offset => {
         rustle(time + offset, .14, .13, 1350);
@@ -400,7 +432,7 @@ function createRoomSound(settings) {
     }
   }
 
-  return { play, refresh, start, stop, locate, setAuthor, preview, stopPreview, readLine, stopReading: () => reading.pause(),
+  return { play, purr, refresh, start, stop, locate, setAuthor, preview, stopPreview, readLine, stopReading: () => reading.pause(),
     canNarrate: () => settings.sound && settings.mix.voice > 0,
     canPlayEffects: () => settings.sound && settings.mix.effects > 0 && context?.state === 'running' };
 }

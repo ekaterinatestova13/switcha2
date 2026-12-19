@@ -483,11 +483,11 @@ body:has(.experience[data-phase="promenade"]) .top {
   border:none;
   text-shadow:0 1px 5px #140b0b;
 }
-.experience[data-phase="promenade"] .shore-view { top:var(--header-height,76px); }
+.experience[data-phase="promenade"] .shore-view { top:0; }
 .experience[data-phase="promenade"] {
   width: 100%;
   margin: 0;
-  height: calc(100dvh + 1900svh);
+  height: calc(100dvh + var(--route-length,1700svh));
   overflow-anchor: none;
 }
 .experience[data-phase="promenade"] .stage {
@@ -1416,3 +1416,55 @@ dialog.biography {
 @media (max-aspect-ratio: 1/1) {
   #cafe-look {top:auto;bottom:6rem;right:5%;}
 }
+
+/* Hotspots use the camera transform of their own illustration. */
+.night-objects {position:absolute;pointer-events:none}
+#promenade .night-target {position:absolute;appearance:none;padding:0;border:0;min-height:0;background:transparent;color:transparent;cursor:pointer;border-radius:48%}
+#promenade .night-target:is(:hover,:focus-visible) {background:radial-gradient(ellipse,#ffe2a11c,transparent 71%)}
+.night-note {
+  position:absolute;z-index:6;left:4%;top:calc(var(--header-height,76px) + 1rem);
+  width:min(385px,89vw);max-height:62dvh;overflow:auto;pointer-events:auto;
+  padding:1.35rem 1.65rem; border:1px solid #dbb87880;color:#ffe9c3;
+  box-shadow:0 12px 50px #11070255; background:linear-gradient(145deg,#281711f7,#130c0bf0);
+  font:clamp(16px,1.3vw,21px)/1.44 Georgia,serif; animation:night-note .38s both;
+}
+.night-note h3 {margin:.3em 1em .45em 0; font:italic 1.28em Georgia,serif}
+.night-note p {margin:.3em 0 .76em}
+.night-note a {color:#edd19e;font:14px Georgia}
+.night-note button {position:absolute;top:.3rem;right:.4rem;border:0;color:#ffe6bc;background:none;font-size:26px}
+.night-hint {position:absolute;bottom:4%;left:50%;translate:-50%;width:80%;text-align:center;pointer-events:none;font:italic clamp(16px,1.36vw,22px) Georgia,serif;color:#fff4dc;text-shadow:0 1px 5px #000,0 1px 14px #000;margin:0}
+.night-hint:empty,.night-note:not([hidden])~.night-hint {display:none}
+.shore-caption {pointer-events:none}
+#promenade .shore-caption.conversation { bottom:14%; }
+#promenade .shore-caption.conversation.in-garden {bottom:19%}
+.shore-caption.conversation:empty::before,.shore-caption.conversation:has(#shore-speech:empty):has(.shore-replies:empty)::before{display:none}
+#shore-speech.visitor{color:#ffdaa4;font-style:italic}
+.shore-replies button {font-size:clamp(15px,1.21vw,21px);line-height:1.18}
+.shore-caption .shore-replies{pointer-events:none}
+.shore-caption .shore-replies button{pointer-events:auto}
+@keyframes night-note {from {opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+.experience[data-author=chekhov][data-phase=greeting] .study {background:url(assets/studyroom.jpg) left center/cover}
+.experience[data-author=chekhov][data-phase=greeting] :is(.panel-face,.panel-pencil,.curtains,#cabinet-clock){display:none}
+@media (max-aspect-ratio:6/5) {
+  #promenade .shore-caption.conversation, #promenade .shore-caption.conversation.in-garden{bottom:9%;width:91%;font-size:clamp(16px,2.38dvh,22px)}
+  .shore-caption.conversation::before{inset:-38% -9% -40%;background:linear-gradient(transparent,#130a09de 30%,#100909)}
+  .shore-replies button {padding:.42rem .75rem;min-height:40px}
+}
+@media(max-height:490px) {
+  #promenade .shore-caption.conversation {top:var(--header-height,55px);bottom:auto;max-height:70dvh;overflow:auto;pointer-events:auto}
+  #shore-speech {font-size:15px;margin-bottom:5px}
+}
+@media(min-width:730px){.night-note.at-right{left:auto;right:4%}}
+.experience[data-author=chekhov][data-phase=greeting] #work-picker{
+  color:#fce5c3;
+  width:min(660px,92%);
+  padding:clamp(16px,2.8vw,36px);
+  margin:4vh auto;
+  border:1px solid #aa764f85;
+  background:linear-gradient(135deg,#29180ff5,#120c09f5);
+  box-shadow:0 12px 60px #120702a8;
+  text-align:center;
+}
+#work-picker-title {font:italic 2.45rem/1.1 Georgia,serif}
+#shelf-welcome {font:1.22rem/1.4 Georgia,serif;overflow-wrap:anywhere}
+#shelf-level-message {color:#edd4a7}

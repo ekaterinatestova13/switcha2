@@ -297,6 +297,7 @@ function clearMoment() {
 }
 
 function showRoom(moveFocus) {
+  if (scene.dataset.author==='chekhov' && metAuthor) return walk(true);
   clearTimeline();
   setPhase('room');
   if (moveFocus) knock.focus({ preventScroll: true });
@@ -505,6 +506,18 @@ const coast = createPromenade({
     topBar.hidden = main.hidden = true;
     journey.resume(at);
     sound.locate(at > .84 ? 'coast' : 'study');
+  },
+  shelf() { metAuthor=true; openShelf(); },
+  chapter(value) {
+    if(spent===value) return;
+    const former=spent;
+    spent=value;
+    clearMoment();
+    renderHeader();
+    if(value>former) {
+      candles[value-1].dataset.extinguishing='';
+      sound.play('wind');
+    }
   },
   renderStop: renderShore, openCard: shoreCard, closeCard: () => setShoreMenu(false),
 });
@@ -742,6 +755,7 @@ function resetSession() {
   sound.setAuthor(null);
   delete scene.dataset.author;
   resetProgress();
+  coast.reset();
   setPhase('ritual');
   topBar.hidden = true;
   main.hidden = true;
@@ -938,8 +952,8 @@ endSession.addEventListener('click', () => {
 document.querySelector('#map-city').addEventListener('click', () => walk());
 document.querySelector('#map-dacha').addEventListener('click', goToDacha);
 document.querySelector('#shore-dacha').addEventListener('click', goToDacha);
-document.querySelector('#follow-chekhov').addEventListener('click', goToDacha);
-document.querySelector('#back-map').addEventListener('click', visit);
+
+document.querySelector('#back-map').addEventListener('click', () => coast.map());
 document.querySelector('#enter-house').addEventListener('click', enterHouse);
 document.querySelector('#enter-study').addEventListener('click', () => {
   sound.play('floor');
@@ -1022,6 +1036,7 @@ notes.addEventListener('click', () => {
     const [label, address, copy, source] = visiting;
     workshop.openNotes(notes, [label, address, '', source, '', [copy]]);
   } else if (phase === 'promenade') {
+    if(coast.notes()) return;
     const stop = shoreStops[shoreIndex];
     workshop.openNotes(notes, [stop.title, 'Зарисовка Ялты рубежа XIX и XX веков.', '', promenadeHistory,
       '', stop.facts.map(([, fact]) => fact)]);

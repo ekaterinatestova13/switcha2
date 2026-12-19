@@ -17,8 +17,7 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
   const pact = find('.pact');
   const sign = find('.sign-pact');
   const writing = find('.writing-hand');
-  const signature = find('.sign-space path');
-  const dot = find('.sign-space circle');
+  const dot = find('.ink-drop');
   const ink = find('.ink-bloom');
   const map = find('.paper-map');
   const chart = find('.chart');
@@ -33,17 +32,7 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
   let progress = 0, pointerX = 0, pointerY = 0;
   let lit = false, taken = false, signed = false, signing = false;
   let frame, penFrame, pickup;
-  const length = signature.getTotalLength();
-  signature.style.strokeDasharray = length;
-  function setStroke(fraction) {
-    signature.style.strokeDashoffset = length * (1-fraction);
-    const point = signature.getPointAtLength(fraction*length);
-    writing.style.left = (fraction===1 ? 286 : point.x)/3 + '%';
-    writing.style.top = (fraction===1 ? 61 : point.y)/.92 + '%';
-    writing.style.rotate = fraction===1 ? '0deg' : (Math.sin(fraction*22)*2-1)+'deg';
-    dot.style.opacity = fraction === 1 ? 1 : 0;
-  }
-  setStroke(0);
+  const autograph = makeAutograph(opening,sound,signPact);
   const ramp = (a,b) => easeBetween(progress,a,b);
 
   function paint() {
@@ -77,22 +66,24 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
     if (!table.hidden) {
       const turn = lookingAtMap ? tilt : down;
       table.style.opacity = lookingAtMap ? ramp(.61,.673) : ramp(.134,.18);
-      const magnify = lookingAtMap ? 1 + push * 1.65 : 1;
+      const dive = ramp(.2,.315);
+      const magnify = lookingAtMap ? 1 + push * 1.65 : 1 + 3*dive;
+      const origin=autograph.origin();
       surface.style.transform = reduced ? 'none' :
         `translateY(${(1-turn)*44}vh) perspective(1300px) rotateX(${(1-turn)*36}deg) scale(${magnify})`;
-      surface.style.transformOrigin = lookingAtMap ? '55% 54%' : '50% 50%';
+      surface.style.transformOrigin = lookingAtMap ? '55% 54%' : origin;
       chart.style.filter = `sepia(${1-color}) saturate(${.78+.3*color}) brightness(${1.08-.08*color})`;
       map.style.setProperty('--color',color);
     }
     sign.hidden = signed || signing || progress < .18;
     writing.hidden = signed;
-    const bleed = ramp(.21,.325);
+    const bleed = ramp(.2,.324);
     ink.hidden = !signed || progress < .201 || progress > .34;
     if (!ink.hidden) {
       const point = dot.getBoundingClientRect();
       ink.style.setProperty('--cx',point.x + point.width/2+'px');
       ink.style.setProperty('--cy',point.y + point.height/2+'px');
-      ink.style.setProperty('--pool',(.2 + bleed*170)+'vmax');
+      ink.style.setProperty('--pool',(1.8 + bleed*320)+'vmax');
     }
     const leave = ramp(.545,.615);
     const reveal = ramp(.352,.469);
@@ -131,6 +122,7 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
   }
   function readScroll() {
     if (!lit || opening.hidden) return;
+    if (signing) return goTo(.2,true);
     const previous = progress;
     progress = Math.max(0,Math.min(signed ? 1 : .2, window.scrollY/distance()));
     if (previous > 0 && !progress && !signing) return onReset();
@@ -181,28 +173,33 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
     const start = performance.now();
     const restingX = parseFloat(getComputedStyle(writing).left)/writing.parentElement.offsetWidth*100;
     pact.classList.add('writing');
+    let landed=false;
     function stroke(now) {
-      const t = now-start;
-      const f = still.matches ? 1 : Math.max(0, Math.min(1,(t-380)/1840));
-      setStroke(f);
-      if (!still.matches && t < 380) {
-        const approach = 1-easeBetween(t,0,380);
-        writing.style.left = 4+(restingX-4)*approach+'%';
-        writing.style.top = 38-42*Math.sin(approach*Math.PI)+'%';
+      const t = still.matches ? 10000 : now-start;
+      const f=autograph.write(t,restingX);
+      if (f>=1 && !landed) {
+        landed=true;
+        sound.play('ink');
       }
-      if (f < 1) penFrame = requestAnimationFrame(stroke);
+      if (f<1.38) penFrame=requestAnimationFrame(stroke);
       else {
-        signing = false;
-        signed = true;
+        signing=false;
+        signed=true;
         opening.setAttribute('data-signed','');
         pact.classList.remove('writing');
-        sound.play('ink');
         requestPaint();
-        cue.hidden = false;
+        cue.hidden=false;
         cue.focus({preventScroll:true});
-        pickup = setTimeout(() => {
-          if (progress >= .199 && progress < .21 && !opening.hidden) goTo(.34);
-        },500);
+        pickup=setTimeout(()=>{
+          if (progress < .196 || progress > .21 || opening.hidden) return;
+          const begin=performance.now();
+          function submerge(now) {
+            const elapsed=still.matches ? 1 : Math.min(1,(now-begin)/2050);
+            goTo(.2+.14*elapsed,true);
+            if(elapsed<1) penFrame=requestAnimationFrame(submerge);
+          }
+          penFrame=requestAnimationFrame(submerge);
+        },190);
       }
     }
     penFrame=requestAnimationFrame(stroke);
@@ -219,7 +216,7 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
     for(const node of [arrival,glare,apparition]) node.style.opacity=0;
     apparition.classList.remove('present','welcoming');
     pact.classList.remove('writing');
-    setStroke(0);
+    autograph.clear();
     preview.resetWalk();
     weather.update(false,false);
     requestPaint();
@@ -236,7 +233,11 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
   face.addEventListener('pointerleave',()=>portrait.classList.remove('greet'));
   wick.addEventListener('click',light);
   quill.addEventListener('click',takeQuill);
-  sign.addEventListener('click',signPact);
+  for (const event of ['wheel','touchstart','keydown','pointerdown']) {
+    window.addEventListener(event,()=>{
+      if(signed) {clearTimeout(pickup); cancelAnimationFrame(penFrame);}
+    },{passive:true});
+  }
   cue.addEventListener('click',()=> {
     if (!taken) return takeQuill();
     goTo(stops.find(stop=>stop>progress+.014) ?? 1);
@@ -436,7 +437,7 @@ function createDeskWeather(canvas) {
 function createCurtain(canvas) {
   const ctx=canvas.getContext('2d');
   const desk=new Image();
-  desk.src='assets/pact.jpg';
+  desk.src='assets/sealwax.jpg';
   let frame,last=0;
   // Texture samples move increasingly far from the fixed top of the lace.
   function sway(now) {

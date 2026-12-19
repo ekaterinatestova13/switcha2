@@ -9,8 +9,8 @@
   <meta name="description" content="Свеча — литературный спиритический сеанс. Зажги свечу, услышь голос из прошлого и проживи один вечер с писателем.">
   <title>Свеча — литературный сеанс</title>
   <link rel="preload" href="assets/chekhov-desk.jpg" as="image">
-  <link rel="stylesheet" href="style.css?v=pact-3">
-  <link rel="stylesheet" href="opening.css?v=pact-3">
+  <link rel="stylesheet" href="style.css?v=autka-2">
+  <link rel="stylesheet" href="opening.css?v=autka-2">
   <script defer src="episode.js?v=edition-3"></script>
   <script defer src="authors.js?v=books4"></script>
   <script defer src="culture.js?v=books3"></script>
@@ -19,18 +19,20 @@
   <script defer src="walks.js?v=edition-4"></script>
   <script defer src="biographies.js?v=biography-reading4"></script>
   <script defer src="fortunes.js?v=chekhov-complete1"></script>
-  <script defer src="sound.js?v=pact-3"></script>
+  <script defer src="sound.js?v=autka-2"></script>
   <script defer src="settings.js?v=reading6"></script>
-  <script defer src="workshop.js?v=edition-6"></script>
-  <script defer src="voice-cues.js?v=pact-3"></script>
-  <script defer src="yalta.js?v=pact-3"></script>
-  <script defer src="opening.js?v=pact-3"></script>
-  <script defer src="scene.js?v=pact-3"></script>
+  <script defer src="workshop.js?v=autka-2"></script>
+  <script defer src="voice-cues.js?v=autka-2"></script>
+  <script defer src="night.js?v=autka-2"></script>
+  <script defer src="yalta.js?v=autka-2"></script>
+  <script defer src="signature.js?v=autka-2"></script>
+  <script defer src="opening.js?v=autka-2"></script>
+  <script defer src="scene.js?v=autka-2"></script>
   <script defer src="bookmark-account.js?v=2"></script>
 </head>
 <body>
   <audio id="maya-reading" preload="none" hidden></audio>
-  <audio id="voice-preview" src="assets/voice-preview.wav" preload="none" hidden></audio>
+  <audio id="voice-preview" src="assets/voices/inspect.wav" preload="none" hidden></audio>
   <audio id="music-preview" src="assets/vocalise.ogg" preload="none" loop hidden></audio>
   <audio id="background-music" preload="none" loop hidden></audio>
   <audio id="violin-audio" src="assets/bach-adagio.ogg" preload="none" hidden></audio>
@@ -60,22 +62,28 @@
           <article class="pact" aria-label="Условия сеанса">
             <div class="pact-kicker">До первого луча солнца</div>
             <h2>Условия сеанса</h2>
-            <p>Я, нижеподписавшийся гость, по своей воле отдаю одну ночь в распоряжение литературы.</p>
-            <p>Обещаю не перебивать покойных, не сообщать им тиражей и не выдавать концовок.</p>
-            <p>Если же узнаю себя в рассказе, обязуюсь считать это совпадением.</p>
+            <p>Я, нижеподписавшийся, по своей воле отдаю одну ночь в распоряжение литературы и вступаю в договор с потусторонним миром.</p>
+            <p>Обещаю не перебивать покойных, не сообщать им тиражей и не выдавать концовок. Если же узнаю себя в рассказе, обязуюсь считать это совпадением.</p>
+            <p><em>Сеанс запоминает только тех, кто назвался.</em></p>
+            <p class="fineprint">Нарушение условий ведёт к расторжению договора в одностороннем порядке. Сеанс может оборваться, а покойные не откликнутся.</p>
             <div class="sign-space">
-              <svg viewBox="0 0 300 92" aria-hidden="true">
-                <path d="M12 35C51 -5 94 14 92 25S83 20 85 17Q48 25 29 69Q53 32 91 40Q61 42 57 59C50 81 110 32 86 43C74 48 78 71 111 42Q85 79 120 47T113 55Q116 66 137 42Q124 65 134 61Q151 39 157 45L149 60Q155 54 174 44Q154 68 178 55Q201 42 195 42Q178 66 204 55C234 33 271 9 241 11S190 80 218 57Q244 30 229 58C243 61 268 46 258 45C249 49 222 80 110 75Q39 76 41 82C69 68 224 66 278 60"/>
-                <circle cx="286" cy="61" r="3.3"/>
-              </svg>
-              <button type="button" class="sign-pact">Подписать пером</button>
+              <span class="autograph" dir="auto"></span><i class="ink-drop"></i>
+              <button type="button" class="sign-pact" aria-haspopup="dialog">Назовите имя или ник</button>
               <img src="assets/signing.png" class="writing-hand" alt="">
             </div>
           </article>
           <div class="paper-map" aria-hidden="true"><div class="chart"></div><span>Ялта</span></div>
         </div>
       </div>
-      <div class="ink-bloom" aria-hidden="true"></div>
+      <div class="ink-bloom" aria-hidden="true"><canvas width="720" height="720"></canvas></div>
+      <dialog id="typecase" aria-label="Подпись гостя">
+        <form autocomplete="off">
+          <button type="button" class="fold" aria-label="Закрыть клавиатуру">×</button>
+          <label for="guest-name">Как вас называть?</label>
+          <input id="guest-name" placeholder="Имя или ник" inputmode="none" spellcheck="false" maxlength="24" autocomplete="off" required>
+          <div class="keys"></div>
+        </form>
+      </dialog>
       <div class="sun-glare" aria-hidden="true"></div>
       <canvas class="arrival" aria-hidden="true"></canvas>
       <div class="opening-shade"></div>
@@ -198,8 +206,8 @@
     <div class="settings-top"><h2 id="guide-title">Как проходит ночь</h2><form method="dialog"><button class="tool-button" aria-label="Закрыть подсказку">×</button></form></div>
     <ol class="guide-steps">
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg><div><h3>Подпиши условия</h3><p>Зажги свечу, возьми перо и посмотри на стол. После подписи листай вниз до Ялты. В любой момент прогулки можно прокрутить обратно.</p></div></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 20 1-5L16 4l4 4L9 19zm10-14 4 4M4 20h15"/></svg><div><h3>Познакомься с автором</h3><p>Поговори с Чеховым на набережной и пройди с ним в дом. «Легко» открывает комикс, «Вдумчиво» — текст, «С полями» — текст с твоими заметками.</p></div></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 19h20M6 16a6 6 0 0 1 12 0M12 3v3M4 8l2 2m14-2-2 2"/></svg><div><h3>Дождись рассвета</h3><p>В книге три части с вопросами. После каждой пройденной части гаснет свеча. В конце можно открыть предсказание из книги.</p></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 20 1-5L16 4l4 4L9 19zm10-14 4 4M4 20h15"/></svg><div><h3>Познакомься с автором</h3><p>Погладь кошку у кафе, выбери вопросы Чехову и листай дальше. Рассмотри предметы в саду и доме, загляни на книжную полку. «Легко» открывает комикс, «Вдумчиво» — текст, «С полями» — текст с твоими заметками.</p></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 19h20M6 16a6 6 0 0 1 12 0M12 3v3M4 8l2 2m14-2-2 2"/></svg><div><h3>Дождись рассвета</h3><p>Свечи отсчитывают прогулку, сад и кабинет. В книге начнётся новый отсчёт по главам. В конце можно открыть предсказание из книги.</p></div></li>
     </ol>
   </dialog>
 
@@ -435,17 +443,14 @@
         </section>
         <section class="shore-view" id="promenade" aria-label="Набережная Ялты" hidden>
           <button type="button" id="shore-menu" class="shore-menu tool-button" aria-label="Детали набережной" title="Детали набережной" aria-controls="shore-card" aria-expanded="false">i</button>
+          <div class="night-objects"></div>
+          <aside class="night-note" hidden><button type="button" aria-label="Закрыть сноску">×</button><h3></h3><p></p><a target="_blank" rel="noopener noreferrer">Источник ↗</a></aside>
+          <p class="night-hint"></p>
           <div class="shore-caption" aria-live="polite">
             <p id="shore-speech"></p>
             <div class="shore-replies" role="group" aria-label="Ваш ответ"></div>
-            <button type="button" id="follow-chekhov" class="primary" hidden>Пойти с Чеховым</button>
+
           </div>
-          <button type="button" id="cafe-look" class="choice" hidden>Заглянуть в кафе</button>
-          <nav class="shore-navigation" aria-label="Маршрут по набережной">
-            <button type="button" data-arrow-only class="choice" id="shore-back" aria-label="Шаг назад" title="Шаг назад"><svg viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></button>
-            <button type="button" id="shore-forward"><span>Листай, чтобы идти</span><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
-            <button type="button" data-arrow-only class="choice" id="shore-turn" aria-label="Обернуться" title="Обернуться"><svg viewBox="0 0 24 24"><path d="M4 10h10a5 5 0 0 1 0 10M4 10l5-5m-5 5 5 5"/></svg></button>
-          </nav>
           <div class="shore-track"></div>
           <div class="dialogue travel-card" id="shore-card" hidden>
           <div class="shore-progress"><span class="location" id="shore-progress">Ялта · 1900 год</span></div>
@@ -510,7 +515,7 @@
 
         <section class="dialogue workbench" id="work-picker" aria-labelledby="work-picker-title" hidden>
           <h2 id="work-picker-title" tabindex="-1">Что почитаем?</h2>
-          <p id="shelf-welcome">— Добрый вечер, голубчик. Рад, что заглянули. Вот, выбирайте.</p>
+          <p id="shelf-welcome">— Теперь ваша очередь выбирать.</p>
           <button type="button" id="shelf-biography" class="plain-action" data-biography>Биография автора</button>
           <p id="shelf-level-message" class="scene-note" role="status" hidden></p>
           <div class="work-list" id="work-list"></div>

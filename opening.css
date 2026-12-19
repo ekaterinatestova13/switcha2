@@ -408,7 +408,7 @@ html:has(.opening[data-lit]:not([hidden]) ~ dialog[open]) { overflow: hidden; }
   translate:-50% -50%;
   width:max(100vw,177.7dvh);
   aspect-ratio:1672/941;
-  background:url(assets/pact.jpg) center/100% 100%;
+  background:url(assets/sealwax.jpg) center/100% 100%;
   container-type:inline-size;
 }
 .lace { position:absolute; width:20.215%; height:100%; top:0;right:0; pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 20%); }
@@ -426,8 +426,6 @@ html:has(.opening[data-lit]:not([hidden]) ~ dialog[open]) { overflow: hidden; }
   position:absolute;width:24cqw;aspect-ratio:300/92;left:25%;bottom:2.4%;
   border-bottom:1px solid #6b331b96;
 }
-.sign-space svg { display:block; width:100%;height:100%; stroke:#2b1d1b;stroke-width:2.5;overflow:visible; }
-.sign-space circle { fill:#2b1d1b; }
 .opening .sign-pact {
   position:absolute;inset:auto 0 0;width:100%;border:0;background:transparent;
   font:2.55cqw/1.4 "Marck Script",cursive;color:#7a2c15;
@@ -441,9 +439,11 @@ html:has(.opening[data-lit]:not([hidden]) ~ dialog[open]) { overflow: hidden; }
   filter:drop-shadow(.6cqw .85cqw .45cqw #35190b88);
 }
 .pact:not(.writing) .writing-hand {left:171%!important;top:38%!important;rotate:-1deg!important;}
-.ink-bloom {
-  z-index:1;
-  background:radial-gradient(ellipse var(--pool) calc(var(--pool)*.84) at var(--cx) var(--cy),#060404 0% 57%,#160a0ae8 68%,#2d100c9e 75%,transparent 91%);
+.ink-bloom { z-index:1;overflow:hidden; }
+.ink-bloom canvas {
+  position:absolute; left:var(--cx); top:var(--cy);
+  width:var(--pool); aspect-ratio:1; translate:-50% -50%;
+  filter:blur(min(8px,calc(var(--pool)*.003)));
 }
 .summoning,.opening-tools,.scroll-cue,.journey-progress {z-index:3;}
 .paper-map {
@@ -499,7 +499,7 @@ html:has(.opening[data-lit]:not([hidden]) ~ dialog[open]) { overflow: hidden; }
   .table-surface::before {
     content:""; position:absolute; inset:auto 0 0;
     aspect-ratio:1672/941;
-    background:url(assets/pact.jpg) center / cover;
+    background:url(assets/sealwax.jpg) center / cover;
     mask-image:linear-gradient(transparent 19%,black 43%);
   }
   .lace {display:none}
@@ -511,3 +511,42 @@ html:has(.opening[data-lit]:not([hidden]) ~ dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .opening-art.grasped .taking-hand { display:none; }
 }
+
+/* The sheet and typewriter scale independently of the viewport's aspect. */
+.pact {inset:13% 22.8% 11%;font-size:min(1.8cqw,3.01dvh);line-height:1.23}
+.pact h2 {font-size:min(3.47cqw,6dvh);margin:.1em 0 .24em}
+.pact p {margin:.46em auto}
+.pact .fineprint {font-size:.84em;width:84%}
+.sign-space {width:27cqw;height:14%;left:20%;bottom:2.1%}
+.opening .sign-pact {padding:0;font:normal min(2.35cqw,4dvh)/1.3 "Marck Script",cursive;color:#582714}
+.autograph {position:absolute;bottom:-6%;left:50%;translate:-50% 0;white-space:pre;rotate:-4deg;font:normal 4cqw/1 "Marck Script",cursive;color:#26192a;clip-path:inset(0 100% 0 0)}
+.ink-drop {position:absolute;width:3.1%;aspect-ratio:.63;border-radius:60%;background:radial-gradient(circle at 34% 30%,#977f78,#170e15 22%,#08050a);translate:-50% -50%;opacity:0}
+.ink-drop.landed {aspect-ratio:1;width:5%;border-radius:53% 37% 66% 38%;box-shadow:.6em -.21em 0 -.16em #190f14}
+.pact:not(.writing) .writing-hand {left:171%!important}
+@media (max-aspect-ratio:5/4) {
+ .pact {inset:14% 23% 10%;font-size:min(2.79cqw,2.37dvh);line-height:1.22}
+ .pact h2{font-size:min(6cqw,5.9dvh);margin:.22em 0}
+ .pact .fineprint{font-size:.88em;width:100%}
+ .sign-space {width:34cqw;left:11%;bottom:3%;height:10%}
+ .opening .sign-pact {font-size:min(3.25cqw,3dvh)}
+ .autograph{font-size:5.7cqw}
+ .pact:not(.writing) .writing-hand{left:122%!important}
+}
+@media(max-aspect-ratio:3/5){
+ .pact{font-size:min(3cqw,2.2dvh);line-height:1.24}
+ .pact p{margin:.75em auto}
+ .sign-space{bottom:6%;left:16%}
+}
+html:has(#typecase[open]) {overflow:hidden}
+#typecase { width:min(620px,98vw);margin:auto;padding:clamp(7px,2.3vw,22px);border:4px ridge #8e6035;border-radius:18px;background:linear-gradient(142deg,#432918,#1e130e 65%,#483326);color:#f4dfbc;box-shadow:0 12px 70px #100703cc,inset 0 0 14px #150801;font:clamp(17px,3vw,22px) Georgia,serif;text-align:center;max-height:96dvh}
+#typecase::backdrop {background:#0d070488;backdrop-filter:blur(4px)}
+#typecase .fold {position:absolute;right:9px;top:3px;background:none;border:0;font-size:26px}
+#guest-name {display:block;margin:10px auto 16px;width:94%;text-align:center;outline-offset:3px;border:0;border-bottom:3px double #815a34;background:linear-gradient(#d3a76a,#f7dfb2,#e3bf86);color:#251712;font:32px/1.3 "Marck Script",cursive}
+.keys>div {display:flex;justify-content:center;gap:clamp(1px,.5vw,5px);margin:7px auto}
+.keys button {width:min(7vw,41px);padding:0;min-width:0;height:min(8.7vw,42px);border:2px solid #b49265;border-radius:45%;background:radial-gradient(ellipse at 42% 23%,#564333,#241a17 71%);font:clamp(14px,3.8vw,20px) Georgia,serif;box-shadow:0 3px 0 #090504,0 4px 0 #8e613b}
+.keys button:is(:hover,[aria-pressed=true]) {background:#805436}
+.keys button:active {transform:translateY(3px);box-shadow:none}
+.keys>div:last-child button {width:17%;border-radius:12px;font-size:clamp(13px,3vw,17px)}
+.keys>div:last-child button:nth-child(3){width:33%}
+.keys button[type=submit] {background:#73301d}
+.keys button:disabled {opacity:.5}

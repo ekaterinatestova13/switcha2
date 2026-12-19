@@ -120,30 +120,6 @@ function drawGull(ctx,x,y,t,size) {
   ctx.restore();
 }
 
-function courtyardCat(ctx,elapsed) {
-  if(elapsed>16) return;
-  const walk=Math.max(0,elapsed-11);
-  const x=172-walk*48;
-  const y=292+walk*6;
-  let pose=0;
-  if(elapsed>1.3 && elapsed<9) pose=[1,2,1,2,1,0][Math.floor((elapsed-1.3)*2.2)%6];
-  if(elapsed>10.4) pose=3;
-  if(walk) pose=4+Math.floor(walk*7)%4;
-  ctx.save();
-  ctx.translate(x,y);
-  ctx.scale(1,.2);
-  const shade=ctx.createRadialGradient(0,0,0,0,0,31);
-  shade.addColorStop(0,'#1c0c0ad9');
-  shade.addColorStop(1,'#11050b00');
-  ctx.fillStyle=shade;
-  ctx.fillRect(-32,-32,64,64);
-  ctx.restore();
-  ctx.save();
-  ctx.globalAlpha=.96;
-  animal(ctx,pose,x,y,pose<3 ? 51 : 65,pose<3 ? 51 : 62,pose<4 ? .88 : .79);
-  ctx.restore();
-}
-
 // Generate a tileable fractal cloud texture. Two independent air currents
 // move over one another. Only uncovered sky receives their highlights.
 function cloudLayer() {
@@ -251,7 +227,7 @@ const returnView = {
   mask:new Path2D('M4 197H115V259L4 292V259H103V226H4Z')
 };
 const stonesView = {image:'yalta-stones',width:690,height:388,focus:.5};
-const meetingView = {image:'yalta-talk',crop:[2,2,832,466],width:690,height:388,focus:.46,
+const meetingView = {image:'talk2',crop:[2,2,832,466],width:690,height:388,focus:.46,
   lamps:[[83,52,37],[171,164,18],[481,130,14]]};
 const pierView = {image:'promenade-landing',width:690,height:388,focus:.48,
   lamps:[[117,124,39],[242,170,22],[305,190,17]],birds:[394,657,89],
@@ -265,7 +241,7 @@ function coastDetail(ctx,view,img,frame,t,elapsed) {
   cloudscape(ctx,view,t);
   if(view.water) waterSurface(ctx,img,t,view.water,view.mask,frame,view.glint);
   if(view===promenadeView || view===returnView) rockBoat(ctx,img,frame,t,view===returnView);
-  if(view===promenadeView) courtyardCat(ctx,elapsed);
+  if(view===promenadeView) passingCouple(ctx,elapsed);
   for(const [x,y,r] of view.lamps || []) {
     const pulse=.68+.12*Math.cos(t*3+x)+.07*Math.sin(t*8+y);
     lightAt(ctx,x,y,r,pulse);
@@ -295,11 +271,13 @@ function coastDetail(ctx,view,img,frame,t,elapsed) {
   }
   if(view.birds) {
     const [start,end,level]=view.birds;
-    const u=((t+2)%25)/20;
+    const u=((t+2)%25)/22;
     if(u<1) {
       ctx.save();
-      ctx.globalAlpha=Math.min(1,u*10,(1-u)*10);
-      const x=start+(end-start)*u, y=level+Math.sin(t*.56)*unit*11;
+      const side=start===0 ? -1 : 1;
+      const edge=side===1 ? view.width+120*unit : -120*unit;
+      const x=(side===1 ? start : end)+(edge-(side===1 ? start:end))*u;
+      const y=-78*unit+(level+78*unit)*Math.sin(u*2.35)+Math.sin(t*.56)*unit*8;
       drawGull(ctx,x,y,t,.71*unit);
       drawGull(ctx,x-39*unit,y+14*unit,t+.71,.45*unit);
       ctx.restore();
@@ -309,8 +287,14 @@ function coastDetail(ctx,view,img,frame,t,elapsed) {
 
 
 const coastImages = new Map();
-let catArrival;
-function createCoastPainter(canvas) {
+let walkStart;
+function createCoastPainter(canvas,world={}) {
+  const cafeView={image:'windowcafe',width:690,height:388,focus:.5};
+  const companion={image:'companion',width:690,height:388,focus:.66,lamps:[[101,69,34],[211,125,17],[644,127,23]]};
+  const garden={image:'autka',width:690,height:388,focus:.61,lamps:[[91,207,42],[303,111,24],[506,214,21]],trees:[[110,36],[107,160],[175,186],[649,60],[354,10],[492,12]]};
+  const hall={image:'anteroom',width:690,height:388,focus:.5};
+  const study={image:'studyroom',width:690,height:388,focus:.5,lamps:[[594,212,69]]};
+  const views=[promenadeView,wideView,returnView,cafeView,stonesView,meetingView,companion,garden,hall,study,pierView];
   const ctx = canvas.getContext('2d');
 
   const images = coastImages;
@@ -322,9 +306,6 @@ function createCoastPainter(canvas) {
   let renderedPosition;
   let position = 0;
   let onPier = false;
-
-  let atCafe=false;
-
 
   function getImage(name) {
     if (!images.has(name)) {
@@ -364,7 +345,7 @@ function createCoastPainter(canvas) {
     const img=getImage('yalta-meeting');
     if (!img.naturalWidth) return;
     boots.forEach((shape,i)=>{
-      const step=easeBetween(position,6.03+i*.36,6.49+i*.36);
+      const step=easeBetween(position,8.22+i*.34,8.66+i*.34);
       if(!step) return;
       ctx.save();
       ctx.scale(690/831,388/465);
@@ -384,154 +365,60 @@ function createCoastPainter(canvas) {
   let talking;
   const reading=document.querySelector('#maya-reading');
   function speak(key,audible) {
-    talking={key,audible,start:performance.now()};
+    talking=key ? {key,audible,start:performance.now()} : null;
     refresh();
   }
-  // Align each painted expression to the tilted face, softening only its rim.
-  const features=new Map();
-  function feature(img,key) {
-    if (features.has(key)) return features.get(key);
-    const [x,y,w,h]={
-      blink:[836+374,161,85,32],
-      round:[836+405,470+252,57,33],
-      open:[411,470+247,57,33]
-    }[key];
-    const tile=document.createElement('canvas');
-    tile.width=2*w;
-    tile.height=2*h;
-    const c=tile.getContext('2d');
-    c.translate(w,h);
-    c.rotate(.33);
-    c.drawImage(img,-x,-y);
-    c.rotate(-.33);
-    c.scale(w,h);
-    c.globalCompositeOperation='destination-in';
-    const fade=c.createRadialGradient(0,0,0,0,0,1);
-    fade.addColorStop(0,'black');
-    fade.addColorStop(.63,'black');
-    fade.addColorStop(1,'transparent');
-    c.fillStyle=fade;
-    c.fillRect(-1,-1,2,2);
-    features.set(key,tile);
-    return tile;
-  }
-
-  function expression(img,t) {
-    const blink=t%4.77;
-    const eyelids=easeBetween(blink,1.56,1.63)*(1-easeBetween(blink,1.69,1.78));
+  let face, profile;
+  function expression(img,t,side) {
+    const time=talking && (talking.audible ? reading.currentTime : (performance.now()-talking.start)/1000);
+    const cues=talking && (!talking.audible || !reading.paused) && voiceCues[talking.key];
+    if(side){
+      profile ??= profileRig(img);
+      profile(ctx,cues,time*speechRate);
+      return;
+    }
+    face ??= makeFaceRig(img);
     ctx.save();
     ctx.scale(690/832,388/466);
     ctx.translate(-2,-2);
-    if(eyelids) {
-      ctx.save();
-      ctx.translate(374,161);
-      ctx.rotate(-.33);
-      ctx.globalAlpha=eyelids;
-      ctx.drawImage(feature(img,'blink'),-85,-32);
-      ctx.restore();
-    }
-    // Only the little spring across the bridge of the nose. No temples.
-    ctx.beginPath();
-    ctx.moveTo(362,165);
-    ctx.quadraticCurveTo(366,152,384,156);
-    ctx.strokeStyle='#402219cf';
-    ctx.lineWidth=1.85;
-    ctx.stroke();
-    ctx.strokeStyle='#e7ae7099';
-    ctx.lineWidth=.55;
-    ctx.stroke();
-    if(talking) {
-      const elapsed=talking.audible ? reading.currentTime : (performance.now()-talking.start)/1000;
-      const shape=voiceCues[talking.key][Math.floor(elapsed*speechRate)] || 0;
-      if(Math.abs(shape)>1 && (!talking.audible || !reading.paused)) {
-        ctx.save();
-        ctx.translate(411,240);
-        ctx.rotate(-.33);
-        ctx.scale(1,.42+.043*Math.abs(shape));
-        ctx.drawImage(feature(img,shape<0?'round':'open'),-57,-33);
-        ctx.restore();
-      }
-    }
+    face(ctx,t,cues,time*speechRate);
     ctx.restore();
   }
-
-  // Keep the architecture and table fixed. Move the cup and the listener's
-  // gesture on separate beats, compensating for the offset of the middle pose.
-  const gestures=new Map();
-  function gesture(img,person,pose) {
-    const key=person+pose;
-    if(gestures.has(key)) return gestures.get(key);
-    const [x,y,w,h]=person==='cup' ? [142,64,304,415] : [642,62,343,389];
-    const layer=document.createElement('canvas');
-    layer.width=w;
-    layer.height=h;
-    const c=layer.getContext('2d');
-    c.drawImage(img,x,pose*512+2+y+(pose===1 ? 2 : 0),w,h,0,0,w,h);
-    c.globalCompositeOperation='destination-in';
-    for (const [u,v] of [[w,0],[0,h]]) {
-      const fade=c.createLinearGradient(0,0,u,v);
-      fade.addColorStop(0,'transparent');
-      fade.addColorStop(.09,'black');
-      fade.addColorStop(.91,'black');
-      fade.addColorStop(1,'transparent');
-      c.fillStyle=fade;
-      c.fillRect(0,0,w,h);
-    }
-    const draw=()=>ctx.drawImage(layer,x,y);
-    gestures.set(key,draw);
-    return draw;
-  }
-  function cafe(t,position) {
-    const img=getImage('yalta-cafe');
-    if(!img.naturalWidth) return;
-    const {width:w,height:h}=canvas;
-    const x=easeBetween(position,4.48,6.48);
-    const scale=Math.max(w/1024,h/508)*(still.matches ? 1 : 1+.08*Math.sin(x*Math.PI));
-    const time=still.matches ? 0 : t%9;
-    const cup=time<2.1 ? 0 : time<2.37 ? 1 : time<4 ? 2 : time<4.31 ? 1 : 0;
-    const listener=time<1 ? 0 : time<2.9 ? 1 : time<5.7 ? 2 : 0;
-    ctx.save();
-    ctx.translate((w-1024*scale)*(.26+.48*x),(h-508*scale)*.46);
-    ctx.scale(scale,scale);
-    ctx.drawImage(img,0,2,1024,508,0,0,1024,508);
-    if(cup) gesture(img,'cup',cup)();
-    if(listener) gesture(img,'listener',listener)();
-    if(!still.matches) {
-      for(const [u,v] of [[722,51],[657,87],[843,32],[588,116],[878,53]]) {
-        lightAt(ctx,u,v,61,.38+.1*Math.sin(t*5+u));
-      }
-      ctx.save();
-      ctx.scale(1,.53);
-      for(let j=0;j<20;j++) {
-        const f=(t*.35+j/20)%1;
-        const u=611+Math.sin(7*f+t*1.3)*7*f;
-        const v=356-f*60;
-        const mist=ctx.createRadialGradient(u,v/.53,0,u,v/.53,4+10*f);
-        mist.addColorStop(0,'rgba(255,235,211,'+.10*Math.sin(f*Math.PI)+')');
-        mist.addColorStop(1,'#ffe5d000');
-        ctx.fillStyle=mist;
-        ctx.fillRect(u-16,v/.53-16,32,32);
-      }
-      ctx.restore();
-    }
-    ctx.restore();
-  }
-
 
   function viewAt(view,t,zoom=1,focus=view.focus,tilt=.5) {
     const img=getImage(view.image);
     if (!img.naturalWidth) return;
     const {width:w,height:h}=canvas;
     const {width,height}=view;
-    const scale=Math.max(w/width,h/height)*zoom;
+    const explore=[study,hall,garden,cafeView].includes(view);
+    const scale=(explore ? Math.max(w/width,Math.min(h/height,w/440)) : Math.max(w/width,h/height))*zoom;
     const crop=view.crop || [0,0,img.naturalWidth,img.naturalHeight];
     ctx.save();
-    ctx.translate((w-width*scale)*focus,(h-height*scale)*tilt);
+    const left=(w-width*scale)*focus, top=(h-height*scale)*tilt;
+    if(height*scale<h){
+      ctx.fillStyle='#100c0c';
+      ctx.fillRect(0,0,w,h);
+    }
+    ctx.translate(left,top);
+    if(world.objects){
+      const rect=world.objects.style;
+      rect.left=100*left/w+'%';
+      rect.top=100*top/h+'%';
+      rect.width=100*width*scale/w+'%';
+      rect.height=100*height*scale/h+'%';
+    }
     ctx.scale(scale,scale);
     ctx.drawImage(img,...crop,0,0,width,height);
-    if(view===stonesView) approach();
-    if(view===meetingView && !still.matches) expression(img,t);
-    if(!still.matches) coastDetail(ctx,view,img,[...crop,width,height],t,t-catArrival);
+    if(view===stonesView) {
+      approach();
+      encounter(ctx,position,t,world);
+    }
+    if(view===cafeView) coffee(ctx,img,t,still.matches);
+    if(view===garden) gardenDoor(ctx,img,getImage('anteroom'),position,t,world,still.matches);
+    if(view===hall && !still.matches) lightAt(ctx,100,130,100,.12+.03*Math.sin(t*7));
+    if(view===study && !still.matches) studyLife(ctx,img,t);
+    if((view===meetingView || view===companion) && !still.matches) expression(img,t,view===companion);
+    if(!still.matches) coastDetail(ctx,view,img,[...crop,width,height],t,t-walkStart);
     ctx.restore();
   }
 
@@ -543,56 +430,56 @@ function createCoastPainter(canvas) {
       viewAt(pierView,time);
       return;
     }
-    const dip=easeBetween(p,5.25,5.64);
-    const rise=easeBetween(p,7,7.77);
-    if(atCafe) {
-      cafe(time,atCafe);
-    } else if(p<1.38) {
-      viewAt(promenadeView,time,1+motion*(.04+.48*p),canvas.width<canvas.height ? .29 : .47+.15*(1-easeBetween(p,0,1.38)),.5+bob);
+    const dip=easeBetween(p,6.58,7.19);
+    const rise=easeBetween(p,8.88,9.78);
+    const narrow=canvas.width<canvas.height;
+    if(p<1.38) {
+      viewAt(promenadeView,time,1+motion*(.04+.48*p),narrow?.29:.47+.15*(1-easeBetween(p,0,1.38)),.5+bob);
     } else if(p<4.48) {
-      // A single camera in one coordinate system throughout the entire turn.
-      // Centre both ends on the path on narrow displays. Hold the horizon fixed.
       const turn=easeBetween(p,2,4);
       const zoom=1+motion*(.29*easeBetween(p,1.38,2)+.18*easeBetween(p,4,4.64));
       const span=Math.min(1,canvas.width/canvas.height/(3*zoom));
       const inset=Math.max(0,(.105-span/2)/Math.max(.001,1-span));
       viewAt(wideView,time,zoom,inset+(1-inset*2)*turn);
-    } else if(p<5.64) {
-      viewAt(returnView,time,1+motion*(.07+.38*(p-4.48)+.6*dip),.58,.5+bob+dip*.5);
-    } else if(p<7.38) {
-      viewAt(stonesView,time,1+motion*(.22*(1-easeBetween(p,5.64,6))+.3*rise),.5,.85-.85*rise);
+    } else if(p<6.48){
+      const x=easeBetween(p,4.48,6.48);
+      viewAt(cafeView,time,1+motion*.115*Math.sin(Math.PI*x),.27+.49*x,.44);
+    } else if(p<7.18) {
+      viewAt(returnView,time,1+motion*(.08+.11*(p-6.48)+.6*dip),.53,.5+bob+dip*.5);
+    } else if(p<9.28) {
+      const crouch=easeBetween(p,7.18,7.96);
+      viewAt(stonesView,time,1+motion*(.21*crouch+.16*rise),.515,.56-.46*rise);
+    } else if(p<10.6) {
+      viewAt(meetingView,time,1+motion*.32*(1-rise),.48,.14+.86*(1-rise));
+    } else if(p<12.45){
+      viewAt(companion,time,1+motion*.15*(p-10.6),.68,.46+bob);
+    } else if(p<15.55){
+      const approach=easeBetween(p,12.45,14.67);
+      const entry=easeBetween(p,14.7,15.65);
+      viewAt(garden,time,1+motion*(.38*approach+5.25*entry+.33*world.rest),(.32+.31*approach)*(1-.68*world.rest),.54+.05*entry+motion*world.rest*.26);
+    } else if(p<17){
+      viewAt(hall,time,1+motion*(.44*easeBetween(p,15.55,17)+.18*world.rest),.48-.21*world.rest,.49+.4*world.rest);
     } else {
-      viewAt(meetingView,time,1+motion*.32*(1-rise),.46,.14+.86*(1-rise));
+      const shelf=easeBetween(p,18.05,19);
+      viewAt(study,time,1+motion*(.13*easeBetween(p,17,18)+1.85*shelf),.91-.81*easeBetween(p,17.05,18.63),.45);
     }
-    // Shutter closes completely at each cut. No second view painted underneath.
-    const delta=atCafe ? Math.min(atCafe-4.48,6.48-atCafe) :
-      Math.min(...[1.38,4.48,5.64,7.38].map(cut=>Math.abs(p-cut)));
-    if(delta<.145) {
-      const open=easeBetween(delta,0,.145);
-      const shade=ctx.createLinearGradient(0,0,0,canvas.height);
-      const edge=.5*(1-open);
-      const feather=.19*open;
-      shade.addColorStop(0,'#090507');
-      shade.addColorStop(Math.max(0,edge-feather),'#090507');
-      shade.addColorStop(.5-.5*open*open,'#09050700');
-      shade.addColorStop(.5+.5*open*open,'#09050700');
-      shade.addColorStop(Math.min(1,1-edge+feather),'#090507');
-      shade.addColorStop(1,'#090507');
-      ctx.fillStyle=shade;
+    // Fade down to the same warm shadow at each lens change.
+    const delta=Math.min(...[1.38,4.48,6.48,7.18,9.28,10.6,12.45,15.55,17].map(cut=>Math.abs(p-cut)));
+    if(delta<.155){
+      ctx.fillStyle='rgba(16,10,9,'+(.88*(1-easeBetween(delta,0,.155)))+')';
       ctx.fillRect(0,0,canvas.width,canvas.height);
     }
   }
 
-
   function render(now) {
     frame = undefined;
     if (!visible || document.hidden) return;
-    if (still.matches || now - previous >= 32 || position !== renderedPosition || atCafe) {
+    if (still.matches || now - previous >= 32 || position !== renderedPosition) {
       paint(now / 1000);
       renderedPosition = position;
       previous = now;
     }
-    if (!still.matches && (position < 5.92 || position > 6.99 || onPier)) refresh();
+    if (!still.matches) refresh();
   }
 
   function refresh() {
@@ -609,238 +496,21 @@ function createCoastPainter(canvas) {
       if (!visible) return;
 
       const now=performance.now()/1000;
-      catArrival ??= now;
+      walkStart ??= now;
       size();
       paint(now);
       refresh();
       if (canvas.classList.contains('promenade-art')) {
-        [promenadeView,wideView,returnView,stonesView,pierView,meetingView,{image:'yalta-cafe'}].forEach(view => getImage(view.image));
+        views.forEach(view => getImage(view.image));
       }
     },
     speak,
-    resetWalk() { catArrival=undefined; },
-    move(value, landing, cafePosition = false) {
-      atCafe=cafePosition;
+    resetWalk() { walkStart=undefined; },
+    move(value, landing) {
       position = value;
       onPier = landing;
       refresh();
     },
 
-  };
-}
-
-function createPromenade({ scene, sound, rewind, renderStop, openCard, closeCard }) {
-  const painter = createCoastPainter(scene.querySelector('.promenade-art'));
-  const look = document.querySelector('#cafe-look');
-  const place = document.querySelector('#episode-place');
-  const turn = document.querySelector('#shore-turn');
-  const next = document.querySelector('#shore-forward');
-  const previous = document.querySelector('#shore-back');
-  const track = scene.querySelector('.shore-track');
-  const caption = document.querySelector('#shore-speech');
-  const follow = document.querySelector('#follow-chekhov');
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
-  let active = false;
-  let position = 0;
-  let landing = false;
-  let stop = -1;
-  let walkAnimation;
-  let lastStride = 0;
-  let lastStep = -Infinity;
-  let voiced = '';
-
-
-  const replies = scene.querySelector('.shore-replies');
-  const speech = {
-    invitation: 'Пойдёмте, пойдёмте, голубчик! Вот, обопритесь на мою руку. Я тут рядом живу.',
-    doctor: 'А как же! Доктор. А пишу я, когда больные позволяют.',
-    candle: 'Так это вы? А я-то думаю, кто там в окно стучится?',
-    shy: 'Ну, мостовая до утра потерпит. Сперва я погляжу, что с вами.',
-    tea: 'Разумеется. А вы мне за чаем расскажете, как сюда попали.',
-    story: 'Извольте. Фамилию переменю. А мостовую оставлю!'
-  };
-  const introduction = [
-    ['Вы доктор?', 'doctor'],
-    ['Это я вас вызвал… свечой.', 'candle'],
-    ['Боюсь, я повредил мостовую.', 'shy']
-  ];
-  const farewell = [
-    ['А чаем угостите?', 'tea'],
-    ['Только не пишите обо мне!', 'story']
-  ];
-
-  function respond(key, speak) {
-    caption.textContent = '— ' + speech[key];
-    const audible = speak && sound.canNarrate();
-    if (audible) sound.readLine('assets/yalta-' + key + '.wav?v=pact');
-    painter.speak(key,audible);
-    const choices = key === 'invitation' ? introduction :
-      introduction.some(([,id]) => id === key) ? farewell : [];
-    replies.replaceChildren();
-    for (const [label,id] of choices) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = label;
-      button.addEventListener('click', () => {
-        respond(id,true);
-        (replies.firstElementChild || follow).focus({preventScroll:true});
-      });
-      replies.append(button);
-    }
-    follow.hidden = choices.length > 0;
-  }
-
-  // The first nine screens are reserved for the signed opening. The next
-  // ten belong to the coast. Scroll position survives the change of stage.
-  function unit() {
-    return Math.max(1,(scene.offsetHeight-scene.querySelector('.stage').offsetHeight)/19);
-  }
-  function pageAt(p) { return (9+p)*unit(); }
-  function display(route) {
-    const movingForward = route >= position;
-    position = route;
-    const cafe = route>=4.48 && route<6.48;
-    const p = cafe ? 4.48 : route>=6.48 ? route-2 : route;
-    painter.move(p,landing,cafe && route);
-    const labelPlace=cafe ? 'На террасе кафе' : 'Набережная';
-    if (place.textContent!==labelPlace) place.textContent=labelPlace;
-    look.hidden=landing || route<3.7 || route>=6.48;
-    look.textContent=cafe ? 'Вернуться к морю' : 'Заглянуть в кафе';
-    const station = p < .8 ? 0 : p < 1.8 ? 1 : p < 4.65 ? 2 : p < 5.2 ? 1 : 0;
-    if (station !== stop) {
-      stop = station;
-      renderStop(stop);
-    }
-    const meeting = p >= 7.72;
-    const line = meeting ? 'invitation' : p>=5.54 && p<6.62 ? 'trip'
-      : p>=5.01 && p<5.54 ? 'distracted' : '';
-    if (line !== voiced) {
-      replies.replaceChildren();
-      follow.hidden = true;
-      sound.stopReading();
-      if (meeting) respond('invitation',movingForward);
-      else if(line==='trip') caption.textContent = 'Цепляюсь носком ботинка за камень. Ох, нога…';
-      else if(line==='distracted') caption.textContent = 'Оглядываюсь на террасу. Ещё один шаг…';
-      else caption.textContent = '';
-      voiced = line;
-    }
-    caption.parentElement.classList.toggle('conversation',meeting);
-    turn.hidden = p >= 5.4 || cafe;
-    next.hidden = meeting;
-    previous.disabled = false;
-    const prompt = cafe ? 'Рассмотреть' : p < 1.95 ? 'Листай, чтобы идти'
-      : p < 3.94 ? 'Повернуться' : p < 5.6 ? 'Идти обратно' : p < 6.86 ? 'Листай дальше' : 'Поднять голову';
-    const label = next.querySelector('span');
-    if (label.textContent !== prompt) label.textContent = prompt;
-    track.style.transform = 'scaleX(' + route / 10 + ')';
-  }
-
-  function scroll() {
-    if (!active) return;
-    const raw = window.scrollY/unit()-9;
-    if (raw < -.003) {
-      rewind(Math.max(0,1+raw/9));
-      return;
-    }
-    const p = Math.max(0, Math.min(10,raw));
-    if (Math.abs(p - position) < .0001) return;
-    if (!openCard.hidden) closeCard();
-    if (landing) {
-      landing = false;
-      stop = -1;
-    }
-    const now = performance.now();
-    const walking = p < 2 || (p > 4 && p < 4.48) || (p > 6.48 && p < 7.52);
-    for (const contact of [8.47,8.83]) {
-      if (position < contact && p >= contact) sound.play('approach', contact > 8.5 && position < 8.47 ? .36 : 0);
-    }
-    if (walking && Math.abs(p - lastStride) > .16 && now - lastStep > 388) {
-      sound.play('footstep');
-      lastStride = p;
-      lastStep = now;
-    }
-    if (p >= 5.03 && position < 5.03) sound.play('china');
-    if (p >= 7.53 && position < 7.53) sound.play('trip');
-    if ((p >= 2.5 && position < 2.5) || (p <= 3.5 && position > 3.5)) sound.play('gull');
-    display(p);
-  }
-
-  function interrupt() {
-    cancelAnimationFrame(walkAnimation);
-  }
-
-  function travel(target) {
-    interrupt();
-    closeCard();
-    const from = position;
-    const duration = Math.min(3300, Math.abs(target - from) * 1120);
-    const start = performance.now();
-    function advance(now) {
-      const elapsed = duration && !still.matches ? Math.min(1, (now - start) / duration) : 1;
-      const p = from + (target - from) * easeBetween(elapsed, 0, 1);
-      window.scrollTo({ top: pageAt(p), behavior: 'instant' });
-      if (elapsed < 1) walkAnimation = requestAnimationFrame(advance);
-    }
-    walkAnimation = requestAnimationFrame(advance);
-  }
-
-  function back() {
-    if (landing) {
-      landing = false;
-      stop = -1;
-      display(position);
-    } else if (position < .01) rewind(.92);
-    else travel(Math.max(0,Math.ceil(position-.05)-1));
-  }
-
-  next.addEventListener('click', () => travel(Math.min(10, Math.floor(position + .05) + 1)));
-  previous.addEventListener('click', back);
-  look.addEventListener('click',()=>travel(position<4.48 ? 5.36 : 6.85));
-  turn.addEventListener('click', () => travel(position < 3 ? 4 : 2));
-  document.querySelector('#shore-pier').addEventListener('click', () => {
-    landing = !landing;
-    stop = -1;
-    display(position);
-    if (landing) {
-      document.querySelector('#promenade-title').textContent = 'На причале';
-      document.querySelector('#shore-line').textContent = 'У края пристани ждут несколько человек. Слышно, как вода плещется совсем близко.';
-      document.querySelector('#shore-pier').textContent = 'Вернуться на набережную';
-    }
-    sound.play('steps');
-  });
-  window.addEventListener('scroll', scroll, { passive: true });
-  for (const event of ['wheel','touchstart','keydown','pointerdown']) {
-    window.addEventListener(event, interrupt, { passive: true });
-  }
-  window.addEventListener('resize', () => {
-    if (active) window.scrollTo(0, pageAt(position));
-  });
-
-  return {
-    rewind() { rewind(.92); },
-    enter(resume) {
-      active = true;
-      lastStride = resume ? position : 0;
-      stop = -1;
-      landing = false;
-      closeCard();
-      display(resume ? position : 0);
-      window.scrollTo({ top: pageAt(position), behavior: 'instant' });
-      painter.show(true);
-    },
-    leave() {
-      if (!active) return;
-      interrupt();
-      active = false;
-      voiced = '';
-      painter.show(false);
-      sound.stopReading();
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    },
-    back() {
-      if (!landing && position < .01) return false;
-      back();
-      return true;
-    },
   };
 }
