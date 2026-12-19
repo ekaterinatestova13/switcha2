@@ -9,8 +9,8 @@
   <meta name="description" content="Свеча — литературный спиритический сеанс. Зажги свечу, услышь голос из прошлого и проживи один вечер с писателем.">
   <title>Свеча — литературный сеанс</title>
   <link rel="preload" href="assets/chekhov-desk-evening.jpg" as="image">
-  <link rel="stylesheet" href="style.css?v=folio-6">
-  <link rel="stylesheet" href="opening.css?v=folio-6">
+  <link rel="stylesheet" href="style.css?v=lamplight-1">
+  <link rel="stylesheet" href="opening.css?v=lamplight-1">
   <script defer src="episode.js?v=edition-3"></script>
   <script defer src="authors.js?v=books4"></script>
   <script defer src="culture.js?v=books3"></script>
@@ -18,21 +18,21 @@
   <script defer src="mayakovsky.js?v=books3"></script>
   <script defer src="walks.js?v=edition-4"></script>
   <script defer src="biographies.js?v=biography-reading4"></script>
-  <script defer src="fortunes.js?v=chekhov-complete1"></script>
-  <script defer src="sound.js?v=folio-6"></script>
-  <script defer src="settings.js?v=folio-6"></script>
-  <script defer src="workshop.js?v=folio-6"></script>
-  <script defer src="voice-cues.js?v=folio-6"></script>
-  <script defer src="night.js?v=folio-6"></script>
-  <script defer src="yalta.js?v=folio-6"></script>
-  <script defer src="signature.js?v=folio-6"></script>
-  <script defer src="opening.js?v=folio-6"></script>
-  <script defer src="scene.js?v=folio-6"></script>
+  <script defer src="fortunes.js?v=lamplight-1"></script>
+  <script defer src="sound.js?v=lamplight-1"></script>
+  <script defer src="settings.js?v=lamplight-1"></script>
+  <script defer src="workshop.js?v=lamplight-1"></script>
+  <script defer src="voice-cues.js?v=lamplight-1"></script>
+  <script defer src="night.js?v=lamplight-1"></script>
+  <script defer src="yalta.js?v=lamplight-1"></script>
+  <script defer src="signature.js?v=lamplight-1"></script>
+  <script defer src="opening.js?v=lamplight-1"></script>
+  <script defer src="scene.js?v=lamplight-1"></script>
   <script defer src="bookmark-account.js?v=2"></script>
 </head>
 <body>
   <audio id="maya-reading" preload="none" hidden></audio>
-  <audio id="voice-preview" src="assets/voices/inspect.wav" preload="none" hidden></audio>
+  <audio id="voice-preview" src="assets/voices/inspect.wav?v=lamplight-1" preload="none" hidden></audio>
   <audio id="music-preview" src="assets/vocalise.ogg" preload="none" loop hidden></audio>
   <audio id="background-music" preload="none" loop hidden></audio>
   <audio id="violin-audio" src="assets/bach-adagio.ogg" preload="none" hidden></audio>
@@ -62,14 +62,14 @@
           <i class="table-lamplight" aria-hidden="true"></i>
           <article class="pact" aria-label="Условия сеанса">
             <header class="pact-header">
-              <div class="pact-kicker">Свеча · До первого луча солнца</div>
+              <div class="pact-kicker">Свеча  ✦  До рассвета</div>
               <h2>Договор на одну ночь</h2>
-              <span>Условия литературного сеанса</span>
+              <span>С потусторонним миром</span>
             </header>
-            <p class="pact-intro">Я, нижеподписавшийся, по своей воле отдаю одну ночь в распоряжение литературы и вступаю в договор с потусторонним миром.</p>
-            <p>Обещаю не перебивать покойных, не сообщать им тиражей и не выдавать концовок. Если же узнаю себя в рассказе, обязуюсь считать это совпадением.</p>
+            <p class="pact-intro">Своей волей отдаю литературе одну ночь. Пока горят три свечи, мне дозволено говорить с теми, кто давно умолк.</p>
+            <p>Обещаю не перебивать покойных, не сообщать им тиражей и не выдавать концовок. Узнав себя в рассказе, обязуюсь счесть это совпадением.</p>
             <p class="pact-maxim">Сеанс запоминает только тех, кто назвался.</p>
-            <p class="fineprint">Нарушение условий ведёт к расторжению договора в одностороннем порядке. Сеанс может оборваться, а покойные не откликнутся.</p>
+            <p class="fineprint">Нарушу слово — дух волен умолкнуть. Первая свеча догорит у дома, вторая — у книжной полки, последняя — на рассвете.</p>
             <div class="sign-space">
               <span class="autograph" dir="auto"></span><i class="ink-drop"></i>
               <button type="button" class="sign-pact" aria-haspopup="dialog">Назовите имя или ник</button>
@@ -189,9 +189,11 @@
       <input id="voice-volume" class="volume" type="range" min="0" max="100" data-mix="voice">
       <label class="setting-row" for="ambient-volume">Море и ветер <output id="ambient-value" for="ambient-volume"></output></label>
       <input id="ambient-volume" class="volume" type="range" min="0" max="100" data-mix="ambient">
-      <label class="setting-row" for="nature-volume">Птицы и шелест листьев <output id="nature-value" for="nature-volume"></output></label>
+      <label class="setting-row" for="nature-volume">Животные и шелест листьев <output id="nature-value" for="nature-volume"></output></label>
       <input id="nature-volume" class="volume" type="range" min="0" max="100" data-mix="nature">
-      <label class="setting-row" for="effects-volume">Шаги, бумага и стук <output id="effects-value" for="effects-volume"></output></label>
+      <label class="setting-row" for="steps-volume">Шаги <output id="steps-value" for="steps-volume"></output></label>
+      <input id="steps-volume" class="volume" type="range" min="0" max="100" data-mix="steps">
+      <label class="setting-row" for="effects-volume">Бумага, машинка и стук <output id="effects-value" for="effects-volume"></output></label>
       <input id="effects-volume" class="volume" type="range" min="0" max="100" data-mix="effects">
       <label class="setting-row" for="music-volume">Музыка <output id="music-value" for="music-volume"></output></label>
       <input id="music-volume" class="volume" type="range" min="0" max="100" data-mix="music">
@@ -213,7 +215,7 @@
     <ol class="guide-steps">
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg><div><h3>Подпиши условия</h3><p>Зажги свечу, возьми перо и посмотри на стол. После подписи листай вниз до Ялты. В любой момент прогулки можно прокрутить обратно.</p></div></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 20 1-5L16 4l4 4L9 19zm10-14 4 4M4 20h15"/></svg><div><h3>Познакомься с автором</h3><p>Погладь кошку у кафе, выбери вопросы Чехову и листай дальше. Рассмотри предметы в саду и доме, загляни на книжную полку. «Легко» открывает комикс, «Вдумчиво» — текст, «С полями» — текст с твоими заметками.</p></div></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 19h20M6 16a6 6 0 0 1 12 0M12 3v3M4 8l2 2m14-2-2 2"/></svg><div><h3>Дождись рассвета</h3><p>Свечи отсчитывают прогулку, сад и кабинет. В книге начнётся новый отсчёт по главам. В конце можно открыть предсказание из книги.</p></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 19h20M6 16a6 6 0 0 1 12 0M12 3v3M4 8l2 2m14-2-2 2"/></svg><div><h3>Дождись рассвета</h3><p>Одна свеча гаснет у дачи, вторая — у книжной полки. Последняя горит до конца рассказа. Читать можно сколько угодно. В конце можно открыть предсказание из книги.</p></div></li>
     </ol>
   </dialog>
 
@@ -268,8 +270,8 @@
   </dialog>
 
   <dialog class="settings notes fortune" id="fortune" aria-labelledby="fortune-title">
-    <div class="settings-top"><h2 id="fortune-title">Предсказание из книги</h2><form method="dialog"><button class="tool-button" aria-label="Закрыть предсказание">×</button></form></div>
-    <p class="location" id="fortune-book"></p>
+    <div class="settings-top"><h2 id="fortune-title">Книжный жребий</h2><form method="dialog"><button class="tool-button" aria-label="Закрыть предсказание">×</button></form></div>
+    <div class="oracle-heading"><span id="oracle-guest"></span><p class="location" id="fortune-book"></p></div>
     <aside class="fortune-random" id="fortune-random" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c0 6-4 10-10 10 6 0 10 4 10 10 0-6 4-10 10-10-6 0-10-4-10-10Z"/><circle cx="12" cy="12" r="2"/></svg>
       <div><strong>Книжный жребий</strong><p>Доверься случаю. Свеча сама выберет одну из сверенных цитат из этой книги.</p></div>
@@ -282,8 +284,8 @@
         <label>Строка <select id="fortune-line"></select></label>
         <p class="fortune-guide" id="fortune-position" aria-live="polite"></p>
       </div>
-      <label class="fortune-recipient">Кому адресовать карточку? <input id="fortune-recipient" type="text" maxlength="28" placeholder="Имя или ник" autocomplete="off"></label>
-      <label>Какой вопрос ты задаёшь книге? <input id="fortune-question" type="text" maxlength="100" placeholder="Например, что мне стоит заметить?" autocomplete="off"></label>
+      <label class="fortune-recipient" hidden> <input id="fortune-recipient" type="text" maxlength="28" placeholder="Имя или ник" autocomplete="off"></label>
+      <label>Что вы хотите спросить у книги? <input id="fortune-question" type="text" required maxlength="100" placeholder="Напечатайте вопрос" readonly autocomplete="off"></label>
       <button class="primary" id="fortune-submit" type="submit">Открыть карточку</button>
     </form>
     <article class="fortune-card" id="fortune-card" hidden>
@@ -448,9 +450,8 @@
           <button type="button" class="plain-action icon-label" data-session-guide><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 19h20M6 16a6 6 0 0 1 12 0M12 3v3M4 8l2 2m14-2-2 2"/></svg>Как проходит ночь?</button>
         </section>
         <section class="shore-view" id="promenade" aria-label="Набережная Ялты" hidden>
-          <button type="button" id="shore-menu" class="shore-menu tool-button" aria-label="Детали набережной" title="Детали набережной" aria-controls="shore-card" aria-expanded="false">i</button>
+          <button type="button" id="shore-menu" class="shore-menu tool-button" hidden aria-label="Детали набережной" title="Детали набережной" aria-controls="shore-card" aria-expanded="false">i</button>
           <div class="night-objects"></div>
-          <aside class="night-note" hidden><button type="button" aria-label="Закрыть сноску">×</button><h3></h3><p></p><a target="_blank" rel="noopener noreferrer">Источник ↗</a></aside>
           <p class="night-hint"></p>
           <div class="shore-caption" aria-live="polite">
             <p id="shore-speech"></p>
@@ -627,6 +628,7 @@
           <details class="saved-draft" id="saved-draft" hidden><summary>Посмотреть свои правки</summary><ol id="saved-lines"></ol></details>
           <section class="ending" id="ending" aria-label="Сеанс завершён" hidden>
             <div class="ending-actions">
+              <p class="last-words">— Слышите? Уже птицы. А мы с вами так и просидели до утра. До свидания.</p>
               <button type="button" class="choice" id="reset" hidden>Начать новый сеанс</button>
               <button type="button" class="primary" id="open-fortune" hidden>Открыть предсказание</button>
             </div>
@@ -636,17 +638,17 @@
               <button type="button" class="choice" id="open-bookmark-account" data-bookmark-account>Сохранить закладки</button>
             </aside>
             <aside class="future-authors" aria-labelledby="future-title">
-              <p class="location">Скоро в подписке</p>
+              <p class="location">✧　На исходе ночи　✧</p>
               <h3 id="future-title">Кого позовём следующей ночью?</h3>
               <ul class="future-silhouettes" id="future-track">
+                <li class="in-game" style="--preview-bust: url(assets/chekhov-moods.jpg)"><span>Чехов<small>В игре</small></span></li>
+                <li class="upcoming" style="--preview-bust: url(assets/dostoevsky-faces.jpg)"><span>Достоевский<small>Скоро</small></span></li>
+                <li class="upcoming" style="--preview-bust: url(assets/maya-faces.jpg)"><span>Маяковский<small>Скоро</small></span></li>
+                <li class="upcoming" style="--preview-bust: url(assets/gogol-faces.jpg)"><span>Гоголь<small>Скоро</small></span></li>
+                <li class="upcoming" style="--preview-bust: url(assets/bulgakov-faces.jpg)"><span>Булгаков<small>Скоро</small></span></li>
                 <li style="--preview-bust: url(assets/future-socrates.jpg)"><span>Сократ<small>Скоро</small></span></li>
                 <li style="--preview-bust: url(assets/future-dante.jpg)"><span>Данте<small>Скоро</small></span></li>
                 <li style="--preview-bust: url(assets/future-shakespeare.jpg)"><span>Шекспир<small>Скоро</small></span></li>
-                <li class="in-game" style="--preview-bust: url(assets/chekhov-moods.jpg)"><span>Чехов<small>В игре</small></span></li>
-                <li class="in-game" style="--preview-bust: url(assets/gogol-faces.jpg)"><span>Гоголь<small>В игре</small></span></li>
-                <li class="in-game" style="--preview-bust: url(assets/bulgakov-faces.jpg)"><span>Булгаков<small>В игре</small></span></li>
-                <li class="in-game" style="--preview-bust: url(assets/dostoevsky-faces.jpg)"><span>Достоевский<small>В игре</small></span></li>
-                <li class="in-game" style="--preview-bust: url(assets/maya-faces.jpg)"><span>Маяковский<small>В игре</small></span></li>
               </ul>
               <div class="future-navigation">
                 <button class="tool-button" type="button" data-carousel="prev" aria-label="Предыдущие авторы" aria-controls="future-track"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>

@@ -393,6 +393,7 @@ function createFortune() {
   get('form').addEventListener('submit', event => {
     event.preventDefault();
     if (submit.disabled || !session) return;
+    if(panel.classList.contains('oracle')&&!get('question').value.trim()){get('question').click();return;}
     let text;
     let location;
     let fileSuffix;
@@ -400,7 +401,7 @@ function createFortune() {
       const deck = decks.get(session.key);
       [text, location] = drawRandomExcerpt(session, deck);
       fileSuffix = 'zhrebiy-' + (deck.last + 1);
-      submit.textContent = 'Вытянуть ещё фразу';
+      submit.textContent = 'Перелистнуть';
       try {
         localStorage.setItem(fortuneDeckKey(session.key), JSON.stringify(deck));
       } catch {
@@ -428,20 +429,27 @@ function createFortune() {
     sourceLink.hidden = !session.source;
     get('link').href = work.source;
     card.hidden = false;
+    if(panel.classList.contains('oracle')){
+      sound.play('paper');
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        card.animate([{transform:'perspective(840px) rotateY(-83deg)',opacity:.05},{transform:'perspective(840px) rotateY(0)',opacity:1}],{duration:890,easing:'ease-out'});
+    }
     draw();
     if (event.submitter !== get('redraw')) {
       get('author').focus({ preventScroll: true });
-      card.scrollIntoView({ block: 'nearest' });
+      if(!panel.classList.contains('oracle'))card.scrollIntoView({ block: 'nearest' });
     }
   });
 
   return async (author, key, opener, { easy = false, completedComic = false } = {}) => {
     const excerptBook = randomFortuneBooks[key];
-    const random = easy || Boolean(excerptBook);
+    const random = key==='violin' || easy || Boolean(excerptBook);
     const current = { author, key, opener, random, completedComic, pages: null };
     session = current;
     reading = null;
-    get('recipient').value = '';
+    get('recipient').value = document.querySelector('.autograph').textContent.trim();
+    document.querySelector('#oracle-guest').textContent=get('recipient').value;
+    panel.classList.toggle('oracle',key==='violin' && random);
     get('question').value = '';
     card.hidden = true;
     nameWork(get('book'), key, '«' + workshopWorks[key].title + '»');
@@ -451,7 +459,7 @@ function createFortune() {
     get('redraw').hidden = !random;
     apply.page.disabled = true;
     apply.line.disabled = true;
-    submit.textContent = random ? 'Вытянуть фразу' : 'Открыть карточку';
+    submit.textContent = random ? 'Открыть наугад' : 'Открыть карточку';
     submit.disabled = true;
     get('position').textContent = '';
     get('guide').hidden = Boolean(excerptBook);

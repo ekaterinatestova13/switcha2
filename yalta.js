@@ -216,7 +216,7 @@ const returnView = {
   birds:[0,319,118],water:[4,193,114,100],glint:[86,16],
   mask:new Path2D('M4 197H115V259L4 292V259H103V226H4Z')
 };
-const stonesView = {image:'yalta-stones',width:690,height:388,focus:.5};
+const stonesView = {image:'down-cat',width:690,height:388,focus:.5};
 const meetingView = {image:'talk2',crop:[2,2,832,466],width:690,height:388,focus:.46,
   lamps:[[83,52,37],[171,164,18],[481,130,14]]};
 const pierView = {image:'promenade-landing',width:690,height:388,focus:.48,
@@ -300,10 +300,15 @@ function createCoastPainter(canvas,world={}) {
   let visible = false;
   let frame;
   let previous = 0;
-  let coastStart=0;
+  // A low-resolution, stationary wash of the painting fills unused portrait space.
+  const wash=document.createElement('canvas');
+  wash.width=32;wash.height=18;
+  const washCtx=wash.getContext('2d');
+  let washImage;
+
 
   let renderedPosition;
-  let position = 0;
+  let position = 0, targetPosition=0;
   let onPier = false;
 
   function getImage(name) {
@@ -393,13 +398,19 @@ function createCoastPainter(canvas,world={}) {
     const {width:w,height:h}=canvas;
     const {width,height}=view;
     const explore=[study,hall,garden,cafeView,...catViews].includes(view);
-    const scale=(explore ? Math.max(w/width,Math.min(h/height,w/440)) : Math.max(w/width,h/height))*zoom;
+    const minimumWidth=view===hall?380:view===cafeView?395:view===study?420:440;
+    const scale=(explore ? Math.max(w/width,Math.min(h/height,w/minimumWidth)) : Math.max(w/width,h/height))*zoom;
     const crop=view.crop || [0,0,img.naturalWidth,img.naturalHeight];
     ctx.save();
     const left=(w-width*scale)*focus, top=(h-height*scale)*tilt;
     if(height*scale<h){
-      ctx.fillStyle='#100c0c';
-      ctx.fillRect(0,0,w,h);
+      if(washImage!==img){
+        washCtx.drawImage(img,0,0,32,18);
+        washImage=img;
+      }
+      const bg=Math.max(w/32,h/18);
+      ctx.drawImage(wash,(w-bg*32)*.5,(h-bg*18)*.5,bg*32,bg*18);
+      ctx.fillStyle='#100b10b8';ctx.fillRect(0,0,w,h);
     }
     ctx.translate(left,top);
     if(world.objects){
@@ -415,37 +426,68 @@ function createCoastPainter(canvas,world={}) {
     if(catViews.includes(view) && view!==maleSwipe && view!==femaleSwipe) encounter(ctx,position,t,world);
     if(view===cafeView) {
       coffee(ctx,img,t,still.matches);
-      if(!still.matches) catAtCafe(ctx,t,position);
+      catAtCafe(ctx,t,position);
     }
     if(view===garden) gardenDoor(ctx,img,getImage('anteroom'),position,t,world,still.matches);
-    if(view===hall){
-      const opened=getImage('anteroom');
-      const amount=easeBetween(position,16.35,16.98);
-      if(amount && opened.naturalWidth) {
-        ctx.save();
-        ctx.beginPath();ctx.rect(163,0,133,305);ctx.clip();
-        ctx.globalAlpha=amount;
-        ctx.drawImage(opened,0,0,690,388);
-        ctx.restore();
-      }
-      if(!still.matches) lightAt(ctx,100,130,100,.12+.03*Math.sin(t*7));
-    }
+    if(view===hall && !still.matches) lightAt(ctx,57,77,76,.13+.03*Math.sin(t*7));
     if(view===study) {
       if(!still.matches) studyLife(ctx,img,t);
       else studyPendulum(ctx,0);
       pullFolio(ctx,img,world.folio,still.matches ? world.folio?.start+2 : t);
     }
     if((view===meetingView || view===companion) && !still.matches) expression(img,t,view===companion);
-    if(view===promenadeView && canvas.classList.contains('promenade-art')) distantCat(ctx,still.matches?0:t-coastStart);
-    if(!still.matches) {
-      coastDetail(ctx,view,img,[...crop,width,height],t);
-      if(view===companion) wharfLife(ctx,t);
+    if(view===promenadeView && canvas.classList.contains('promenade-art')) distantCat(ctx,still.matches?(world.flee==null?0:world.flee+5):t,world);
+    if(!still.matches) coastDetail(ctx,view,img,[...crop,width,height],t);
+    ctx.restore();
+    if(height*scale<h){
+      for(const [edge,direction] of [[top,1],[top+height*scale,-1]]){
+        const vignette=ctx.createLinearGradient(0,edge-32*direction,0,edge+40*direction);
+        vignette.addColorStop(0,'#160d0a00');vignette.addColorStop(.45,'#160d0a9c');vignette.addColorStop(1,'#160d0a00');
+        ctx.fillStyle=vignette;ctx.fillRect(0,edge-32*direction,w,72*direction);
+      }
+    }
+  }
+
+  function cutaway(key,alpha,zoom,focus,letter=false,portrait=false){
+    const img=getImage(key);
+    if(!img.naturalWidth) return;
+    const {width:w,height:h}=canvas;
+    const sw=img.width/(portrait?3:1), sh=img.height;
+    const ratio=letter||portrait?Math.min(h/sh,w/(sw*(letter?.485:1))):Math.max(w/sw,h/sh);
+    const dw=sw*ratio*zoom,dh=sh*ratio*zoom;
+    ctx.save();ctx.globalAlpha=alpha;
+    ctx.fillStyle='#160c08';ctx.fillRect(0,0,w,h);
+    if(portrait){
+      const wall=getImage('study-evening');
+      if(wall.naturalWidth){
+        const scale=Math.max(w/wall.width,h/wall.height);
+        ctx.drawImage(wall,(w-wall.width*scale)*.5,(h-wall.height*scale)*.5,wall.width*scale,wall.height*scale);
+      }
+    }
+    ctx.translate((w-dw)*focus,(h-dh)*.5);
+    ctx.drawImage(img,portrait?sw*2:0,0,sw,sh,0,0,dw,dh);
+    if(letter){
+      ctx.scale(dw/690,dh/388);ctx.translate(353,0);ctx.rotate(-.015);
+      ctx.fillStyle='#492312';ctx.textAlign='center';
+      ctx.font='14px Kurale,serif';
+      ctx.fillText('Ялта, 3 января 1899 года',0,62);
+      ctx.fillText('М. Горькому',0,90);
+      ctx.font='21px "Marck Script",serif';
+      ['«Описания природы','художественны;','Вы настоящий пейзажист».','…','«Зашло солнце»,','«стало темно»,','«пошел дождь»…'].forEach((line,i)=>ctx.fillText(line,0,133+24*i,242));
+      ctx.fillText('А. Чехов',-46,321);
     }
     ctx.restore();
   }
 
+  const cuts=[1.38,4.48,6.48,7.43,9.28,10.6,12.45,15.55,17];
+  let shot=-1,changedAt=-10,lastMoving=-10,lastP=0;
   function paint(time) {
     const p=position;
+    const current=cuts.filter(edge=>p>=edge).length;
+    if(shot!==-1 && current!==shot)changedAt=time;
+    shot=current;
+    if(Math.abs(p-lastP)>.002)lastMoving=time;
+    lastP=p;
     const motion=still.matches ? 0 : 1;
     const bob=Math.sin(p*Math.PI*10)*.012*motion;
     if(onPier) {
@@ -456,12 +498,12 @@ function createCoastPainter(canvas,world={}) {
     const rise=easeBetween(p,8.88,9.78);
     const narrow=canvas.width<canvas.height;
     const target=world.look||0;
-    const speed=still.matches?1:.085;
+    const speed=still.matches?1:.095;
     lens.x+=((target? target*.25:world.pan||0)-lens.x)*speed;
     lens.zoom+=((target ? .64:Math.abs(world.pan||0)*.71)-lens.zoom)*speed;
     lens.y+=((target===1?-.22:0)-lens.y)*speed;
     if(p<1.38) {
-      viewAt(promenadeView,time,1+motion*(.04+.48*p),narrow?.29:.47+.15*(1-easeBetween(p,0,1.38)),.5+bob);
+      viewAt(promenadeView,time,1+motion*(.04+.48*p),narrow?(world.flee==null?.43:.43-.4*easeBetween(time-world.flee,.15,3.8)):.47+.15*(1-easeBetween(p,0,1.38)),.5+bob);
     } else if(p<4.48) {
       const turn=easeBetween(p,2,4);
       const zoom=1+motion*(.29*easeBetween(p,1.38,2)+.18*easeBetween(p,4,4.64));
@@ -470,9 +512,9 @@ function createCoastPainter(canvas,world={}) {
       viewAt(wideView,time,zoom,inset+(1-inset*2)*turn);
     } else if(p<6.48){
       const x=easeBetween(p,4.48,6.48);
-      viewAt(cafeView,time,1+motion*.115*Math.sin(Math.PI*x),.27+.49*x,.44);
-    } else if(p<7.18) {
-      viewAt(returnView,time,1+motion*(.08+.11*(p-6.48)+.6*dip),.53,.5+bob+dip*.5);
+      viewAt(cafeView,time,1+motion*.115*Math.sin(Math.PI*x),.27+.7*x,.44);
+    } else if(p<7.43) {
+      viewAt(stonesView,time,1+motion*.17*dip,.5,.49+.16*dip);
     } else if(p<9.28) {
       const crouch=easeBetween(p,7.18,7.96);
       const role=document.querySelector('#opening').dataset.guestRole;
@@ -483,7 +525,7 @@ function createCoastPainter(canvas,world={}) {
       const crouching=away?(female?femaleAway:maleAway)
         : contact || reactionTime>=.39?(female?femaleSwipe:maleSwipe)
         : (female?femaleCat:maleCat);
-      const lookingDown=p<7.43?stonesView:crouching;
+      const lookingDown=crouching;
       const reaction=easeBetween(reactionTime,.01,.17)*(1-easeBetween(reactionTime,.19,.56));
       viewAt(lookingDown,time,1+motion*(.19*crouch+.09*rise-.045*reaction),.515+.03*reaction,.56-.36*rise);
       if(reactionTime>=.35 && reactionTime<.86) {
@@ -502,17 +544,33 @@ function createCoastPainter(canvas,world={}) {
       viewAt(garden,time,1+motion*(.38*approach+2.9*entry+.33*world.rest)+lens.zoom,pan,.54+.05*entry+motion*world.rest*.26+lens.y);
     } else if(p<17){
       const push=easeBetween(p,15.55,17);
-      viewAt(hall,time,1+motion*(.66*push+.18*world.rest)+lens.zoom,.48-.21*world.rest+lens.x,.49+.4*world.rest);
+      viewAt(hall,time,1+motion*(.66*push+.18*world.rest)+lens.zoom,Math.max(0,Math.min(1,.48-.21*world.rest+lens.x-(narrow?.36:0)*(1-push))),.49+.4*world.rest);
     } else {
       const shelf=easeBetween(p,18.05,19);
       const scan=easeBetween(p,17.05,18.63);
       const focus=Math.max(0,Math.min(1,.91-.91*scan+lens.x));
       viewAt(study,time,1+motion*(.13*easeBetween(p,17,18)+1.65*shelf)+lens.zoom,focus,.45-.12*shelf+lens.y);
     }
+    if(p>=16.28 && p<17){
+      const f=easeBetween(p,16.28,16.54);
+      cutaway('host-door',f,1+.54*easeBetween(p,16.52,17),.69);
+    }
+    if(world.inspect) {
+      const dt=time-world.inspect.at;
+      const family=world.inspect.what==='family';
+      const f=still.matches?1:easeBetween(dt,0,.72);
+      cutaway(family?'family-wall':'letter-paper',f,1+.06*easeBetween(dt,0,1.3),.52,!family);
+      if(!family){
+        const face=easeBetween(dt,1.15,1.8)*(1-easeBetween(dt,6.1,7));
+        if(face) cutaway('chekhov-anger',face,1.05,.5,false,true);
+      }
+    }
     // Fade down to the same warm shadow at each lens change.
-    const delta=Math.min(...[1.38,4.48,6.48,7.18,7.43,9.28,10.6,12.45,15.55,17].map(cut=>Math.abs(p-cut)));
-    if(delta<.155){
-      ctx.fillStyle='rgba(16,10,9,'+(.88*(1-easeBetween(delta,0,.155)))+')';
+    const delta=Math.min(...cuts.map(cut=>Math.abs(p-cut)));
+    const shadow=(1-easeBetween(delta,0,.21))*(1-easeBetween(time-lastMoving,.05,.46));
+    const exposure=Math.max(.78*shadow,.79*(1-easeBetween(time-changedAt,0,.49)));
+    if(exposure>0 && !world.inspect && !still.matches){
+      ctx.fillStyle='rgba(16,10,9,'+exposure+')';
       ctx.fillRect(0,0,canvas.width,canvas.height);
     }
   }
@@ -520,12 +578,15 @@ function createCoastPainter(canvas,world={}) {
   function render(now) {
     frame = undefined;
     if (!visible || document.hidden) return;
+    const remaining=targetPosition-position;
+    if(still.matches || Math.abs(remaining)<.002 || Math.abs(remaining)>2) position=targetPosition;
+    else position+=remaining*(1-Math.exp(-Math.min(50,now-previous)/126));
     if (still.matches || now - previous >= 32 || position !== renderedPosition) {
       paint(now / 1000);
       renderedPosition = position;
       previous = now;
     }
-    if (!still.matches) refresh();
+    if (!still.matches || (world.inspect && now/1000-world.inspect.at<7.2)) refresh();
   }
 
   function refresh() {
@@ -542,8 +603,9 @@ function createCoastPainter(canvas,world={}) {
       if (!visible) return;
 
       const now=performance.now()/1000;
-      if(position<.1) coastStart=now;
+
       size();
+      if(canvas.classList.contains('promenade-art')) ['family-wall','letter-paper','host-door','chekhov-anger'].forEach(getImage);
       paint(now);
       refresh();
       if (canvas.classList.contains('promenade-art')) {
@@ -552,25 +614,11 @@ function createCoastPainter(canvas,world={}) {
     },
     speak,
     move(value, landing) {
-      position = value;
+      targetPosition = value;
+      if(!visible) position=value;
       onPier = landing;
       refresh();
     },
 
   };
-}
-
-function wharfLife(ctx,t){
-  const u=(t%35-5)/2.2;
-  for(let i=0;i<5;i++) lightAt(ctx,277+i*21,159+i%3*3,4,.21+.16*Math.sin(t*2.1+i));
-  if(u<0 || u>1) return;
-  ctx.save();
-  ctx.translate(190+u*154,298-u*15+1.5*Math.sin(29*u));
-  ctx.fillStyle='#32221c';
-  ctx.beginPath();ctx.ellipse(0,0,9,3.8,.12,0,Math.PI*2);ctx.fill();
-  ctx.beginPath();ctx.ellipse(7,-2,4,2.4,-.14,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#57392b';ctx.beginPath();ctx.arc(4,-4.5,1.3,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='#4b3027';ctx.lineWidth=.85;ctx.beginPath();
-  ctx.moveTo(-7,1);ctx.quadraticCurveTo(-15,6,-23,4+Math.sin(17*u)*2);ctx.stroke();
-  ctx.restore();
 }

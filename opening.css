@@ -632,3 +632,45 @@ html:has(#typecase[open]) {overflow:hidden}
 .autograph {font-weight:500;line-height:1.26;padding:0 .2em;clip-path:inset(-50% 100% -50% -18%);bottom:-.25em;}
 .paper-map span {font-family:"Great Vibes",cursive;letter-spacing:.018em;line-height:1.22;}
 @media (max-aspect-ratio:1/1){.sign-space{width:72%;left:5%;}}
+
+@font-face{font-family:Kurale;src:url(assets/kurale.ttf);font-display:swap}
+@font-face{font-family:Ruslan;src:url(assets/ruslandisplay.ttf);font-display:swap}
+@font-face{font-family:Comforter;src:url(assets/comforter.ttf);font-display:swap}
+.table-surface {height:auto;width:min(158vw,178dvh);aspect-ratio:1672/941;background-size:cover;background-position:center}
+.table-surface::before {content:none}
+.pact {inset:13% 22.8% 12%;padding:1.55% 3.2%;font:1.58cqw/1.26 Kurale,Georgia,serif;text-align:left;}
+.pact h2,.opening .sign-pact {font-family:Ruslan,Kurale,serif;letter-spacing:.015em}
+.pact h2 {font-size:3.26cqw;color:#612618;margin:.2em 0 .04em}
+.pact-kicker {font: .97cqw Kurale;letter-spacing:.26em}
+.pact-header {padding-bottom:.32em}
+.pact-header span {letter-spacing:.16em;font-size:.68em}
+.pact p{margin:.47em 0}
+.pact .fineprint{font-size:.82em;line-height:1.19;width:88%}
+.sign-space{bottom:4%;left:10%;width:58%;height:10%}
+.opening .sign-pact{white-space:nowrap;font-size:1.79cqw;line-height:1.35;color:#662715;min-height:0}
+.autograph{font:4.22cqw/1.22 Comforter,cursive;bottom:-.21em;rotate:-2deg}
+#guest-name {font:26px/1.45 Kurale,serif}
+#typecase .keys button {color:#ffeacb}
+#typecase .type-roles[hidden]{display:none}
+@media (max-aspect-ratio:4/5){
+  .table-surface:has(.pact:not([hidden])) {width:min(106vw,65dvh);aspect-ratio:941/1672;background:url(assets/pact-upright.jpg) center/cover}
+  .pact{inset:17% 7% 16.4%;padding:5.5% 5%;font:3.87cqw/1.28 Kurale,serif}
+  .pact h2{font-size:6.3cqw;letter-spacing:0;margin:.37em 0 .15em}
+  .pact-kicker{font-size:2.55cqw}
+  .pact p{margin:.7em 0}
+  .pact .fineprint{width:100%;font-size:.88em}
+  .sign-space{width:61%;bottom:8%;left:6%}
+  .opening .sign-pact{font-size:3.38cqw;min-height:44px}
+  .autograph{font-size:8cqw}
+  .table-surface:has(.pact:not([hidden])) .table-lamplight{background:radial-gradient(ellipse 20% 11% at 9% 1%,#ffb441a8,transparent 71%)}
+}
+@media(max-aspect-ratio:4/5){
+ .pact h2{font-size:5.25cqw;white-space:nowrap}
+ .pact{font-size:3.74cqw}
+ .pact p{margin:.51em 0}
+ .pact:not(.writing) .writing-hand{left:183%!important}
+ .sign-space{bottom:6%}
+}
+@media(min-aspect-ratio:4/5) and (max-aspect-ratio:5/4){
+ .pact-kicker{font-size:.97cqw}.pact h2{font-size:3.26cqw}
+}

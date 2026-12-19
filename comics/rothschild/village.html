@@ -4,14 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Скрипка Ротшильда · Свеча</title>
-  <link rel="stylesheet" href="village.css?v=wayfarer3">
-  <script defer src="village.js?v=wayfarer3"></script>
+  <link rel="stylesheet" href="village.css?v=lamplight-1">
+  <script defer src="atmosphere.js?v=lamplight-1"></script>
+  <script defer src="village.js?v=lamplight-1"></script>
 </head>
 <body>
   <main class="journey" aria-label="Скрипка Ротшильда">
     <div class="screen">
       <div class="scenery">
         <div class="landscape" aria-hidden="true"></div>
+        <canvas class="living" aria-hidden="true"></canvas>
+        <div class="medical" hidden><button class="prescription" aria-label="Прочесть назначение фельдшера"></button><button class="jar" aria-label="Заглянуть в банку с пиявками"></button></div>
         <div class="details-room" hidden>
           <i class="stove-light" aria-hidden="true"></i>
           <i class="wood-beetle" aria-hidden="true"></i>
@@ -24,17 +27,21 @@
         <div class="paper-spread" aria-hidden="true">
           <div class="book-picture"></div>
           <div class="book-ink"></div>
+          <div class="paper-town"></div>
         </div>
       </div>
+      <div class="inspect" hidden><div class="rx">М. Иванова<br>❦<br>Холодный компресс на голову.<br>Порошки, по два в день.<small>По рассказу А. П. Чехова</small></div><button>Отойти</button></div>
       <div class="vignette" aria-hidden="true"></div>
       <div class="upper">
         <p class="crumb">Антон Чехов<br><strong>Скрипка Ротшильда</strong></p>
         <div class="tools">
+          <button type="button" class="mute" aria-label="Весь звук"></button>
+          <button class="mix" aria-label="Настройки звука">⚙</button>
           <button type="button" class="hear" aria-label="Музыка рассказа" aria-pressed="true">♫</button>
           <details><summary>Чтение</summary>
             <label>Скорость текста <input class="speed" type="range" min="14" max="105" step="1" value="44"></label>
             <button type="button" class="reveal">Показать фразу целиком</button>
-            <a href="index.html">Открыть текст рассказа</a>
+            <a href="../../assets/books/violin.txt" target="_blank" rel="noopener">Текст рассказа</a>
           </details>
         </div>
       </div>
@@ -42,7 +49,7 @@
       <div class="telling">
         <span class="speaker"></span>
         <p class="line" aria-hidden="true"></p><p class="audible-line" aria-live="polite"></p>
-        <p class="object-whisper" aria-live="polite"></p>
+        <small class="aside"></small><p class="object-whisper" aria-live="polite"></p>
         <div class="prompts"></div>
         <button type="button" class="abacus" hidden>Передвинуть костяшки</button>
         <button type="button" class="finish" hidden>Закрыть книгу на рассвете</button>
@@ -54,7 +61,11 @@
     </div>
     <div class="path" aria-hidden="true"></div>
   </main>
-  <audio class="solo" src="../../assets/village-doina.wav" preload="none" loop></audio>
+  <div class="shut" aria-hidden="true"></div>
+  <audio class="cart" src="../../assets/cart.wav" preload="auto"></audio>
+  <audio class="hens" src="../../assets/yard.mp3" preload="auto"></audio>
+  <audio class="procession" src="../../assets/procession.wav" preload="none" loop></audio>
+  <audio class="solo" src="../../assets/last-air.wav" preload="none" loop></audio>
   <audio class="wedding" src="../../assets/village-wedding.wav" preload="none" loop></audio>
 </body>
 </html>

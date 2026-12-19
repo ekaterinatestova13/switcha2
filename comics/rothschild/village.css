@@ -78,3 +78,78 @@ a,button { color:inherit; }
   content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:color;
   background:linear-gradient(180deg,#7c4c6a37,#715b8b2e);
 }
+
+@font-face{font-family:Kurale;src:url(../../assets/kurale.ttf)}
+@font-face{font-family:Marck;src:url(../../assets/marck-script.woff2)}
+.scenery{transform-origin:center;transition:transform .68s cubic-bezier(.2,.62,.22,1);background:#201423}
+.living,.medical{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.medical button{position:absolute;border:0;background:transparent;pointer-events:auto}
+.medical button:hover,.medical button:focus-visible{box-shadow:0 0 34px #ffcf91aa;border-radius:48%}
+.jar{left:60%;top:6%;width:30%;height:25%}
+.prescription{left:16%;top:49%;width:20%;height:29%}
+[data-place=powders] .jar{left:79%;top:73%;width:12%;height:24%}
+[data-place=powders] .prescription{left:30%;top:57%;width:34%;height:40%}
+.inspect {position:absolute;z-index:6;inset:0;display:grid;place-items:center;background:center/cover;animation:inspect-in .64s ease-out}
+.inspect button{position:absolute;bottom:15%;right:10%;background:#281527dd;border:1px solid #ba8f73;padding:.5em 1em;color:#ffddbd}
+.rx{display:none}
+[data-object=rx] .rx{display:block;text-align:center;padding:1.75em;color:#472741;background:#e8c99e;box-shadow:0 14px 40px #140817aa;transform:rotate(-4deg);font:clamp(20px,3vw,40px)/1.44 Marck;max-width:min(80vw,16em)}
+.rx small{display:block;font: .55em Kurale;margin-top:1.3em}
+@keyframes inspect-in{from{opacity:0;transform:scale(.94)}}
+.book-ink {font:2.14cqw/1.26 Kurale;color:#452118;top:24%;left:18.8%;right:53%;transform:perspective(70cqw) rotateX(7deg) rotateZ(1.7deg) skewX(-4deg);transform-origin:center}
+.book-word:first-child i:first-child{font-size:1.75em;line-height:.75;color:#7a3420}
+.book-ink i{opacity:.79}
+.book-ink i.visible{animation:lit-ink 1.65s both;filter:none}
+@keyframes lit-ink{0%,100%{color:inherit;text-shadow:0 1px #fff2aa42}38%{color:#fff3b7;text-shadow:0 0 .11em #fff7cf,0 0 .32em #ffbf26,0 0 .76em #d05704}}
+.paper-town{position:absolute;inset:3% 12% 28% 22%;background:url(../../assets/village-pop.webp) center bottom/contain no-repeat;opacity:var(--rise,0);filter:drop-shadow(0 0 1.25cqw #ffa5509c);transform-origin:50% 91%;transform:perspective(70cqw) rotateX(calc((1 - var(--rise,0))*-80deg)) scale(calc(.32 + var(--rise,0)*.68))}
+.screen[data-opening] .telling,.speaker{display:none}
+.telling{bottom:3.85rem;padding:1.5em 6% .75em;background:linear-gradient(transparent,#20111fbc 49%,#1d1020c9);font:clamp(16px,2.52vmin,25px)/1.35 Kurale,Georgia,serif}
+.line{max-width:65ch}
+.telling[data-dialogue]{inset:var(--box-y) auto auto var(--box-x);padding:0;width:var(--bubble-width);min-height:0;animation:ink-in .32s ease-out}
+.telling[data-dialogue] .line{width:100%;max-width:none;min-height:3em;border:2px solid #382136;background:#ffedd2;border-radius:49% 46% 45% 47%/38% 44% 42% 45%;padding:.88em 1.55em;text-align:center;color:#351b2d;font:clamp(16px,2.45vmin,22px)/1.25 Kurale}
+.telling[data-dialogue] .line::before,.telling[data-dialogue] .line::after{content:'';position:absolute;bottom:98%;left:var(--tail);margin-left:-10px;height:var(--height);width:23px;background:#392438;clip-path:polygon(0 100%,45% 0,100% 100%);border:0}
+.telling[data-dialogue] .line::after{background:#ffedd2;bottom:92%;width:18px;margin-left:-7.5px}
+.telling[data-thought] .line{background:#f1ddf5;box-shadow:0 0 0 5px #f1ddf552;border-radius:4em}
+.telling[data-thought] .line::before{height:var(--height);width:22px;background:radial-gradient(circle at 44% 12%,#f1ddf5 3px,#503858 4px,transparent 5px),radial-gradient(circle at 46% 45%,#f1ddf5 5px,#503858 6px,transparent 7px),radial-gradient(circle at 45% 80%,#f1ddf5 8px,#503858 9px,transparent 10px);clip-path:none}
+.telling[data-thought] .line::after{display:none}
+.aside{display:block;text-align:center;text-shadow:0 1px 5px #060305,0 1px 8px #000;font-style:italic;line-height:1.17}
+@keyframes ink-in{from{opacity:0;translate:0 6px}}
+.tools button[aria-pressed=false]{text-decoration:line-through;color:#e3b4aa}
+.shut{position:fixed;inset:0;pointer-events:none;opacity:0;background:url(../../assets/journal.jpg) center/cover}
+.journey:has([data-closing])~.shut{animation:close-pages 2.1s both}
+@keyframes close-pages{0%{opacity:0;filter:brightness(.7)}47%{opacity:1;filter:brightness(1.2)}100%{opacity:1;filter:brightness(1)}}
+.screen[data-dawn] .vignette{background:linear-gradient(#ffbd7644,transparent 60%,#3b1a3e99)}
+.screen[data-dawn] .candles i:last-child:before{animation:extinct 1.5s both}
+@keyframes extinct{from{box-shadow:0 0 21px 8px #ffbc49;background:#fff2b0;height:9px}to{box-shadow:none}}
+@media(max-width:700px){
+ .upper{inset:10px 3% auto;gap:4px}.crumb{font-size:10px}.crumb strong{font-size:14px}
+ .tools{font-size:12px}.tools button,.tools details{padding:.44em}
+ .tools details[open]{position:absolute;right:0;top:2.6rem;max-width:70vw}
+ .paper-spread{width:142vw;max-width:150svh}
+ .book-ink{font-size:2.38cqw;left:19.2%;right:52%}
+ .candles{top:4.15rem}
+ .telling{font-size:16px;bottom:4.1rem}
+ .step{gap:.22em;right:4%;bottom:1.1rem}
+ .telling[data-dialogue] .line{padding:.72em 1.1em}
+}
+@media(max-height:520px){.telling{font-size:14px;bottom:2.8rem}.step{bottom:.6rem}.aside{display:none}.telling[data-dialogue] .line{font-size:14px;padding:.5em 1em}}
+@media(prefers-reduced-motion:reduce){.book-ink i.visible,.inspect,.telling[data-dialogue]{animation:none}.scenery{transition:none}}
+@media(max-width:700px) and (orientation:portrait){
+ .page-opening{background:radial-gradient(ellipse at 60% 48%,#744324,#28130d 57%,#160d0a 86%)}
+ .paper-spread{width:152vw;transform-origin:56% 50%}
+ .book-ink{left:21.1%;right:52%}
+ .paper-town{inset:1% 20% 27%}
+ .telling[data-dialogue]{top:max(57%,var(--box-y))}
+ .telling[data-dialogue] .line{font-size:15px}
+}
+@media(min-width:701px){.telling[data-dialogue] .line{min-height:4.2em;display:grid;align-content:center}}
+.telling[data-dialogue] .line{border-radius:3em/52%}
+.telling[data-dialogue] .line::before,.telling[data-dialogue] .line::after{bottom:97%}
+.telling[data-dialogue] .line::after{bottom:91%}
+.shut:before{content:'';position:absolute;inset:20% 50% 15% 13%;background:url(../../assets/journal.jpg) 20% 52%/270% auto;clip-path:polygon(10% 3%,100% 1%,100% 100%,0 99%);transform-origin:right center;backface-visibility:visible}
+.journey:has([data-closing])~.shut:before{animation:turn-last 1.16s .64s both}
+@keyframes turn-last{0%{opacity:0;transform:perspective(1200px) rotateY(0)}22%{opacity:1}55%{filter:brightness(.7)}97%{opacity:1}100%{opacity:0;transform:perspective(1200px) rotateY(180deg)}}
+.screen[data-closing] {pointer-events:none}
+.book-ink{z-index:2}
+.book-ink i.visible{transform:translate(calc(var(--dx) * var(--ash,0) * 1em),calc(var(--dy) * var(--ash,0) * 1em)) rotate(calc(var(--turn) * var(--ash,0) * 1deg));opacity:calc(1 - var(--ash,0)*var(--ash,0));filter:drop-shadow(0 0 calc(.33em * var(--ash,0)) #ffcb62)}
+@media(prefers-reduced-motion:no-preference){.page-opening{animation:open-page 1.15s ease-out both}}
+@keyframes open-page{from{filter:brightness(.24);scale:.91}to{filter:none;scale:1}}

@@ -129,6 +129,7 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
     progress = Math.max(0,Math.min(signed ? 1 : .2, window.scrollY/distance()));
     if (previous > 0 && !progress && !signing) return onReset();
     if (signed && progress >= .9998) {
+      cancelAnimationFrame(penFrame);
       onEnter('promenade');
       requestPaint();
       return;
@@ -208,8 +209,9 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
           if (progress < .196 || progress > .21 || opening.hidden) return;
           const begin=performance.now();
           function submerge(now) {
+            if(opening.hidden || !signed) return;
             const elapsed=still.matches ? 1 : Math.min(1,(now-begin)/2050);
-            goTo(.2+.14*elapsed,true);
+            goTo(.2+.14*easeBetween(elapsed,0,1),true);
             if(elapsed<1) penFrame=requestAnimationFrame(submerge);
           }
           penFrame=requestAnimationFrame(submerge);

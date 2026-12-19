@@ -41,7 +41,7 @@ function makeAutograph(root,sound,accept) {
             const a=input.selectionStart, z=input.selectionEnd;
             const glyph=key==='Пробел'?' ':caps?key.toUpperCase():key;
             if(key==='⌫') input.setRangeText('',a===z ? Math.max(0,a-1):a,z,'end');
-            else if(input.value.length-z+a<24) input.setRangeText(glyph,a,z,'end');
+            else if(input.value.length-z+a<input.maxLength) input.setRangeText(glyph,a,z,'end');
             caps=!input.value;
           }
           input.focus({preventScroll:true});
@@ -51,11 +51,37 @@ function makeAutograph(root,sound,accept) {
       }
     }
   };
-  find('.sign-pact').onclick=()=>{
+  let questionMode=false, signedName='';
+  const question=document.querySelector('#fortune-question');
+  const home=dialog.parentNode;
+  const roles=dialog.querySelector('.type-roles');
+  function openKeyboard(asking){
+    questionMode=asking;
+    roles.hidden=asking;
+    input.maxLength=asking?100:24;
+    input.value=asking?question.value:signedName;
+    input.placeholder=asking?'Ваш вопрос книге':'Имя или ник';
+    dialog.setAttribute('aria-label',input.placeholder);
+    dialog.querySelector('label[for=guest-name]').textContent=input.placeholder;
+    caps=!input.value;
+    if(asking) document.body.append(dialog);
     redraw();
     dialog.showModal();
     input.focus({preventScroll:true});
+  }
+  question.onclick=()=>openKeyboard(true);
+  question.onkeydown=e=>{
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();openKeyboard(true);}
   };
+  dialog.addEventListener('close',()=>{
+    if(questionMode){
+      home.append(dialog);
+      input.value=signedName;
+      questionMode=false;
+    }
+  });
+  find('.sign-pact').onclick=()=>openKeyboard(false);
+
   find('.fold').onclick=()=>dialog.close();
   input.oninput=()=>{caps=!input.value;strike();redraw();};
   let duration=0, preparing=false;
@@ -77,12 +103,20 @@ function makeAutograph(root,sound,accept) {
     e.preventDefault();
     const name=input.value.replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim();
     if(!name || preparing) return;
+    if(questionMode){
+      strike(true);
+      question.value=name;
+      question.dispatchEvent(new Event('input',{bubbles:true}));
+      dialog.close();
+      return;
+    }
+    signedName=name;
     preparing=true;
     strike(true);
     root.dataset.guestRole=dialog.querySelector('[name=guest-role]:checked').value;
     signature.textContent=name;
     signature.style.clipPath='inset(-50% 100% -50% -18%)';
-    if(document.fonts) await document.fonts.load('500 30px "Caveat"',name).catch(()=>{});
+    if(document.fonts) await document.fonts.load('400 30px "Comforter"',name).catch(()=>{});
     preparing=false;
     if(!dialog.open || signature.textContent!==name) return;
     dialog.close();
@@ -135,7 +169,7 @@ function makeAutograph(root,sound,accept) {
         (pact.offsetTop+box.offsetTop+drop.offsetTop)/table.offsetHeight].map(x=>x*100+'%').join(' ');
     },
     clear(){
-      signature.textContent=input.value='';
+      signedName=signature.textContent=input.value='';
       caps=true;
       preparing=false;
       delete root.dataset.guestRole;

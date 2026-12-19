@@ -1,4 +1,4 @@
-const defaultMix = { voice: 85, ambient: 55, nature: 45, effects: 70, music: 60 };
+const defaultMix = { voice: 85, ambient: 55, nature: 45, steps: 55, effects: 70, music: 60 };
 
 function loadGameSettings() {
   const values = { sound: true, mix: { ...defaultMix }, level: 'easy', readingTheme: 'light' };
@@ -21,7 +21,13 @@ function createGameSettings() {
   const values = loadGameSettings();
   const panel = document.querySelector('#settings');
   const open = document.querySelector('#open-settings');
-  const toggles = document.querySelectorAll('#sound, .opening-sound');
+  for(const window of document.querySelectorAll('dialog:not(#settings):not(#graphic-reader)')){
+    const button=document.querySelector('#sound').cloneNode(true);
+    button.removeAttribute('id');
+    button.className='modal-audio';
+    window.append(button);
+  }
+  const toggles = document.querySelectorAll('#sound, .opening-sound, .modal-audio');
   const mixerToggle = document.querySelector('#mixer-sound');
   const levelControls = [...document.querySelectorAll('[data-level]')];
   const systemMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -36,6 +42,13 @@ function createGameSettings() {
   window.addEventListener('storage', event => {
     if (event.key !== 'svecha-settings') return;
     const saved = loadGameSettings();
+    values.sound=saved.sound;
+    Object.assign(values.mix,saved.mix);
+    document.querySelectorAll('[data-mix]').forEach(input=>{
+      input.value=values.mix[input.dataset.mix];
+      document.querySelector('#'+input.dataset.mix+'-value').value=+input.value?input.value+'%':'Выкл.';
+    });
+    sound.refresh();renderSound();broadcast();
     values.level = saved.level;
     values.readingTheme = saved.readingTheme;
     readingTheme.value = values.readingTheme;
@@ -44,7 +57,23 @@ function createGameSettings() {
   const reduceMotion = () => systemMotion.matches;
   let opener = open;
 
+  function broadcast() {
+    const other=document.querySelector('#graphic-reader[open]:not([data-immersive]) iframe');
+    other?.contentDocument?.querySelectorAll('audio').forEach(player=>{
+      player.muted=!values.sound||!values.mix.music;
+      player.volume=values.mix.music*.0064;
+    });
+    const reader=document.querySelector('#graphic-reader[open][data-immersive] iframe');
+    reader?.contentWindow?.postMessage({type:'svecha:village-sound',enabled:values.sound,...values.mix},location.origin);
+  }
+  window.addEventListener('message',e=>{
+    const reader=document.querySelector('#graphic-reader[open][data-immersive] iframe');
+    if(!reader || e.source!==reader.contentWindow || e.origin!==location.origin) return;
+    if(e.data?.type==='svecha:mute') changeSound(!values.sound);
+    if(e.data?.type==='svecha:mixer'){opener=reader;panel.showModal();}
+  });
   function save() {
+    broadcast();
     try {
       window.localStorage.setItem('svecha-settings', JSON.stringify(values));
     } catch {
@@ -56,6 +85,7 @@ function createGameSettings() {
     mixerToggle.checked = values.sound;
     toggles.forEach(toggle => {
       toggle.setAttribute('aria-pressed', String(values.sound));
+      toggle.setAttribute('aria-label',values.sound?'Выключить весь звук':'Включить звук');
       toggle.title = values.sound ? 'Выключить весь звук' : 'Включить звук';
     });
   }
@@ -122,5 +152,5 @@ function createGameSettings() {
   renderMotion();
 
   return { sound, reduceMotion, level: () => values.level,
-    readingAudio: () => ({enabled:values.sound,music:values.mix.music,effects:values.mix.effects}) };
+    readingAudio: () => ({enabled:values.sound,...values.mix}) };
 }

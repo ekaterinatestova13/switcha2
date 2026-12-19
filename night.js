@@ -1,6 +1,6 @@
 // Deform the lips from the same painted frame. The nose, beard and
 // pince-nez retain the original pixels throughout the line.
-function makeFaceRig(sheet, centerX=407, centerY=237, tilt=.32) {
+function makeFaceRig(sheet, centerX=407, centerY=241, tilt=.365) {
   const lipWidth=82, lipHeight=36;
   const source=document.createElement('canvas');
   const patch=document.createElement('canvas');
@@ -11,7 +11,7 @@ function makeFaceRig(sheet, centerX=407, centerY=237, tilt=.32) {
   original.translate(lipWidth/2,lipHeight/2);
   original.rotate(tilt);
   original.drawImage(sheet,-centerX,-centerY);
-  const mask=texture.createRadialGradient(41,17,3,41,17,38);
+  const mask=texture.createRadialGradient(41,17,3,41,17,29);
   mask.addColorStop(0,'black');
   mask.addColorStop(.64,'black');
   mask.addColorStop(1,'transparent');
@@ -21,22 +21,22 @@ function makeFaceRig(sheet, centerX=407, centerY=237, tilt=.32) {
     const [opening,rounding]=mouthPose(cues,frame);
     if(opening<.025) return;
     const center=17;
-    const lowerLip=1.5+opening*4.9;
+    const lowerLip=opening*4.8;
     texture.clearRect(0,0,lipWidth,lipHeight);
     texture.drawImage(source,0,0);
     for(let row=8;row<28;row++){
       const delta=row-center;
       const weight=(1-easeBetween(Math.abs(delta),1,11));
-      const sourceY=row-weight*lowerLip*(delta>=0?.86:-.27);
-      const contraction=rounding*opening*3*weight;
+      const sourceY=delta<0?row:Math.max(center,row-weight*lowerLip);
+      const contraction=rounding*opening*1.4*weight;
       texture.drawImage(source,0,sourceY,lipWidth,1.08,contraction,row,lipWidth-2*contraction,1.09);
     }
-    const core=texture.createRadialGradient(40,18,0,40,18,12+6*(1-rounding));
+    const core=texture.createRadialGradient(41,19,0,41,19,12+6*(1-rounding));
     core.addColorStop(0,'#1d0e0ec2');
     core.addColorStop(.7,'#2113159d');
     core.addColorStop(1,'#29131100');
     texture.save();
-    texture.translate(41,17.4);
+    texture.translate(41,18.3);
     texture.scale(1,.17+opening*.19);
     texture.translate(-41,-17.4);
     texture.globalAlpha=opening;
@@ -100,63 +100,78 @@ function prepareCatCels() {
   });
 }
 
-function distantCat(ctx,t){
-  if(!lanternCat.naturalWidth || t>11.4) return;
-  catCels??=prepareCatCels();
-  const loop=[0,1,2,2,5,3,4,5,0];
-  const washFrames=[0,.44,.28,.16,.28,.20,.31,.32,.5];
-  const travel=easeBetween(t,5.9,10.95);
-  const x=306-249*travel;
-  const y=243+31*travel;
-  const width=39+16*travel;
-  let index=0, next=0, blend=0;
-  if(t>5.3) {
-    const stride=(t-5.93)*(3.5+3.1*travel);
-    index=t<5.94?7:8+Math.max(0,Math.floor(stride))%4;
-    next=index;
-  } else {
-    let phase=t%washFrames.reduce((sum,part)=>sum+part,0);
-    let i=0;
-    while(phase>washFrames[i] && i<loop.length-1) phase-=washFrames[i++];
-    index=loop[i];next=loop[(i+1)%loop.length];
-    blend=easeBetween(phase/washFrames[i],.67,1);
-  }
+function paintCat(ctx,frame,x,y,width,light){
+  const {tile,low}=catCels[frame];
+  const height=width*tile.height/tile.width;
   ctx.save();
-  // At the last step the first bench upright hides the cat.
-  ctx.beginPath();ctx.rect(60,200,370,116);ctx.clip();
-  const occlusion=1-easeBetween(travel,.94,1);
-  ctx.globalAlpha=occlusion*.47;
-  ctx.fillStyle='#160b14';
-  ctx.beginPath();ctx.ellipse(x+3,y+1,width*.28,3.8,.06,0,2*Math.PI);ctx.fill();
-  function pose(i,weight) {
-    const {tile,low}=catCels[i];
-    const height=width*tile.height/tile.width;
-    ctx.globalAlpha=occlusion*weight;
-    ctx.drawImage(tile,x-width*.5,y-height*low/tile.height,width,height);
-  }
-  ctx.filter='brightness(.86) saturate(.8)';
-  pose(index,1);
-  if(blend) pose(next,blend);
+  ctx.translate(x,y);
+  ctx.save();
+  ctx.scale(width*.53,width*.095);
+  const shade=ctx.createRadialGradient(0,0,0,0,0,1);
+  shade.addColorStop(0,'#160d18bd');shade.addColorStop(.52,'#1b112354');shade.addColorStop(1,'#150c1200');
+  ctx.fillStyle=shade;ctx.fillRect(-1,-1,2,2);
+  ctx.restore();
+  ctx.filter='brightness('+light+') saturate(.62) hue-rotate(-12deg)';
+  ctx.drawImage(tile,-width/2,-height*low/tile.height,width,height);
+  ctx.restore();
+}
+
+function distantCat(ctx,t,world){
+  if(!lanternCat.naturalWidth) return;
+  catCels??=prepareCatCels();
+  const elapsed=world.flee==null?-1:t-world.flee;
+  const u=Math.max(0,Math.min(1,(elapsed-.32)/3.45));
+  const run=u*u*(2-u);
+  const x=339-276*run;
+  const y=258+22*Math.sin(run*2.35)-6*run;
+  const size=25+10*run;
+  // Rest, lift, several licks, rub the ear, then lower the paw.
+  const wash=[0,0,0,1,1,2,2,5,2,2,5,2,2,5,2,3,3,4,5,2,1,0];
+  const frame=elapsed<0?wash[Math.floor(t*3.25)%wash.length]:
+    elapsed<.32?7:run>=1?6:8+Math.floor(run*40)%4;
+  ctx.save();
+  // Restore the painted seat, front rail and both legs in front of the cat.
+  ctx.clip(new Path2D('M0 0H690V388H0Z M0 0H123V252L75 269L68 292L63 293L65 272H49L42 294L35 294L38 270H0Z M107 253L114 251L120 272L116 274Z'),'evenodd');
+  paintCat(ctx,frame,x,y,size,.85-.42*easeBetween(run,.68,1));
   ctx.restore();
 }
 
 function catAtCafe(ctx,t,p) {
-  if(!lanternCat.naturalWidth || p<5.55) return;
+  if(!lanternCat.naturalWidth || p<5.12) return;
   catCels??=prepareCatCels();
-  const stride=easeBetween(p,5.55,6.48);
-  const x=628-285*stride;
-  const y=347+63*stride;
-  const width=45+36*stride;
-  const frame=8+Math.floor(stride*19+t*.6)%4;
-  const {tile,low}=catCels[frame];
-  const height=width*tile.height/tile.width;
+  const approach=easeBetween(p,5.12,6.53);
+  const x=549+72*Math.sin(approach*1.52);
+  const y=284+98*approach;
+  const width=42+55*approach;
   ctx.save();
-  ctx.globalAlpha=.38;
-  ctx.fillStyle='#231713';
-  ctx.beginPath();ctx.ellipse(x,y+1,width*.34,3.8,.04,0,Math.PI*2);ctx.fill();
-  ctx.globalAlpha=1;
-  ctx.drawImage(tile,x-width*.5,y-height*low/tile.height,width,height);
+  ctx.clip(new Path2D('M0 0H690V388H0Z M0 0H583L573 265Q581 298 585 325L586 354L572 388H0Z'),'evenodd');
+  const outside=x>585+width*.5;
+  if(outside) {
+    ctx.restore();ctx.save();
+  }
+  ctx.translate(x,y);
+  ctx.scale(-1,1);
+  paintCat(ctx,8+Math.floor(approach*24)%4,0,0,width,1);
   ctx.restore();
+}
+
+// Heads pause between steps and dip independently to peck.
+function pigeons(ctx,img,t) {
+  const scale=img.width/690;
+  for(const [x,y,delay] of [[67,246,0],[92,256,2.7]]){
+    const cycle=(t+delay)%6.1;
+    const peck=Math.pow(Math.max(0,Math.sin(cycle*6.9)),2)*easeBetween(cycle,1.3,1.5)*(1-easeBetween(cycle,3.4,3.7));
+    const look=Math.sin(6*cycle)*.14;
+    ctx.save();ctx.translate(x,y);
+    ctx.save();
+    ctx.clip(new Path2D('M-3 7L-4 3L-2 -2H6V7L3 10Z'));
+    ctx.drawImage(img,(x+6)*scale,(y-2)*scale,10*scale,12*scale,-4,-2,10,12);
+    ctx.restore();
+    ctx.translate(0,8);ctx.rotate(peck*1.35+look);ctx.translate(0,-8);
+    ctx.clip(new Path2D('M-5 8L-3 3Q-2 -3 3 0L5 3L2 4L3 10Z'));
+    ctx.drawImage(img,(x-5)*scale,(y-2)*scale,11*scale,13*scale,-5,-2,11,13);
+    ctx.restore();
+  }
 }
 
 function encounter(ctx,p,t,world) {
@@ -186,6 +201,7 @@ function encounter(ctx,p,t,world) {
 
 function coffee(ctx,img,t,still){
   if(still) return;
+  pigeons(ctx,img,t);
   for(const [x,y] of [[353,229],[462,30],[506,40],[366,169],[676,180]]){
     lightAt(ctx,x,y,32,.19+.067*Math.sin(t*5+x)+.035*Math.sin(t*12));
   }
@@ -248,6 +264,7 @@ function gardenDoor(ctx,img,hall,p,t,world,still){
     lightAt(ctx,506,210,35,.29);
   }
   if(still) return;
+  pigeons(ctx,img,t);
   // The chosen shapes sit well inside the hanging cedar tips.
   ctx.save();
   ctx.clip(cedarTips);
@@ -306,7 +323,7 @@ function studyLife(ctx,img,t){
   ctx.restore();
 }
 
-const folioGrip=nightSprite('folio-grip.png');
+const folioGrip=nightSprite('folio-spine.webp');
 const shelfVolumes=[
   {x:89,y:224,w:35,h:166},
   {x:125,y:229,w:35,h:166},
@@ -319,11 +336,9 @@ function pullFolio(ctx,img,folio,t){
   const grab=easeBetween(elapsed,.08,.54);
   const draw=easeBetween(elapsed,.54,1.3);
   const hold=easeBetween(elapsed,1.24,1.57);
-  const size=164+draw*218;
-  const column=folioGrip.naturalWidth/2;
-  const spriteHeight=folioGrip.naturalHeight;
-  const viewX=x-38+(1-grab)*382+draw*75;
-  const viewY=y-23+(1-grab)*30+draw*94+hold*18;
+  const size=179+draw*122;
+  const viewX=x-48+(1-grab)*555+draw*(ctx.canvas.width<ctx.canvas.height?72:135);
+  const viewY=y-6+(1-grab)*120-draw*10+hold*18;
   ctx.save();
   ctx.scale(690/img.width,388/img.height);
   ctx.fillStyle='rgba(16,7,5,'+(draw*.94)+')';
@@ -331,44 +346,37 @@ function pullFolio(ctx,img,folio,t){
   ctx.moveTo(x,y);ctx.lineTo(x+w,y+3);ctx.lineTo(x+w,y+h);ctx.lineTo(x,y+h-4);
   ctx.closePath();ctx.fill();
   ctx.translate(viewX,viewY);
-  ctx.rotate(-.08*draw-.035*hold);
-  if(elapsed<.49 && guestHands.naturalWidth) {
-    const handWidth=guestHands.naturalWidth/2;
-    const handHeight=guestHands.naturalHeight*.46;
-    const rightColumn=folio.role==='female'?handWidth:0;
-    ctx.drawImage(guestHands,rightColumn,0,handWidth,handHeight,23,54,258,198);
-  } else {
-    ctx.drawImage(folioGrip,folio.role==='female'?column:0,0,column,spriteHeight,0,0,size,size*spriteHeight/column);
-  }
+  ctx.rotate(.035*draw+.018*hold);
+  // The sleeve continues past the visible frame even at the start of the pull.
+  const female=folio.role==='female';
+  const taking=elapsed<.51 && guestHands.naturalWidth;
+  const source=taking?guestHands:folioGrip;
+  const sw=source.naturalWidth/2,sh=source.naturalHeight*(taking?.46:1);
+  const sx=female?sw:0;
+  ctx.translate(taking?36:0,taking?42:0);
+  ctx.scale((taking?255:size)/sw,(taking?190:size*sh/sw)/sh);
+  // Continue the woven sleeve along its diagonal with the fabric at the
+  // two trailing edges. Keep the cuff and fingers at their natural scale.
+  const right=sw*.98, bottom=sh*.975;
+  ctx.save();
+  ctx.translate(right,0);
+  ctx.transform(1,.52,0,1,0,0);
+  ctx.drawImage(source,sx+right-24,0,23,bottom,0,0,sw*4,bottom+1);
+  ctx.restore();
+  ctx.save();
+  ctx.translate(0,bottom);
+  ctx.transform(1,0,1/.52,1,0,0);
+  const fabricStart=sw*(taking?.70:female?.68:.715);
+  ctx.drawImage(source,sx+fabricStart,bottom-16,right-fabricStart,15,fabricStart,0,right-fabricStart+2,sh*3);
+  ctx.restore();
+  ctx.drawImage(source,sx,0,right,bottom,0,0,right+.7,bottom+.7);
   ctx.restore();
 }
 
 
-const yaltaMuseum='https://yalta-museum.ru/ru/';
-const museumBio=yaltaMuseum+'biografija-ap-chehova.html';
-const houseTour=yaltaMuseum+'ekspozitsija-dom-muzeja-ap-chehova.html';
-const whiteDacha=yaltaMuseum+'dom-muzej-ap-chehova-v-jalte.html';
-const melikhovo='https://www.culture.ru/institutes/38233/muzei-zapovednik-melikhovo';
-const fieldNotes={
-  sea:['Десять тысяч карточек','В 1890 году на Сахалине Чехов расспрашивал жителей и заносил ответы на карточки. Из этих наблюдений выросла книга «Остров Сахалин». В музее называют примерное число карточек — десять тысяч.',museumBio],
-  cup:['Кто такой Антоша Чехонте?','В 1880 году в «Стрекозе» появился первый печатный текст Чехова. Годом раньше он поступил на медицинский факультет Московского университета. Антоша Чехонте и Человек без селезёнки — две его подписи в юмористической прессе.',museumBio],
-  doctor:['Два занятия','Из письма Алексею Суворину от 11 сентября 1888 года. «Медицина — моя законная жена, а литература — любовница». Встреча у кафе и беседа с гостем придуманы для сеанса.','https://ru.wikisource.org/wiki/Письма._(1887_-_сентябрь_1888)_(Чехов)'],
-  bench:['Каким был врачебный участок','Во время холерной эпидемии Чехов организовал в Мелихове два медицинских пункта. За помощью обращались жители 25 окрестных деревень и рабочие фабрики. За семь мелиховских лет Чехов построил три школы.',melikhovo],
-  roses:['Сад-дилетант','«Сад будет необыкновенный», — передаёт слова Чехова музей. Заказы на растения он начал делать в ноябре 1898 года. Многие посадки делал сам. Не всё приживалось. Так и менялся первоначальный замысел.',yaltaMuseum+'publish/jarkie-tsvety-v-osennem-chehovskom-sadu.html'],
-  door:['Белая дача в Аутке','9 сентября 1899 года здесь справили новоселье Чехов, его мать Евгения Яковлевна и сестра Мария Павловна. Вход нарисован по фотографии музея. Нажмите на ручку или листайте дальше.',yaltaMuseum+'istorija-doma-muzeja-ap-chehova.html'],
-  window:['Заглянуть в дом','За стеклом в игре видна прихожая. На музейных фотографиях можно сравнить подлинные комнаты с нашим ночным домом. Ракурс из окна — художественное допущение.',whiteDacha],
-  family:['Сестра Маша','У Чехова была одна сестра, Мария Павловна. Она сохранила обстановку комнат брата и его литературный архив. Это заметка из будущего по отношению к нашей прогулке.',yaltaMuseum+'istorija-doma-muzeja-ap-chehova.html'],
-  dog:['Потерянный сторож','Музей рассказывает, как гипсовая собака, подарок поклонниц Чехова, потерялась при ремонте. Ей уже нашли замену, когда местный «зелёный патруль» обнаружил подлинник в развалинах старой постройки.',yaltaMuseum+'../userfiles/files/chteniya_chekhov_2022.pdf#page=15'],
-  chair:['Минута тишины','Для столовой приобрели венские стулья. Один оказался в кабинете. За письменным столом у Чехова стояло лёгкое венское кресло. Здесь можно присесть и послушать дом.',houseTour],
-  letter:['Вместо подписи','В «Осколках» и «Будильнике» Чехов печатал юмористические рассказы. Для читателей он был Антошей Чехонте, для пациентов — доктором Чеховым.',museumBio],
-  essay:['Судьба рассказа','На Белой даче написана «Дама с собачкой». Наша встреча с кошкой у кафе — вольная перекличка с рассказом. Персонажи за соседними столиками вымышлены.',whiteDacha],
-  clock:['Кабинет для писания','В 1900 году здесь ещё стоял стол из светлого дерева, привезённый из Мелихова. Его заменили только в 1904-м. Часы, лампа, книжный шкаф и расстановка в игре продолжают образ первого портрета.',houseTour],
-  art:['Левитан в кабинете','Среди фотографий и картин в кабинете были работы Исаака Левитана, близкого друга Чехова. Пейзажи на этой иллюстрации передают атмосферу комнаты и не воспроизводят музейные полотна.',houseTour]
-};
-
 function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf,chapter}){
   const find=s=>scene.querySelector(s);
-  const objects=find('.night-objects'), hint=find('.night-hint'), note=find('.night-note');
+  const objects=find('.night-objects'), hint=find('.night-hint');
   const caption=find('#shore-speech'), replies=find('.shore-replies'), menu=find('#shore-menu');
   const track=find('.shore-track'), place=document.querySelector('#episode-place');
   const reading=document.querySelector('#maya-reading');
@@ -390,16 +398,6 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
     answers[1]==='village'?['schools','garden']:answers[1]==='island'?['garden','letter']:['book','letter']
   ];
   const section=p=>p<4.48?0:p<6.48?1:p<7.18?0:p<9.28?2:p<10.6?3:p<12.45?4:p<15.55?5:p<17?6:7;
-  const noteKeys=['sea','cup','doctor','doctor','sea','roses','family','clock'];
-  function showNote(key){
-    const [title,copy,url]=fieldNotes[key];
-    note.querySelector('h3').textContent=title;
-    note.querySelector('p').textContent=copy;
-    note.querySelector('a').href=url;
-    note.classList.toggle('at-right',['bench','family','dog','chair'].includes(key));
-    note.hidden=false;
-  }
-  note.querySelector('button').onclick=()=>{note.hidden=true;};
   function distance(){return (scene.offsetHeight-find('.stage').offsetHeight)/(9+limit);}
   function page(p){return (9+p)*distance();}
   function extend(){
@@ -421,7 +419,7 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
   }
   function line(key,then){
     stopSpeech();
-    speaking=true;
+    speaking=true;world.voice=key;
     afterLine=then;
     const asking=key.startsWith('ask-');
     const subject=key.replace(/^ask-/,'');
@@ -429,12 +427,12 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
     const guest=asking || key==='ouch';
     const trackKey=guest && role()==='male' ? 'male-'+key : key;
     caption.textContent='— '+(asking ? guestWords(subject) : Array.isArray(words) ? words[1] : words);
-    caption.dataset.speaker=guest?(role()==='male'?'Вы · гость':'Вы · гостья'):'Антон Чехов';
+    caption.dataset.speaker=guest?(role()==='male'?'Вы · гость':'Вы · гостья'):key==='inspect'?'Незнакомец':'Антон Чехов';
     caption.classList.toggle('visitor',guest);
     const audible=sound.canNarrate();
     if(audible){
       reading.addEventListener('ended',finishLine);
-      sound.readLine('assets/voices/'+trackKey+'.wav');
+      sound.readLine('assets/voices/'+trackKey+'.wav?v=lamplight-1');
     }
     if(!guest) painter.speak(key,audible);
     speechTimer=setTimeout(finishLine,voiceCues[trackKey].length*1000/speechRate+(audible?950:100));
@@ -460,7 +458,7 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
         };
         if(index===2) objects.replaceChildren();
         // A guest can scroll back even while a reply is playing.
-        line('ask-'+key,()=>line(key,finish));
+        line('ask-'+key,()=>line(key,index===2 && key!=='book'?()=>line('invite',finish):finish));
       };
       replies.append(b);
     }
@@ -480,9 +478,11 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
     if(world.scratch!==null) return;
     const now=performance.now()/1000;
     if(!world.hover) world.touch=now;
-    world.scratch=Math.max(now+.13,world.touch+.69);
+    const mobile=matchMedia('(pointer:coarse)').matches;
+    world.scratch=Math.max(now+.13,world.touch+(mobile?1.52:.69));
     hint.textContent='';
-    sound.purr(false);
+    if(mobile) setTimeout(()=>sound.purr(false),1200);
+    else sound.purr(false);
     painter.move(position,landing);
     const token=world.scratch;
     startled=setTimeout(()=>{
@@ -520,9 +520,6 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
           world.hover=true;world.touch=performance.now()/1000;
           sound.purr(true);
         }
-      } else if(key) {
-        showNote(key);
-
       }
     }
     b.onpointerenter=enter;
@@ -534,7 +531,6 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
     objects.append(b);
   }
   function shelves(){
-    note.hidden=true;
     sound.play('paper');
     travel(18.86);
   }
@@ -572,6 +568,24 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
       objects.append(back);
     }
   }
+  function examine(what){
+    sound.play('paper');
+    world.inspect={what,at:performance.now()/1000};
+    objects.querySelector('.look-back')?.remove();
+    const back=document.createElement('button');
+    back.type='button';back.className='look-back';back.textContent='Отойти';
+    back.onclick=()=>{world.inspect=null;back.remove();stopSpeech();caption.textContent='';hint.textContent='';painter.move(position,landing);};
+    objects.append(back);
+    objects.querySelectorAll('.night-target').forEach(button=>button.disabled=true);
+    back.addEventListener('click',()=>objects.querySelectorAll('.night-target').forEach(button=>button.disabled=false));
+    hint.textContent='';
+    if(what==='family') line('family');
+    else {
+      caption.textContent='';
+      setTimeout(()=>{if(world.inspect?.what==='letter')line('private',()=>{caption.textContent='';});},1550);
+    }
+    painter.move(position,landing);
+  }
   function chooseSpines(){
     const rack=document.createElement('div');
     rack.className='cabinet-spines';
@@ -582,8 +596,12 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
       book.title=title;
       book.setAttribute('aria-label',title);
       book.dataset.volume=key;
+      if(index!==0){
+        book.disabled=true;
+        book.title=title+' · Скоро';
+      }
       book.onclick=()=>{
-        if(openingBook) return;
+        if(openingBook || index!==0) return;
         openingBook=true;
         const motion=still.matches?0:1.55;
         world.folio={index,role:role(),start:performance.now()/1000};
@@ -606,32 +624,35 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
   function arrange(p){
     const part=section(p);
     const subject=part===3 && p>=9.61 ? 0 : part===4 && p>=11.68 ? 1 : part===5 && p>=13.65 && p<14.34 ? 2 : -1;
-    const mode=subject>=0?'talk'+subject:p>=14.34&&part===5?'door':part===2&&p>=7.74?'cat':part===7&&p>=18.18?'shelf':p>=6.48&&part===0?'return':String(part);
-    if(mode==='0') {
+    const mode=p<1.38?'lamp':subject>=0?'talk'+subject:p>=14.34&&part===5?'door':part===2&&p>=7.74?'cat':part===7&&p>=18.18?'shelf':p>=6.48&&part===0?'return':String(part);
+    if(mode==='0'||mode==='lamp') {
       const station=p<.8?0:p<1.6?1:2;
       if(world.station!==station){world.station=station;renderStop(station);}
     }
-    if(mode===zone) return;
+    if(mode===zone){
+      if(part===6 && p>16.28) speakOnce('welcome');
+      return;
+    }
     zone=mode;
     clearTimeout(bookTimer);openingBook=false;world.folio=null;
     clearTimeout(startled);
     if(world.scratch!==null && !unlocked) world.scratch=null;
-    stopSpeech();
+    if(!(part===7 && zone==='7' && world.voice==='welcome')) stopSpeech();
+    if((part===6 && p>16.28) || (part===7 && mode==='7')) speakOnce('welcome');
     cancelAnimationFrame(restFrame);
-    world.rest=0;world.hover=false;world.look=0;world.pan=0;
+    world.inspect=null;world.rest=0;world.hover=false;world.look=0;world.pan=0;
     sound.purr(false);
     painter.speak(null);
-    caption.textContent='';
+    if(!speaking) caption.textContent='';
     replies.replaceChildren();
     closeCard();
-    note.hidden=true;
     objects.replaceChildren();
-    chapter(part<5?0:part<7?1:2);
+    chapter(part<5?0:mode==='shelf'?2:1);
     place.textContent=panels[part];
     caption.parentElement.classList.toggle('conversation',subject>=0);
     caption.parentElement.classList.toggle('in-garden',subject===2);
     hint.textContent='';
-    menu.hidden=part>=2;
+    menu.hidden=true;
     if(subject>=0){
       if(answers[subject]){
         caption.classList.remove('visitor');
@@ -643,18 +664,23 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
       if(subject!==0 || answers[0]) offer(subject);
     }
     if(part===0 && mode!=='return'){
-      item('Остров Сахалин',[70,43,29,25],'sea');
+      if(mode==='lamp' && world.flee==null){
+        item('Кошка у фонаря',[46,59,6,9],null,()=>{
+          world.flee=performance.now()/1000;
+          objects.replaceChildren();painter.move(position,landing);
+        });
+      }
       hint.textContent='Вдоль моря ↓';
     }else if(part===1){
-      item('Подписи Чехова',[55,27,22,44],'cup');
-      hint.textContent='Под окном кто-то мурлычет… ↓';
+
+      hint.textContent='Кто-то вышел из-за стула… ↓';
     }else if(mode==='return'){
       hint.textContent='Что-то мягкое коснулось ботинка… ↓';
     }else if(mode==='cat' && !unlocked){
       item('Погладить кошку',[36,19,44,55],'cat',scratch);
       hint.textContent='Погладьте кошку';
     }else if(part===4 && subject<0){
-      item('Заглянуть в записную книжку путешественника',[0,30,30,55],'sea');
+      item('Расспросить о Сахалине',[0,30,30,55],null,()=>line('island'));
       hint.textContent='Пройтись с Чеховым ↓';
     }else if(part===5){
       if(subject<0 || (answers.length===3 && !speaking)) {
@@ -664,26 +690,26 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
         item('Заглянуть в окно',[69,48,9,13],null,()=>lookAt(1));
         item('Открыть дверь за ручку',[57.5,51,8,20],null,()=>{
           if(answers.length===3) travel(16.06);
-          else {note.hidden=true;travel(14.03);}
+          else travel(14.03);
         });
         if(subject<0) hint.textContent=p<13.65?'Осмотритесь в саду ↓':'Откройте дверь или листайте ↓';
         if(p>=14.34) speakOnce('arrival');
       }
     }else if(part===6){
-      item('Присесть на стул',[4,48,16,50],'chair',sit);
+      item('Присесть на стул',[4,48,16,50],null,sit);
       item('Сторож у печи',[21,54,15,39],null,()=>sound.play('floor'));
-      item('Семейные фотографии',[3,8,14,39],null,()=>{lookAt(-1);line('family');});
-      item('Войти в кабинет',[44,15,23,69],null,()=>travel(17.4));
-      hint.textContent='За резной дверью — кабинет ↓';
+      item('Семейные фотографии',[3,8,14,39],null,()=>examine('family'));
+      item('Войти в кабинет',[44,15,23,69],null,()=>{line('welcome');heard.add('welcome');travel(17.4);});
+      hint.textContent='Осмотритесь ↔　За дверью — кабинет ↓';
     }else if(part===7){
-      if(mode==='shelf') chooseSpines();
-      else item('Подойти к книжной полке',[2,10,28,69],null,shelves);
+      if(mode==='shelf') {chooseSpines();return sound.locate('study');}
+      item('Подойти к книжной полке',[2,10,28,69],null,shelves);
       item('Послушать часы',[39,9,13,39],null,()=>sound.play('clock-bell'));
-      item('Конверт на столе',[56,67,13,11],null,()=>sound.play('paper'));
+      item('Конверт на столе',[56,67,13,11],null,()=>examine('letter'));
       item('Керосиновая лампа',[83,46,9,28],null,()=>line('lamp'));
       item('Посмотреть в окно',[81,9,12,29],null,()=>{lookAt(2);line('window');});
       item('Рассмотреть пейзажи',[57,7,13,37],null,()=>{lookAt(1);line('levitan');});
-      hint.textContent=mode==='shelf'?'':'Рассмотрите кабинет · полка слева ↓';
+      hint.textContent='Рассмотрите кабинет · полка слева ↓';
     }
     sound.locate(part>=6?'study':part===5?'outside':'coast');
   }
@@ -696,7 +722,7 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
   const stage=find('#promenade');
   let drag;
   stage.addEventListener('pointerdown',event=>{
-    if(position<12.45 || position>=18.18 || event.target.closest('button,a')) return;
+    if(position<12.45 || position>=18.18 || event.target.closest('.look-back,.shore-replies button,a')) return;
     drag={id:event.pointerId,x:event.clientX,y:event.clientY,pan:world.pan};
   });
   stage.addEventListener('pointermove',event=>{
@@ -713,9 +739,7 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
     const value=window.scrollY/distance()-9;
     if(value<-.003){ rewind(Math.max(0,1+value/9));return; }
     const p=Math.min(limit,Math.max(0,value));
-    if(p>=18.995){
-      chapter(3);
-    }
+
     if(Math.abs(p-position)<.001) return;
     if(landing){landing=false;closeCard();}
     const now=performance.now();
@@ -726,7 +750,6 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
     for(const [at,key] of [[2.3,'gull'],[4.93,'china'],[8.47,'approach'],[8.83,'approach'],[14.62,'door'],[16.45,'floor']]){
       if(p>=at && position<at && p-at<.8) sound.play(key);
     }
-    if(Math.abs(p-position)>.065) note.hidden=true;
     if(p<7.74 && unlocked) {
       world.scratch=null;unlocked=false;answers.length=0;extend();
     }
@@ -741,7 +764,7 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
     painter.move(position,landing);
   };
   return {
-    reset(){answers.length=0;heard.clear();unlocked=false;world.scratch=null;position=0;},
+    reset(){world.flee=null;answers.length=0;heard.clear();unlocked=false;world.scratch=null;position=0;},
     enter(resume){
       if(!resume) this.reset();
       extend();
@@ -762,11 +785,10 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
     },
     notes(){
       if(section(position)===0 || section(position)>=5) return false;
-      showNote(noteKeys[section(position)]);
       return true;
     },
     back(){
-      if(!note.hidden){note.hidden=true;return true;}
+      if(world.inspect){objects.querySelector('.look-back')?.click();return true;}
       if(position<.01)return false;
       travel([0,1.3,3,5.3,6.83,7.99,8.52,10,11.27,12.95,14.04,14.5,16.05,17.45].findLast(x=>x<position-.08)??0);
       return true;

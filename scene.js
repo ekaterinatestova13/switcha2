@@ -222,11 +222,11 @@ function renderHeader() {
   };
   episodeStep.textContent = scenePlaces[phase] || '';
   episodeStep.hidden = !scenePlaces[phase];
-  notes.hidden = ['ritual', 'invocation', 'briefing'].includes(phase);
+  notes.hidden = ['ritual', 'invocation', 'briefing','promenade','dawn'].includes(phase);
   musicInfo.hidden = !scene.dataset.author || ['ritual', 'invocation'].includes(phase);
 
   candles.forEach((candle, index) => {
-    const state = index < spent ? 'spent' : index === spent && phase !== 'ritual' ? 'lit' : 'waiting';
+    const state = index < spent ? 'spent' : phase==='promenade' || index === spent && phase !== 'ritual' ? 'lit' : 'waiting';
     const label = { spent: 'погасла', lit: 'горит', waiting: 'не горит' }[state];
     candle.dataset.state = state;
     candle.setAttribute('aria-label', `Свеча ${index + 1} ${label}`);
@@ -308,7 +308,7 @@ const workshop = createWorkshop({
   settings,
   sound,
   onReadingReset() {
-    spent = 0;
+    spent = 2;
     clearMoment();
     renderHeader();
   },
@@ -323,6 +323,7 @@ const workshop = createWorkshop({
   },
   onSave(part, isLast) {
     clearMoment();
+    if(document.querySelector('#graphic-reader[data-immersive][open]')) return;
     spent = part;
     renderHeader();
     candles[part - 1].dataset.extinguishing = '';
@@ -333,6 +334,7 @@ const workshop = createWorkshop({
     toastTimer = window.setTimeout(clearMoment, 3700);
   },
   onFinish() {
+    clearMoment();
     spent = candles.length;
     setPhase('dawn');
     window.scrollTo(0, 0);
@@ -530,7 +532,7 @@ function walk(keepStop = false) {
   clearTimeline();
   setPhase('promenade');
   coast.enter(keepStop);
-  shoreMenu.focus({ preventScroll: true });
+  promenade.tabIndex=-1;promenade.focus({preventScroll:true});
 }
 
 function renderShore(index) {

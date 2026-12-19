@@ -12,7 +12,7 @@ function createRoomSound(settings) {
   let context;
   let noise;
   let master;
-  let effects;
+  let effects, steps;
   let ambience;
   let surf;
   let nature;
@@ -74,6 +74,7 @@ function createRoomSound(settings) {
     master.connect(context.destination);
     effects = context.createGain();
     effects.connect(master);
+    steps=context.createGain();steps.connect(master);
     nature = context.createGain();
     nature.gain.value = 0;
     nature.connect(master);
@@ -115,6 +116,8 @@ function createRoomSound(settings) {
 
   function updateLevels() {
     updateViolinVolume();
+    purr(catClose);
+    for(const a of [score,dialogueSample,musicSample,reading,narration,violin,purring]) a.muted=!settings.sound;
     narration.volume = settings.sound ? settings.mix.voice / 100 : 0;
     dialogueSample.volume = narration.volume;
     reading.volume = narration.volume;
@@ -129,6 +132,7 @@ function createRoomSound(settings) {
     updateScore();
     if (!context) return;
     master.gain.setTargetAtTime(settings.sound ? 1 : 0, context.currentTime, .035);
+    steps.gain.setTargetAtTime(settings.mix.steps / 100,context.currentTime,.025);
     effects.gain.setTargetAtTime(settings.mix.effects / 100, context.currentTime, .035);
     const background = settings.mix.ambient / 100;
     const level = { coast: .085, study: .021, outside: .052 }[location];
@@ -204,7 +208,7 @@ function createRoomSound(settings) {
     previewChannel = channel;
     window.clearTimeout(previewTimeout);
     previewTimeout = window.setTimeout(stopPreview, channel === 'voice' ? 5100 : 2950);
-    if (['ambient', 'effects', 'nature'].includes(channel) && !context) prepare();
+    if (['ambient', 'effects', 'nature','steps'].includes(channel) && !context) prepare();
     updateLevels();
     if (!settings.mix[channel]) return;
     if (channel === 'voice' && narration.paused && dialogueSample.paused) {
@@ -215,7 +219,7 @@ function createRoomSound(settings) {
       musicSample.currentTime = 0;
       void musicSample.play().catch(() => {});
     }
-    if (context && ['ambient', 'effects', 'nature'].includes(channel)) {
+    if (context && ['ambient', 'effects', 'nature','steps'].includes(channel)) {
       const ready = context?.state === 'suspended' ? context.resume() : Promise.resolve();
       void ready.then(() => {
         if (previewChannel !== channel) return;
@@ -223,10 +227,10 @@ function createRoomSound(settings) {
           lastNature = performance.now();
           playNature();
         }
+        if(channel==='steps' && performance.now()-lastEffect>950){lastEffect=performance.now();play('floor');}
         if (channel !== 'effects' || performance.now() - lastEffect < 2000) return;
         lastEffect = performance.now();
-        play('floor');
-        play('paper', .68);
+        play('paper', .1);
         play('knock', 1.43);
       }).catch(() => {});
     }
@@ -292,7 +296,7 @@ function createRoomSound(settings) {
     }
   }
 
-  function tone(start, frequency, duration, volume, type = 'triangle') {
+  function tone(start, frequency, duration, volume, type = 'triangle', destination=effects) {
       const oscillator = context.createOscillator();
       const filter = context.createBiquadFilter();
       const envelope = context.createGain();
@@ -303,41 +307,20 @@ function createRoomSound(settings) {
       envelope.gain.setValueAtTime(0, start);
       envelope.gain.linearRampToValueAtTime(volume, start + Math.min(.09, duration * .2));
       envelope.gain.exponentialRampToValueAtTime(.0001, start + duration);
-      oscillator.connect(filter).connect(envelope).connect(effects);
+      oscillator.connect(filter).connect(envelope).connect(destination);
       oscillator.start(start);
       oscillator.stop(start + duration + .02);
   }
 
-  let purring;
+  const purring=new Audio('assets/purring.mp3');
+  purring.loop=true;
+  let catClose=false;
   function purr(enabled){
-    if(!enabled){
-      if(purring){
-        const {player,gain}=purring;
-        const now=context.currentTime;
-        gain.gain.setTargetAtTime(0,now,.06);
-        player.stop(now+.32);
-        purring=null;
-      }
-      return;
-    }
-    if(purring || context?.state!=='running' || !settings.sound) return;
-    const player=context.createBufferSource(), gain=context.createGain();
-    const rate=context.sampleRate;
-    const clip=context.createBuffer(1,rate*6,rate), samples=clip.getChannelData(0);
-    let breath=0;
-    for(let i=0;i<samples.length;i++){
-      const t=i/rate, lung=Math.sin(t*Math.PI);
-      const pulse=2*Math.PI*25*t+1.3*Math.sin(t*Math.PI)+.3*Math.sin(t*7*Math.PI);
-      breath=.87*breath+.13*(Math.random()-.5);
-      const rasp=Math.pow(.5+.5*Math.cos(pulse),3);
-      samples[i]=Math.pow(Math.abs(lung),.45)*(.23+.77*rasp)*
-        (.21*Math.sin(pulse*3)+.19*Math.sin(pulse*4)+.09*Math.sin(pulse*5)+breath*1.1);
-    }
-    player.buffer=clip;player.loop=true;player.connect(gain).connect(effects);
-    gain.gain.value=.44;
-    player.onended=()=>{player.disconnect();gain.disconnect();};
-    player.start();
-    purring={player,gain};
+    catClose=enabled;
+    purring.volume=settings.mix.nature/100*.65;
+    if(enabled && active && settings.sound && purring.volume>0){
+      if(purring.paused) void purring.play().catch(()=>{});
+    }else purring.pause();
   }
 
   function readLine(source) {
@@ -391,9 +374,9 @@ function createRoomSound(settings) {
     } else if (action === 'footstep' || action === 'approach') {
       const weight = (action === 'approach' ? .78 : 1) * (.8 + Math.random() * .28);
       // Sole compresses, then rolls onto the toe with a short scrape.
-      rustle(time, .23, .102 * weight, 390 + Math.random() * 110, .019);
-      rustle(time + .026, .18, .032 * weight, 1800, .036);
-      rustle(time + .105 + Math.random() * .038, .24, .047 * weight, 930, .04);
+      rustle(time, .23, .102 * weight, 390 + Math.random() * 110, .019,steps);
+      rustle(time + .026, .18, .032 * weight, 1800, .036,steps);
+      rustle(time + .105 + Math.random() * .038, .24, .047 * weight, 930, .04,steps);
     } else if (action === 'dog') {
       [0, .25].forEach(offset => {
         rustle(time + offset, .14, .13, 1350);
@@ -420,10 +403,10 @@ function createRoomSound(settings) {
     } else if (action === 'steps' || action === 'floor') {
       const indoors = action === 'floor';
       for (const [index, offset] of [0, .28, .56].entries()) {
-        rustle(time + offset, .14, .2 - index * .026, indoors ? 260 : 420);
-        rustle(time + offset + .023, .10, indoors ? .025 : .068, indoors ? 700 : 2500);
+        rustle(time + offset, .14, .2 - index * .026, indoors ? 260 : 420,.025,steps);
+        rustle(time + offset + .023, .10, indoors ? .025 : .068, indoors ? 700 : 2500,.025,steps);
       }
-      if (indoors) tone(time + .29, 162, .19, .035);
+      if (indoors) tone(time + .29, 162, .19, .035,'triangle',steps);
     } else if (action === 'summon') {
       rustle(time + .12, .68, .18, 455, .14);
       tone(time + .22, 107, .48, .059);

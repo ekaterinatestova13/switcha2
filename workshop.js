@@ -182,7 +182,7 @@ function createWorkshop({ settings, sound, onSelect, onSave, onFinish, onReturnT
       button.type = 'button';
       button.className = 'choice work-card';
       button.dataset.work = id;
-      const comicPending = easy && !comicBooks.has(id);
+      const comicPending = (!guest && id!=='violin') || (easy && !comicBooks.has(id));
       button.disabled = comicPending;
       const title = document.createElement('strong');
       nameWork(title, id, item.title);
@@ -409,6 +409,9 @@ function createWorkshop({ settings, sound, onSelect, onSave, onFinish, onReturnT
     ui['open-fortune'].hidden = false;
     ui['work-title'].focus({ preventScroll: true });
     onFinish();
+    if(key==='violin'){
+      void sound.start().then(()=>{if(ui.experience.dataset.phase==='dawn')sound.readLine('assets/voices/goodnight.wav');});
+    }
   }
 
   function reset() {
@@ -484,7 +487,7 @@ function createWorkshop({ settings, sound, onSelect, onSave, onFinish, onReturnT
       sound.stopPreview();
       sound.stop();
     }
-    const url = immersive ? 'comics/rothschild/village.html?v=wayfarer3&role='+guestRole : 'comics/rothschild/' + page + '.html?mode=reading&level=' + settings.level() +
+    const url = immersive ? 'comics/rothschild/village.html?v=lamplight-1&role='+guestRole : 'comics/rothschild/' + page + '.html?mode=reading&level=' + settings.level() +
       '&v=reader6&attempt=' + readingAttempt + '#chapter-1';
     graphicFrame.title = 'Читать «' + work().title + '»';
     document.querySelector('#graphic-reader-title').textContent = work().title;
@@ -702,7 +705,10 @@ function createWorkshop({ settings, sound, onSelect, onSave, onFinish, onReturnT
   ui.notes.addEventListener('close', () => noteOpener?.focus({ preventScroll: true }));
   document.addEventListener('svecha:level', () => {
     if (graphicReader.open) {
-      if (settings.level() === 'easy' && !comicBooks.has(key)) {
+      if (key==='violin' && graphicReader.hasAttribute('data-immersive')!==(settings.level()==='easy')) {
+        graphicFrame.contentDocument?.dispatchEvent(new Event('svecha:save-place'));
+        openGraphicNovel();
+      } else if (settings.level() === 'easy' && !comicBooks.has(key)) {
         graphicFrame.contentDocument?.dispatchEvent(new Event('svecha:save-place'));
         graphicReader.close();
       } else {
@@ -723,7 +729,7 @@ function createWorkshop({ settings, sound, onSelect, onSave, onFinish, onReturnT
 
   return {
     chooseBook(bookKey) {
-      if(!chekhovBooks.includes(bookKey) || pullingBook) return;
+      if(bookKey!=='violin' || pullingBook) return;
       const resume=key===bookKey;
       if(!resume) reset();
       key=bookKey;

@@ -52,7 +52,7 @@ def analyse(name, text):
 
 lines = json.loads((ROOT / 'conversation.json').read_text())
 data = {}
-male = {'writer': 'А я вас узнал. Вы ведь Чехов?',
+male = {'writer': lines['writer'][0],
         'paw': 'Я сам виноват. Она ведь предупредила.',
         'ouch': lines['ouch']}
 data['male-ouch'] = analyse('male-ouch', male['ouch'])
