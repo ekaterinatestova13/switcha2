@@ -279,14 +279,17 @@ const coastImages = new Map();
 function createCoastPainter(canvas,world={}) {
   const cafeView={image:'terrace-cafe',width:690,height:388,focus:.5};
   const companion={image:'companion-evening',width:690,height:388,focus:.66,lamps:[[101,69,34],[211,125,17],[644,127,23]]};
-  const garden={image:'garden-evening',width:690,height:388,focus:.61,lamps:[[91,207,42],[303,111,24],[506,214,21]],trees:[[110,36],[107,160],[175,186],[649,60],[354,10],[492,12]]};
+  const garden={image:'autka',width:690,height:388,focus:.61,lamps:[[91,207,42],[303,111,24],[506,214,21]],trees:[[110,36],[107,160],[175,186],[649,60],[354,10],[492,12]]};
   const hall={image:'hall-evening',width:690,height:388,focus:.5};
   const study={image:'study-evening',width:690,height:388,focus:.5,lamps:[[594,212,69]]};
   const maleCat={image:'crouch-guest',width:690,height:388,focus:.5};
   const femaleCat={...maleCat,image:'crouch-guesse'};
-  const maleSwipe={...maleCat,image:'swipe-guest'};
-  const femaleSwipe={...maleCat,image:'swipe-guesse'};
-  const views=[promenadeView,wideView,returnView,cafeView,stonesView,maleCat,femaleCat,maleSwipe,femaleSwipe,meetingView,companion,garden,hall,study,pierView];
+  const maleSwipe={...maleCat,image:'scratch-contact-m'};
+  const femaleSwipe={...maleCat,image:'scratch-contact-f'};
+  const maleAway={...maleCat,image:'cat-step-away-m'};
+  const femaleAway={...maleCat,image:'cat-step-away-f'};
+  const catViews=[maleCat,femaleCat,maleSwipe,femaleSwipe,maleAway,femaleAway];
+  const views=[promenadeView,wideView,returnView,cafeView,stonesView,...catViews,meetingView,companion,garden,hall,study,pierView];
   skies.set(garden,new Path2D('M196 0H620L615 72L527 79L523 53L505 55L486 84L410 90L420 59L359 11L285 12L249 30L210 49Z'));
   skies.set(companion,new Path2D('M0 0H345L342 109L302 117L253 139L195 134L156 150L0 163Z'));
   let lens={x:0,zoom:0,y:0};
@@ -297,6 +300,7 @@ function createCoastPainter(canvas,world={}) {
   let visible = false;
   let frame;
   let previous = 0;
+  let coastStart=0;
 
   let renderedPosition;
   let position = 0;
@@ -368,8 +372,11 @@ function createCoastPainter(canvas,world={}) {
     const time=talking && (talking.audible ? reading.currentTime : (performance.now()-talking.start)/1000);
     const cues=talking && (!talking.audible || !reading.paused) && voiceCues[talking.key];
     if(side){
-      profile ??= profileRig(img);
-      profile(ctx,cues,time*speechRate);
+      profile ??= makeFaceRig(img,1049,357,.344);
+      ctx.save();
+      ctx.scale(690/img.width,388/img.height);
+      profile(ctx,t,cues,time*speechRate);
+      ctx.restore();
       return;
     }
     face ??= makeFaceRig(img);
@@ -385,7 +392,7 @@ function createCoastPainter(canvas,world={}) {
     if (!img.naturalWidth) return;
     const {width:w,height:h}=canvas;
     const {width,height}=view;
-    const explore=[study,hall,garden,cafeView,maleCat,femaleCat,maleSwipe,femaleSwipe].includes(view);
+    const explore=[study,hall,garden,cafeView,...catViews].includes(view);
     const scale=(explore ? Math.max(w/width,Math.min(h/height,w/440)) : Math.max(w/width,h/height))*zoom;
     const crop=view.crop || [0,0,img.naturalWidth,img.naturalHeight];
     ctx.save();
@@ -404,11 +411,12 @@ function createCoastPainter(canvas,world={}) {
     }
     ctx.scale(scale,scale);
     ctx.drawImage(img,...crop,0,0,width,height);
-    if([stonesView,maleCat,femaleCat,maleSwipe,femaleSwipe].includes(view)) {
-      approach();
-      encounter(ctx,position,t,world);
+    if(view===maleAway || view===femaleAway) approach();
+    if(catViews.includes(view) && view!==maleSwipe && view!==femaleSwipe) encounter(ctx,position,t,world);
+    if(view===cafeView) {
+      coffee(ctx,img,t,still.matches);
+      if(!still.matches) catAtCafe(ctx,t,position);
     }
-    if(view===cafeView) coffee(ctx,img,t,still.matches);
     if(view===garden) gardenDoor(ctx,img,getImage('anteroom'),position,t,world,still.matches);
     if(view===hall){
       const opened=getImage('anteroom');
@@ -422,8 +430,13 @@ function createCoastPainter(canvas,world={}) {
       }
       if(!still.matches) lightAt(ctx,100,130,100,.12+.03*Math.sin(t*7));
     }
-    if(view===study && !still.matches) studyLife(ctx,img,t);
+    if(view===study) {
+      if(!still.matches) studyLife(ctx,img,t);
+      else studyPendulum(ctx,0);
+      pullFolio(ctx,img,world.folio,still.matches ? world.folio?.start+2 : t);
+    }
     if((view===meetingView || view===companion) && !still.matches) expression(img,t,view===companion);
+    if(view===promenadeView && canvas.classList.contains('promenade-art')) distantCat(ctx,still.matches?0:t-coastStart);
     if(!still.matches) {
       coastDetail(ctx,view,img,[...crop,width,height],t);
       if(view===companion) wharfLife(ctx,t);
@@ -464,13 +477,20 @@ function createCoastPainter(canvas,world={}) {
       const crouch=easeBetween(p,7.18,7.96);
       const role=document.querySelector('#opening').dataset.guestRole;
       const reactionTime=world.scratch==null?-1:time-world.scratch;
-      const swiping=reactionTime>=-.035 && reactionTime<.42;
-      const crouching=swiping
-        ? (role==='female'?femaleSwipe:maleSwipe)
-        : (role==='female'?femaleCat:maleCat);
+      const contact=reactionTime>=0 && reactionTime<.39;
+      const away=reactionTime>=.64;
+      const female=role==='female';
+      const crouching=away?(female?femaleAway:maleAway)
+        : contact || reactionTime>=.39?(female?femaleSwipe:maleSwipe)
+        : (female?femaleCat:maleCat);
       const lookingDown=p<7.43?stonesView:crouching;
       const reaction=easeBetween(reactionTime,.01,.17)*(1-easeBetween(reactionTime,.19,.56));
       viewAt(lookingDown,time,1+motion*(.19*crouch+.09*rise-.045*reaction),.515+.03*reaction,.56-.36*rise);
+      if(reactionTime>=.35 && reactionTime<.86) {
+        const dark=easeBetween(reactionTime,.35,.64)*(1-easeBetween(reactionTime,.64,.86));
+        ctx.fillStyle='rgba(21,11,9,'+dark*.63+')';
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+      }
     } else if(p<10.6) {
       viewAt(meetingView,time,1+motion*.32*(1-rise),.48,.14+.86*(1-rise));
     } else if(p<12.45){
@@ -479,7 +499,7 @@ function createCoastPainter(canvas,world={}) {
       const approach=easeBetween(p,12.45,14.67);
       const entry=easeBetween(p,14.7,15.65);
       const pan=Math.max(0,Math.min(1,(.32+.31*approach)*(1-.68*world.rest)+lens.x));
-      viewAt(garden,time,1+motion*(.38*approach+5.25*entry+.33*world.rest)+lens.zoom,pan,.54+.05*entry+motion*world.rest*.26+lens.y);
+      viewAt(garden,time,1+motion*(.38*approach+2.9*entry+.33*world.rest)+lens.zoom,pan,.54+.05*entry+motion*world.rest*.26+lens.y);
     } else if(p<17){
       const push=easeBetween(p,15.55,17);
       viewAt(hall,time,1+motion*(.66*push+.18*world.rest)+lens.zoom,.48-.21*world.rest+lens.x,.49+.4*world.rest);
@@ -522,6 +542,7 @@ function createCoastPainter(canvas,world={}) {
       if (!visible) return;
 
       const now=performance.now()/1000;
+      if(position<.1) coastStart=now;
       size();
       paint(now);
       refresh();

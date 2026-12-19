@@ -58,19 +58,35 @@ function makeAutograph(root,sound,accept) {
   };
   find('.fold').onclick=()=>dialog.close();
   input.oninput=()=>{caps=!input.value;strike();redraw();};
-  let duration=0;
-  dialog.querySelector('form').onsubmit=e=>{
+  let duration=0, preparing=false;
+  const canvas=document.createElement('canvas');
+  const metrics=canvas.getContext('2d');
+  function fit() {
+    if(!signature.textContent) return;
+    signature.style.fontSize='';
+    const styles=getComputedStyle(signature);
+    const base=parseFloat(styles.fontSize);
+    const available=signature.parentElement.clientWidth;
+    metrics.font=styles.fontWeight+' '+base+'px '+styles.fontFamily;
+    const text=metrics.measureText(signature.textContent);
+    const rendered=Math.max(signature.scrollWidth,text.actualBoundingBoxLeft+text.actualBoundingBoxRight+base*.4);
+    if(rendered>available*.9) signature.style.fontSize=base*available*.9/rendered+'px';
+  }
+  new ResizeObserver(fit).observe(signature.parentElement);
+  dialog.querySelector('form').onsubmit=async e=>{
     e.preventDefault();
     const name=input.value.replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim();
-    if(!name) return;
+    if(!name || preparing) return;
+    preparing=true;
     strike(true);
     root.dataset.guestRole=dialog.querySelector('[name=guest-role]:checked').value;
-    dialog.close();
     signature.textContent=name;
-    signature.style.fontSize='';
-    const space=signature.parentElement.offsetWidth;
-    const width=signature.offsetWidth;
-    if(width>space*.86) signature.style.fontSize=parseFloat(getComputedStyle(signature).fontSize)*space*.86/width+'px';
+    signature.style.clipPath='inset(-50% 100% -50% -18%)';
+    if(document.fonts) await document.fonts.load('500 30px "Caveat"',name).catch(()=>{});
+    preparing=false;
+    if(!dialog.open || signature.textContent!==name) return;
+    dialog.close();
+    fit();
     duration=Math.min(2600,800+name.length*128);
     accept();
   };
@@ -100,9 +116,9 @@ function makeAutograph(root,sound,accept) {
       const lift=easeBetween(end,0,.52);
       const retreat=easeBetween(end,.88,1.38);
       const x=50+(f-.5)*100*signature.offsetWidth/signature.parentElement.offsetWidth;
-    const tip=x+lift*3+retreat*150;
+      const tip=x+lift*3+retreat*150;
       const y=68+Math.sin(f*signature.textContent.length*10)*10*(1-lift)-lift*71;
-      signature.style.clipPath='inset(0 '+(100-f*100)+'% 0 0)';
+      signature.style.clipPath=f===1?'none':'inset(-50% '+(100-f*100)+'% -50% -18%)';
       hand.style.left=(tip+approach*(rest-x))+'%';
       hand.style.top=(y-35*approach-30*retreat)+'%';
       hand.style.rotate=(Math.sin(f*20)*2-1+lift*6)+'deg';
@@ -121,6 +137,7 @@ function makeAutograph(root,sound,accept) {
     clear(){
       signature.textContent=input.value='';
       caps=true;
+      preparing=false;
       delete root.dataset.guestRole;
       drop.style.opacity=0;
       if(dialog.open) dialog.close();

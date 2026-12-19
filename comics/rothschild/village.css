@@ -1,20 +1,25 @@
-
 * { box-sizing:border-box }
 html { background:#151012; color:#f6ead0; color-scheme:dark; }
 body { margin:0; font:clamp(16px,2.4vmin,25px)/1.44 Georgia,serif; }
 button,summary { cursor:pointer; font:inherit; }
-a { color:inherit; }
-button { color:inherit; }
+a,button { color:inherit; }
 [hidden] { display:none!important; }
-.screen {position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate;background:#2e2119;}
-.scenery,.vignette,.page-opening {position:absolute;inset:0;pointer-events:none}
-.scenery { background-repeat:no-repeat;background-size:cover;background-position:center;transform-origin:center 53%; will-change:transform; }
-.page-opening {background:url(../../assets/book-opening.jpg) center/cover no-repeat;z-index:1;transform-origin:53% 55%;}
-.vignette {z-index:2;background:linear-gradient(180deg,#100b0bd9,transparent 23% 60%,#110b0bd4),radial-gradient(ellipse at center,transparent 52%,#130c0a88);}
-.upper {position:absolute;inset:clamp(12px,4vmin,34px) 5% auto;display:flex;justify-content:space-between;align-items:start;gap:12px;z-index:5;}
+.screen {touch-action:pan-y;position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate;background:#2e2119;}
+.scenery {position:absolute;top:50%;left:50%;width:max(100vw,177.78svh);aspect-ratio:16/9;translate:-50% -50%;transform-origin:var(--gaze,50%) 57%;will-change:transform;}
+.landscape {position:absolute;inset:0;background:center/cover no-repeat;}
+.vignette {position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(180deg,#100b0bba,transparent 23% 60%,#110b0bd4),radial-gradient(ellipse at center,transparent 55%,#130c0a67);}
+.page-opening {position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse,#654328,#160c09 76%);}
+.paper-spread {position:absolute;top:50%;left:50%;width:min(100vw,177.78svh);aspect-ratio:16/9;translate:-50% -50%;container-type:inline-size;background:url(../../assets/book-opening.jpg) center/100% 100% no-repeat;transform-origin:67.5% 50%;}
+:root[data-role="female"] .paper-spread {background-image:url(../../assets/book-lace.jpg);}
+.book-ink {position:absolute;left:20.2%;right:53.4%;top:25%;color:#462819;font:clamp(10px,2.33cqw,36px)/1.31 Georgia,serif;transform:skewY(2.4deg) rotate(-1deg);transform-origin:0 0;text-shadow:0 0 .025em #562e19;}
+.book-word {white-space:nowrap;display:inline-block;}
+.book-ink i {font-style:normal;display:inline-block;opacity:0;transform-origin:center;transition:opacity .34s;}
+.book-ink i.visible {opacity:calc(1 - var(--ash,0));transform:translate(calc(var(--dx) * var(--ash,0) * 1em),calc(var(--dy) * var(--ash,0) * 1em)) rotate(calc(var(--turn) * var(--ash,0) * 1deg));filter:blur(calc(var(--ash,0) * .17em));}
+.book-picture {position:absolute;inset:25% 14.5% 20% 52.3%;opacity:0;transform:skewY(-1deg);background:center/cover;mix-blend-mode:multiply;mask-image:radial-gradient(ellipse closest-side,#000 61%,#0007 86%,transparent 100%);}
+.upper {position:absolute;inset:clamp(12px,4vmin,34px) 5% auto;display:flex;justify-content:space-between;align-items:start;gap:12px;z-index:5;pointer-events:none;}
 .crumb {font-size:clamp(12px,2.5vmin,16px);text-transform:uppercase;letter-spacing:.13em;margin:0;}
 .crumb strong {font-weight:normal;text-transform:none;letter-spacing:.05em;font-size:1.55em}
-.tools {display:flex;align-items:start;gap:.65em;font-size:15px;}
+.tools {pointer-events:auto;display:flex;align-items:start;gap:.65em;font-size:15px;}
 .tools details,.tools button {background:#271c17da;color:#ffebcd;border:1px solid #d5ab7299;padding:.35em .65em;border-radius:4px;}
 .tools details[open] {display:grid;min-width:145px;max-width:45vw;}
 .tools details label,.tools details a,.tools details button {display:block;margin:.5em 0;max-width:100%;}
@@ -25,23 +30,51 @@ button { color:inherit; }
 .candles i.out {background:#8c76624c}
 .candles i.out::before {animation:none;background:#7d6a5a;box-shadow:none;height:2px;top:-2px}
 @keyframes glow {to{opacity:.62;scale:.77 1}}
-.telling {position:absolute;z-index:3;inset:auto 0 4.5rem;padding:2.2rem 6% 1.25rem;background:linear-gradient(transparent,#130c0bdd 39%,#130c0bd9);min-height:21%;text-shadow:0 2px 6px #000;}
-.screen[data-opening] .telling { color:#3e2817;text-shadow:0 1px #e5bf84;background:none;inset:29% 54% auto 16%;padding:0;text-align:left; }
-.screen[data-opening] .line {font-size:clamp(16px,3.8vmin,41px);max-width:20ch;margin:auto;text-shadow:0 1px #dbab7b;}
-.line { max-width:66ch; margin:.18em 0; min-height:2em; white-space:pre-wrap; }
-.line span { display:inline-block;white-space:pre; }
+.telling {position:absolute;z-index:3;inset:auto 0 4.5rem;padding:2.2rem 6% 1.25rem;background:linear-gradient(transparent,#130c0bc4 52%,#130c0bc8);min-height:17%;text-shadow:0 2px 6px #000;pointer-events:none;}
+.screen[data-opening] .telling {background:none}
+.screen[data-opening] :is(.line,.speaker,.object-whisper) {visibility:hidden;}
+.line { max-width:58ch; margin:.18em 0; min-height:2em; white-space:pre-wrap; }
 .speaker { color:#e4b574;text-transform:uppercase;font-size:.57em;letter-spacing:.19em; }
+.telling[data-dialogue] {padding-top:0;background:none;}
+.telling[data-dialogue] .line {
+  position:relative;width:fit-content;max-width:min(48ch,84vw);padding:.55em .9em;
+  color:#3e241e;text-shadow:none;background:#f1ddba;border-radius:14px;
+  box-shadow:0 .2em .5em #221319a1;
+}
+.telling[data-dialogue] .line::before{
+  content:"";position:absolute;bottom:100%;left:1.35em;border-style:solid;
+  border-width:0 0 .65em .55em;border-color:transparent transparent #f1ddba transparent;
+}
+.telling[data-stage="gate"][data-dialogue] {padding-left:42%;}
+.telling[data-stage="gate"][data-dialogue] .line {max-width:51vw;}
 .audible-line {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(100%);white-space:nowrap;}
+.object-whisper {margin:0;color:#ffeecc;font-size:.86em;font-style:italic;}
+.object-whisper:not(:empty) {padding:.24em 0;}
 .prompts {display:flex;flex-wrap:wrap;gap:.4em 1em;margin-top:.4em;}
-.prompts button,.finish,.abacus,.step button {border:0;border-bottom:1px solid #c49466b0;background:none;color:#ffe0ad;text-shadow:0 1px 5px #000;padding:.25em .15em;font-style:italic;}
+.prompts button,.finish,.abacus,.step button {pointer-events:auto;border:0;border-bottom:1px solid #c49466b0;background:none;color:#ffe0ad;text-shadow:0 1px 5px #000;padding:.25em .15em;font-style:italic;}
 .abacus,.finish {font-size:.82em}
 .step {position:absolute;bottom:1.4rem;right:6%;z-index:4;display:flex;gap:1em;font-size:16px;}
 .step button {padding:.24em .44em;}
 .step button[disabled] {opacity:.45}
+.details-room {position:absolute;inset:0;pointer-events:none;}
+.details-room button {position:absolute;pointer-events:auto;border:0;background:none;cursor:pointer;border-radius:35%;}
+.details-room button:is(:hover,:focus-visible) {outline:1px solid #e6bd8b83;background:radial-gradient(ellipse,#eeb92c11,transparent 67%);}
+.coffin {top:54%;left:34%;width:28%;height:30%}
+.beetle {top:83%;left:40%;width:14%;height:12%}
+.stove {top:47%;left:61%;width:12%;height:24%}
+.stove-light {position:absolute;top:47%;left:60%;width:14%;height:20%;background:radial-gradient(ellipse,#ffd87da5,#dc671f38 32%,transparent 69%);mix-blend-mode:screen;animation:embers 2.4s linear infinite;}
+@keyframes embers {0%,100%{opacity:.64} 32%{opacity:.83} 47%{opacity:.43} 65%{opacity:.91}}
+.wood-beetle {position:absolute;top:88%;left:46%;width:clamp(3px,.49vw,9px);aspect-ratio:1.45;background:#28171b;border-radius:58% 40% 43% 46%;box-shadow:1px 1px 2px #100a13c9;animation:beetle 9s linear infinite;}
+@keyframes beetle {0%,10%{translate:0 0;rotate:7deg} 20%{translate:.7vw .08vw} 33%,46%{translate:2vw .4vw;rotate:-15deg} 65%{translate:3.1vw -.12vw} 75%,100%{translate:5vw -.25vw;rotate:-4deg}}
 @media (max-width:600px){
   .telling {padding:2rem 5% .6rem;}
   .line {line-height:1.31;}
-  .screen[data-opening] .telling {inset:29% 54% auto 8%}
+  .telling[data-stage="gate"][data-dialogue] {padding-left:9%;}
+  .telling[data-stage="gate"][data-dialogue] .line {max-width:82vw;}
   .tools {gap:.22em;font-size:13px}
 }
-@media(prefers-reduced-motion:reduce){.candles i::before{animation:none}}
+@media(prefers-reduced-motion:reduce){.candles i::before,.stove-light,.wood-beetle{animation:none}}
+.scenery[data-place="lane"] .landscape::after {
+  content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:color;
+  background:linear-gradient(180deg,#7c4c6a37,#715b8b2e);
+}

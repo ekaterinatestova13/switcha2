@@ -579,30 +579,13 @@ html:has(#typecase[open]) {overflow:hidden}
 .pact .pact-maxim { font-size: .94em; font-style: italic; color: #713121; }
 .pact .fineprint { width: 100%; font-size: .8em; padding-top:.65em; border-top: 1px dotted #9659368c; }
 .sign-space { bottom: 3%; left: 17%; width: 24cqw; }
-.opening .sign-pact, .autograph, .invitation cite, .paper-map span { font-family: "Bad Script", cursive; }
+.invitation cite { font-family: "Bad Script", cursive; }
 .autograph { font-weight: normal; font-size: 3.1cqw; bottom: -.14em; }
 .lace { mask-image: none; clip-path: polygon(100% 14%,100% 100%,8% 100%,32% 90%,46% 79%,60% 69%,64% 57%,76% 45%,83% 32%,94% 19%); }
 .table-lamplight { position:absolute; inset:0; pointer-events:none; opacity:0; mix-blend-mode:screen; background:radial-gradient(ellipse 8% 14% at 8.7% 15%,#ffb441a8,transparent 71%),radial-gradient(ellipse 24% 43% at 10% 27%,#f4943926,transparent 95%); }
 [data-lamplight="lit"] .table-lamplight { animation: table-lamp 1.9s linear infinite; }
 @keyframes table-lamp { 0%,100%{opacity:.42} 24%{opacity:.77} 31%{opacity:.48} 65%{opacity:.87} 75%{opacity:.62} }
 .paper-map span { letter-spacing: .14em; }
-.map-fly {
-  position: absolute; z-index: 3; left: 57%; top: 49%; translate:-50% -50%;
-  width:clamp(35px, 5cqw,70px); height:auto; aspect-ratio:1; padding:0;
-  background:none; border:0; border-radius:50%; pointer-events:auto; cursor:crosshair;
-}
-.map-fly canvas {display:block;width:100%;height:100%}
-.fly-swat {
-  position:absolute; z-index:4; left:var(--swat-x);top:var(--swat-y);
-  width:57%;aspect-ratio:2/1;pointer-events:none;opacity:0;
-  background-image:url(assets/guest-hands.png);background-size:200% 200%;
-}
-[data-swat] .fly-swat { animation: swat .92s cubic-bezier(.27,.55,.44,1) both }
-@keyframes swat {
-  0% { opacity:0;transform:translate(78%,-190%) rotate(-20deg) }
-  40%,53% { opacity:1;transform:translate(-23%,-38%) rotate(5deg) }
-  100% { opacity:0;transform:translate(65%,15%) rotate(11deg) }
-}
 #typecase {
   border:1px solid #5c5144; border-radius: 22px 22px 35px 35px;
   padding: clamp(14px, 3.2vw, 29px);
@@ -630,5 +613,22 @@ html:has(#typecase[open]) {overflow:hidden}
 }
 @media (prefers-reduced-motion: reduce) {
   [data-lamplight="lit"] .table-lamplight {animation:none;opacity:.5}
-  [data-swat] .fly-swat {animation:none}
 }
+
+@font-face {
+  font-family: "Caveat";
+  src: url(assets/caveat.ttf) format("truetype");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Great Vibes";
+  src: url(assets/great-vibes.ttf) format("truetype");
+  font-display: swap;
+}
+.opening .sign-pact,.autograph,#guest-name {font-family:"Caveat",cursive;}
+.sign-space {width:55%;left:10%;}
+.autograph {font-weight:500;line-height:1.26;padding:0 .2em;clip-path:inset(-50% 100% -50% -18%);bottom:-.25em;}
+.paper-map span {font-family:"Great Vibes",cursive;letter-spacing:.018em;line-height:1.22;}
+@media (max-aspect-ratio:1/1){.sign-space{width:72%;left:5%;}}

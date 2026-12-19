@@ -1,79 +1,57 @@
-// The background stays fixed. All facial movement is in local face coordinates.
-function makeFaceRig(sheet) {
-  function region(x,y,w,h) {
-    const tile=document.createElement('canvas');
-    tile.width=w; tile.height=h;
-    const c=tile.getContext('2d');
-    c.translate(w/2,h/2); c.rotate(.33);
-    c.drawImage(sheet,-x,-y);
-    return tile;
-  }
-  const blink=region(836+376,158,180,76);
-  const closed=region(408,244,184,158);
-  const open=region(412,470+251,184,158);
-  const round=region(836+404,470+252,184,158);
-  function feather(tile) {
-    const c=tile.getContext('2d');
-    c.setTransform(tile.width/2,0,0,tile.height/2,tile.width/2,tile.height/2);
-    c.globalCompositeOperation='destination-in';
-    const fade=c.createRadialGradient(0,0,0,0,0,1);
-    fade.addColorStop(.52,'black'); fade.addColorStop(1,'transparent');
-    c.fillStyle=fade;c.fillRect(-1,-1,2,2);
-    c.globalCompositeOperation='source-over';c.resetTransform();
-  }
-  feather(blink);
-  const jaw=document.createElement('canvas');
-  jaw.width=184;jaw.height=158;
-  const g=jaw.getContext('2d');
-  // Warp rows of the painted phonemes around the top lip. Below it the
-  // chin follows the jaw, above it the moustache rises with the cheeks.
-  function articulate(a,o) {
-    g.clearRect(0,0,184,158);
-    g.drawImage(closed,0,0);
-    const extension=18*a;
-    g.globalAlpha=Math.min(1,a*3.6);
-    for(let i=0;i<158;i++){
-      const v=i-79;
-      const weight=1-easeBetween(Math.abs(v),26,76);
-      const u=v-extension*.32*weight;
-      const gap=8+extension;
-      const source=u+(26-gap)*Math.max(-1,Math.min(1,u/gap))*weight;
-      const y=Math.max(0,Math.min(157,source+79));
-      const muscle=1+.045*(1-a)*weight;
-      g.drawImage(open,0,y,184,1,92-92*muscle,i,184*muscle,1);
-      if(o>0){
-        const opacity=g.globalAlpha;
-        g.globalAlpha=opacity*o;
-        g.drawImage(round,0,y,184,1,0,i,184,1);
-        g.globalAlpha=opacity;
-      }
-    }
-    g.globalAlpha=1;
-    feather(jaw);
-    g.globalCompositeOperation='destination-in';
-    const lowerFace=g.createLinearGradient(0,39,0,81);
-    lowerFace.addColorStop(0,'transparent');
-    lowerFace.addColorStop(1,'black');
-    g.fillStyle=lowerFace;
-    g.fillRect(0,0,jaw.width,jaw.height);
-    g.globalCompositeOperation='source-over';
-  }
-  return (ctx,t,cues,frame)=>{
-    const phase=t%4.77;
-    const eyelids=easeBetween(phase,1.56,1.63)*(1-easeBetween(phase,1.69,1.78));
-    function layer(tile,x,y,alpha) {
-      ctx.save();
-      ctx.translate(x,y); ctx.rotate(-.33);
-      ctx.globalAlpha=alpha;
-      ctx.drawImage(tile,-tile.width/2,-tile.height/2);
-      ctx.restore();
-    }
-    if(eyelids) layer(blink,376,158,eyelids);
+// Deform the lips from the same painted frame. The nose, beard and
+// pince-nez retain the original pixels throughout the line.
+function makeFaceRig(sheet, centerX=407, centerY=237, tilt=.32) {
+  const lipWidth=82, lipHeight=36;
+  const source=document.createElement('canvas');
+  const patch=document.createElement('canvas');
+  source.width=patch.width=lipWidth;
+  source.height=patch.height=lipHeight;
+  const original=source.getContext('2d');
+  const texture=patch.getContext('2d');
+  original.translate(lipWidth/2,lipHeight/2);
+  original.rotate(tilt);
+  original.drawImage(sheet,-centerX,-centerY);
+  const mask=texture.createRadialGradient(41,17,3,41,17,38);
+  mask.addColorStop(0,'black');
+  mask.addColorStop(.64,'black');
+  mask.addColorStop(1,'transparent');
+
+  return (ctx,unused,cues,frame)=>{
     if(!cues) return;
-    const [gap,rounding]=mouthPose(cues,frame);
-    if(!gap) return;
-    articulate(gap,rounding);
-    layer(jaw,408,244,Math.min(1,gap*5));
+    const [opening,rounding]=mouthPose(cues,frame);
+    if(opening<.025) return;
+    const center=17;
+    const lowerLip=1.5+opening*4.9;
+    texture.clearRect(0,0,lipWidth,lipHeight);
+    texture.drawImage(source,0,0);
+    for(let row=8;row<28;row++){
+      const delta=row-center;
+      const weight=(1-easeBetween(Math.abs(delta),1,11));
+      const sourceY=row-weight*lowerLip*(delta>=0?.86:-.27);
+      const contraction=rounding*opening*3*weight;
+      texture.drawImage(source,0,sourceY,lipWidth,1.08,contraction,row,lipWidth-2*contraction,1.09);
+    }
+    const core=texture.createRadialGradient(40,18,0,40,18,12+6*(1-rounding));
+    core.addColorStop(0,'#1d0e0ec2');
+    core.addColorStop(.7,'#2113159d');
+    core.addColorStop(1,'#29131100');
+    texture.save();
+    texture.translate(41,17.4);
+    texture.scale(1,.17+opening*.19);
+    texture.translate(-41,-17.4);
+    texture.globalAlpha=opening;
+    texture.fillStyle=core;
+    texture.fillRect(13,0,55,36);
+    texture.restore();
+    texture.globalCompositeOperation='destination-in';
+    texture.fillStyle=mask;
+    texture.fillRect(0,0,lipWidth,lipHeight);
+    texture.globalCompositeOperation='source-over';
+    ctx.save();
+    ctx.translate(centerX,centerY);
+    ctx.rotate(-tilt);
+    ctx.drawImage(patch,-lipWidth/2,-lipHeight/2);
+    ctx.restore();
   };
 }
 
@@ -89,52 +67,97 @@ function mouthPose(cues,frame) {
     return [gap,o/a];
 }
 
-// Profile on the walk. Stretch the actual shadow between the lips and let
-// displacement fall to zero before it reaches the glasses and collar.
-function profileRig(img) {
-  const plate=document.createElement('canvas'), patch=document.createElement('canvas');
-  plate.width=patch.width=146;
-  plate.height=patch.height=150;
-  const src=plate.getContext('2d'), pen=patch.getContext('2d');
-  src.translate(73,57);
-  src.rotate(.344);
-  src.drawImage(img,-1049,-357);
-  pen.setTransform(73,0,0,75,73,75);
-  const mask=pen.createRadialGradient(0,0,.26,0,0,1);
-  mask.addColorStop(0,'black');
-  mask.addColorStop(1,'transparent');
-  pen.resetTransform();
-  return (ctx,cues,frame)=>{
-    if(!cues) return;
-    const [gap,rounded]=mouthPose(cues,frame);
-    if(!gap) return;
-    pen.clearRect(0,0,146,150);
-    for(let i=0;i<150;i++){
-      const v=i-57, k=1-easeBetween(Math.abs(v),8,65);
-      const u=v-6*gap*k;
-      const shift=gap*8*k*Math.max(-1,Math.min(1,u/(2+8*gap)));
-      const inset=6*k*gap*rounded;
-      pen.drawImage(plate,0,57+u-shift,146,1,inset*.6,i,146-inset*2,1);
-    }
-    pen.globalCompositeOperation='destination-in';
-    pen.fillStyle=mask;
-    pen.fillRect(0,0,146,150);
-    pen.globalCompositeOperation='source-over';
-    ctx.save();
-    ctx.scale(690/img.width,388/img.height);
-    ctx.translate(1049,357);
-    ctx.rotate(-.344);
-    ctx.drawImage(patch,-73,-57);
-    ctx.restore();
-  };
-}
-
 function nightSprite(file) {
   const img=new Image();
   img.src='assets/'+file;
   return img;
 }
 const guestHands=nightSprite('guest-hands.png');
+
+const lanternCat=nightSprite('cat-lantern.png');
+let catCels;
+
+function prepareCatCels() {
+  const tileWidth=lanternCat.naturalWidth/4;
+  const tileHeight=lanternCat.naturalHeight/3;
+  return Array.from({length:12},(_,cell)=>{
+    const tile=document.createElement('canvas');
+    tile.width=tileWidth;
+    tile.height=tileHeight;
+    const g=tile.getContext('2d',{willReadFrequently:true});
+    g.drawImage(lanternCat,cell%4*tileWidth,Math.floor(cell/4)*tileHeight,tileWidth,tileHeight,0,0,tileWidth,tileHeight);
+    const picture=g.getImageData(0,0,tileWidth,tileHeight);
+    let low=0;
+    for(let i=0;i<picture.data.length;i+=4){
+      const alpha=picture.data[i+3];
+      const red=picture.data[i],green=picture.data[i+1],blue=picture.data[i+2];
+      if(red>160 && green<38 && blue<34) picture.data[i+3]=0;
+      else picture.data[i+3]=Math.round(alpha*easeBetween(alpha,38,190));
+      if(picture.data[i+3]>143) low=Math.max(low,Math.floor(i/4/tileWidth));
+    }
+    g.putImageData(picture,0,0);
+    return {tile,low};
+  });
+}
+
+function distantCat(ctx,t){
+  if(!lanternCat.naturalWidth || t>11.4) return;
+  catCels??=prepareCatCels();
+  const loop=[0,1,2,2,5,3,4,5,0];
+  const washFrames=[0,.44,.28,.16,.28,.20,.31,.32,.5];
+  const travel=easeBetween(t,5.9,10.95);
+  const x=306-249*travel;
+  const y=243+31*travel;
+  const width=39+16*travel;
+  let index=0, next=0, blend=0;
+  if(t>5.3) {
+    const stride=(t-5.93)*(3.5+3.1*travel);
+    index=t<5.94?7:8+Math.max(0,Math.floor(stride))%4;
+    next=index;
+  } else {
+    let phase=t%washFrames.reduce((sum,part)=>sum+part,0);
+    let i=0;
+    while(phase>washFrames[i] && i<loop.length-1) phase-=washFrames[i++];
+    index=loop[i];next=loop[(i+1)%loop.length];
+    blend=easeBetween(phase/washFrames[i],.67,1);
+  }
+  ctx.save();
+  // At the last step the first bench upright hides the cat.
+  ctx.beginPath();ctx.rect(60,200,370,116);ctx.clip();
+  const occlusion=1-easeBetween(travel,.94,1);
+  ctx.globalAlpha=occlusion*.47;
+  ctx.fillStyle='#160b14';
+  ctx.beginPath();ctx.ellipse(x+3,y+1,width*.28,3.8,.06,0,2*Math.PI);ctx.fill();
+  function pose(i,weight) {
+    const {tile,low}=catCels[i];
+    const height=width*tile.height/tile.width;
+    ctx.globalAlpha=occlusion*weight;
+    ctx.drawImage(tile,x-width*.5,y-height*low/tile.height,width,height);
+  }
+  ctx.filter='brightness(.86) saturate(.8)';
+  pose(index,1);
+  if(blend) pose(next,blend);
+  ctx.restore();
+}
+
+function catAtCafe(ctx,t,p) {
+  if(!lanternCat.naturalWidth || p<5.55) return;
+  catCels??=prepareCatCels();
+  const stride=easeBetween(p,5.55,6.48);
+  const x=628-285*stride;
+  const y=347+63*stride;
+  const width=45+36*stride;
+  const frame=8+Math.floor(stride*19+t*.6)%4;
+  const {tile,low}=catCels[frame];
+  const height=width*tile.height/tile.width;
+  ctx.save();
+  ctx.globalAlpha=.38;
+  ctx.fillStyle='#231713';
+  ctx.beginPath();ctx.ellipse(x,y+1,width*.34,3.8,.04,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=1;
+  ctx.drawImage(tile,x-width*.5,y-height*low/tile.height,width,height);
+  ctx.restore();
+}
 
 function encounter(ctx,p,t,world) {
   const img=guestHands;
@@ -177,16 +200,45 @@ function coffee(ctx,img,t,still){
 }
 
 function gardenDoor(ctx,img,hall,p,t,world,still){
-  const open=easeBetween(p,14.55,15.14);
-  if(open && hall.naturalWidth){
-    const x=403,y=198,w=39,h=71;
-    const aperture=new Path2D('M403 198L442 197L442 240L425 248L424 269L403 268Z');
+  const swing=easeBetween(p,14.53,15.23)*1.51;
+  // Dim the old spill on the porch while leaving the painted stone intact.
+  ctx.save();
+  ctx.globalCompositeOperation='multiply';
+  const twilight=ctx.createRadialGradient(421,191,0,421,191,64);
+  twilight.addColorStop(0,'#a4a0b7ad');
+  twilight.addColorStop(1,'#c6c8e900');
+  ctx.fillStyle=twilight;
+  ctx.fillRect(356,126,130,130);
+  ctx.restore();
+  if(swing && hall.naturalWidth){
+    // Left leaf only. The right leaf and both railings stay on the painted plate.
     ctx.save();
-    ctx.clip(aperture);
-    ctx.drawImage(hall,hall.width*.35,0,hall.width*.27,hall.height,x,y,w,h);
-    ctx.translate(x,y);
-    ctx.transform(1-open*.94,open*.34,0,1,0,0);
-    ctx.drawImage(img,x*img.width/690,y*img.height/388,w*img.width/690,h*img.height/388,0,0,w,h);
+    ctx.scale(690/1672,388/941);
+    const x=975, y=479, width=51, height=173;
+    ctx.beginPath();
+    ctx.rect(x,y,width,height);
+    ctx.clip();
+    ctx.fillStyle='#190f0c';
+    ctx.fillRect(x,y,width,height);
+    ctx.globalAlpha=.6;
+    ctx.drawImage(hall,hall.width*.40,0,hall.width*.19,hall.height,x,y,width,height);
+    ctx.globalAlpha=1;
+    const front=Math.max(2,width*Math.cos(swing));
+    const recede=11*Math.sin(swing);
+    for(let column=0;column<width;column++){
+      const u=column/width;
+      const offset=front*u;
+      ctx.drawImage(img,x+column,y,1.15,height,x+offset,y+recede*u,front/width+.45,height-2*recede*u);
+    }
+    const edge=x+front;
+    const thickness=4.5*Math.sin(swing);
+    const oak=ctx.createLinearGradient(edge,0,edge+thickness,0);
+    oak.addColorStop(0,'#382113'); oak.addColorStop(.72,'#785237'); oak.addColorStop(1,'#332014');
+    ctx.fillStyle=oak;
+    ctx.beginPath();
+    ctx.moveTo(edge,y+recede);ctx.lineTo(edge+thickness,y+recede+1);
+    ctx.lineTo(edge+thickness,y+height-recede-1);ctx.lineTo(edge,y+height-recede);
+    ctx.closePath();ctx.fill();
     ctx.restore();
   }
   if(world.look===1 && hall.naturalWidth){
@@ -196,9 +248,10 @@ function gardenDoor(ctx,img,hall,p,t,world,still){
     lightAt(ctx,506,210,35,.29);
   }
   if(still) return;
+  // The chosen shapes sit well inside the hanging cedar tips.
   ctx.save();
-  ctx.clip(new Path2D('M0 190L86 189L155 172L220 194L329 186L321 203L254 222L203 233L120 213L0 213Z'));
-  ctx.drawImage(img,0,1.3*Math.sin(t*1.25),690,388);
+  ctx.clip(cedarTips);
+  ctx.drawImage(img,.6*Math.sin(t*1.17),1.1*Math.sin(t*1.25),690,388);
   ctx.restore();
   for(let i=0;i<12;i++){
     const f=.5+.5*Math.sin(t*1.6+i*3.1);
@@ -206,23 +259,27 @@ function gardenDoor(ctx,img,hall,p,t,world,still){
   }
 }
 
-function studyLife(ctx,img,t){
-  // The brass weight and its shaft rotate together on a fixed pivot.
+const cedarTips=new Path2D(
+  'M139 190Q180 194 219 199L209 208L183 207L165 202Z M246 198L307 190L320 194L285 204L260 208Z'
+);
+const originalClock=nightSprite('studyroom.jpg');
+const pendulumShape=new Path2D(
+  'M755 262H767V307L770 311V331C780 334 786 343 786 355C786 369 775 380 762 380C747 380 737 369 737 355C737 344 743 334 753 331V308L755 305Z'
+);
+function studyPendulum(ctx,t){
+  if(!originalClock.naturalWidth) return;
   ctx.save();
-  ctx.translate(314.2,110);
-  ctx.rotate(.106*Math.sin(t*Math.PI));
-  const brass=ctx.createLinearGradient(-7,0,7,0);
-  brass.addColorStop(0,'#80551e');brass.addColorStop(.38,'#f2ba56');
-  brass.addColorStop(.64,'#ac6b23');brass.addColorStop(1,'#e1a653');
-  ctx.fillStyle=brass;
-  ctx.fillRect(-1.3,0,2.6,32);
-  ctx.beginPath();ctx.arc(0,37,8.1,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='#e2aa5469';ctx.lineWidth=.85;ctx.stroke();
+  ctx.scale(690/1672,388/941);
+  ctx.translate(761,264);
+  ctx.rotate(.075*Math.sin(t*Math.PI));
+  ctx.translate(-761,-264);
+  ctx.clip(pendulumShape);
+  ctx.drawImage(originalClock,737,262,49,118,737,262,49,118);
   ctx.restore();
-  ctx.save();
-  ctx.translate(314.2,81.6);
-  ctx.rotate(t*Math.PI/30);
-  ctx.fillStyle='#673e17';ctx.fillRect(-.32,-18,.64,22);ctx.restore();
+}
+
+function studyLife(ctx,img,t){
+  studyPendulum(ctx,t);
   // Only cloth pixels are sampled here. Timber, water and the view are fixed.
   const lace=new Path2D('M624 0H690V276H666L667 242L672 208L675 175L676 147L666 118L653 89L642 61L627 27Z');
   ctx.save();ctx.clip(lace);
@@ -245,6 +302,43 @@ function studyLife(ctx,img,t){
     ctx.fillStyle=wing;
     ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(6,-6,5,-1);ctx.quadraticCurveTo(3,3,0,1);ctx.fill();
     ctx.restore();
+  }
+  ctx.restore();
+}
+
+const folioGrip=nightSprite('folio-grip.png');
+const shelfVolumes=[
+  {x:89,y:224,w:35,h:166},
+  {x:125,y:229,w:35,h:166},
+  {x:161,y:237,w:37,h:161}
+];
+function pullFolio(ctx,img,folio,t){
+  if(!folio || !folioGrip.naturalWidth) return;
+  const {x,y,w,h}=shelfVolumes[folio.index];
+  const elapsed=t-folio.start;
+  const grab=easeBetween(elapsed,.08,.54);
+  const draw=easeBetween(elapsed,.54,1.3);
+  const hold=easeBetween(elapsed,1.24,1.57);
+  const size=164+draw*218;
+  const column=folioGrip.naturalWidth/2;
+  const spriteHeight=folioGrip.naturalHeight;
+  const viewX=x-38+(1-grab)*382+draw*75;
+  const viewY=y-23+(1-grab)*30+draw*94+hold*18;
+  ctx.save();
+  ctx.scale(690/img.width,388/img.height);
+  ctx.fillStyle='rgba(16,7,5,'+(draw*.94)+')';
+  ctx.beginPath();
+  ctx.moveTo(x,y);ctx.lineTo(x+w,y+3);ctx.lineTo(x+w,y+h);ctx.lineTo(x,y+h-4);
+  ctx.closePath();ctx.fill();
+  ctx.translate(viewX,viewY);
+  ctx.rotate(-.08*draw-.035*hold);
+  if(elapsed<.49 && guestHands.naturalWidth) {
+    const handWidth=guestHands.naturalWidth/2;
+    const handHeight=guestHands.naturalHeight*.46;
+    const rightColumn=folio.role==='female'?handWidth:0;
+    ctx.drawImage(guestHands,rightColumn,0,handWidth,handHeight,23,54,258,198);
+  } else {
+    ctx.drawImage(folioGrip,folio.role==='female'?column:0,0,column,spriteHeight,0,0,size,size*spriteHeight/column);
   }
   ctx.restore();
 }
@@ -279,10 +373,11 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
   const track=find('.shore-track'), place=document.querySelector('#episode-place');
   const reading=document.querySelector('#maya-reading');
   const still=matchMedia('(prefers-reduced-motion: reduce)');
-  const world={objects,hover:false,touch:0,scratch:null,rest:0,look:0,pan:0};
+  const world={objects,hover:false,touch:0,scratch:null,rest:0,look:0,pan:0,folio:null};
   const painter=createCoastPainter(find('.promenade-art'),world);
   let active=false, position=0, limit=8, zone='', moving, speechTimer, restFrame, startled;
   let landing=false, lastStep=0, lastSound=0, unlocked=false, speaking=false;
+  let openingBook=false, bookTimer;
   const answers=[];
   const heard=new Set();
   const role=()=>document.querySelector('#opening').dataset.guestRole||'male';
@@ -385,7 +480,7 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
     if(world.scratch!==null) return;
     const now=performance.now()/1000;
     if(!world.hover) world.touch=now;
-    world.scratch=Math.max(now,world.touch+.65);
+    world.scratch=Math.max(now+.13,world.touch+.69);
     hint.textContent='';
     sound.purr(false);
     painter.move(position,landing);
@@ -397,8 +492,8 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
       unlocked=true;
       extend();
       objects.replaceChildren();
-      travel(8.49);
-    },(token-now+.19)*1000);
+      travel(8.73);
+    },(token-now+.42)*1000);
   }
   function sit(){
     const from=world.rest, end=from>.5?0:1;
@@ -481,18 +576,32 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
     const rack=document.createElement('div');
     rack.className='cabinet-spines';
     const list=[['violin','Скрипка Ротшильда'],['dog','Дама с собачкой'],['sisters','Три сестры']];
-    for(const [key,title] of list) {
+    for(const [index,[key,title]] of list.entries()) {
       const book=document.createElement('button');
       book.type='button';
-      book.textContent=title;
+      book.title=title;
+      book.setAttribute('aria-label',title);
       book.dataset.volume=key;
-      book.onclick=()=>shelf(key);
+      book.onclick=()=>{
+        if(openingBook) return;
+        openingBook=true;
+        const motion=still.matches?0:1.55;
+        world.folio={index,role:role(),start:performance.now()/1000};
+        painter.move(position,landing);
+        sound.play('paper',.24);
+        if(key==='violin') line('seat-'+role());
+        const narration=key==='violin'?voiceCues['seat-'+role()].length/speechRate:0;
+        const duration=Math.max(motion+.16,narration+.19);
+        bookTimer=setTimeout(()=>{
+          if(!active || !openingBook) return;
+          shelf(key);
+        },duration*1000);
+      };
       rack.append(book);
     }
     objects.append(rack);
     speakOnce('books');
   }
-
 
   function arrange(p){
     const part=section(p);
@@ -504,6 +613,7 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
     }
     if(mode===zone) return;
     zone=mode;
+    clearTimeout(bookTimer);openingBook=false;world.folio=null;
     clearTimeout(startled);
     if(world.scratch!==null && !unlocked) world.scratch=null;
     stopSpeech();
@@ -644,6 +754,7 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
     leave(){
       if(!active)return;
       active=false;stopTravel();stopSpeech();sound.purr(false);
+      clearTimeout(bookTimer);openingBook=false;world.folio=null;
       cancelAnimationFrame(restFrame);clearTimeout(startled);
       painter.show(false);
       scene.style.removeProperty('--route-length');

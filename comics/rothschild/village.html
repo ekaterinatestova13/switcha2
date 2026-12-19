@@ -4,19 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Скрипка Ротшильда · Свеча</title>
-  <link rel="stylesheet" href="village.css?v=folio1">
-  <script defer src="village.js?v=folio1"></script>
+  <link rel="stylesheet" href="village.css?v=wayfarer3">
+  <script defer src="village.js?v=wayfarer3"></script>
 </head>
 <body>
   <main class="journey" aria-label="Скрипка Ротшильда">
     <div class="screen">
-      <div class="scenery" aria-hidden="true"></div>
-      <div class="page-opening" aria-hidden="true"></div>
+      <div class="scenery">
+        <div class="landscape" aria-hidden="true"></div>
+        <div class="details-room" hidden>
+          <i class="stove-light" aria-hidden="true"></i>
+          <i class="wood-beetle" aria-hidden="true"></i>
+          <button type="button" class="coffin" aria-label="Потрогать крышку гроба"></button>
+          <button type="button" class="stove" aria-label="Заглянуть в печь"></button>
+          <button type="button" class="beetle" aria-label="Понаблюдать за жучком"></button>
+        </div>
+      </div>
+      <div class="page-opening">
+        <div class="paper-spread" aria-hidden="true">
+          <div class="book-picture"></div>
+          <div class="book-ink"></div>
+        </div>
+      </div>
       <div class="vignette" aria-hidden="true"></div>
       <div class="upper">
         <p class="crumb">Антон Чехов<br><strong>Скрипка Ротшильда</strong></p>
         <div class="tools">
-          <button type="button" class="hear" aria-label="Музыка и звуки" aria-pressed="true">♫</button>
+          <button type="button" class="hear" aria-label="Музыка рассказа" aria-pressed="true">♫</button>
           <details><summary>Чтение</summary>
             <label>Скорость текста <input class="speed" type="range" min="14" max="105" step="1" value="44"></label>
             <button type="button" class="reveal">Показать фразу целиком</button>
@@ -28,6 +42,7 @@
       <div class="telling">
         <span class="speaker"></span>
         <p class="line" aria-hidden="true"></p><p class="audible-line" aria-live="polite"></p>
+        <p class="object-whisper" aria-live="polite"></p>
         <div class="prompts"></div>
         <button type="button" class="abacus" hidden>Передвинуть костяшки</button>
         <button type="button" class="finish" hidden>Закрыть книгу на рассвете</button>

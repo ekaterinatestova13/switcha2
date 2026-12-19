@@ -22,7 +22,6 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
   const map = find('.paper-map');
   const chart = find('.chart');
   const glare = find('.sun-glare');
-  const mapFly = createMapFly(find('.map-fly'), map, sound, () => goTo(1));
   const destination = find('.destination');
   const summon = find('.summoning');
   const shade = find('.opening-shade');
@@ -32,7 +31,7 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
   const stops = [0,.078,.2,.34,.47,.54,.697,.798,.932,1];
   let progress = 0, pointerX = 0, pointerY = 0;
   let lit = false, taken = false, signed = false, signing = false;
-  let frame, penFrame, pickup;
+  let frame, penFrame, pickup, approachFrame;
   const autograph = makeAutograph(opening,sound,signPact);
   const ramp = (a,b) => easeBetween(progress,a,b);
 
@@ -40,14 +39,14 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
     frame = undefined;
     const active = !opening.hidden && !document.hidden;
     weather.update(active && progress < .14, lit, still.matches, taken);
-    if (!active) { curtain(false); mapFly(false); }
+    if (!active) curtain(false);
     preview.show(active && progress >= .852);
     if (!active) return;
     const reduced = still.matches;
     const down = ramp(.06,.17);
-    const zoom = reduced ? 0 : ramp(0,.085);
+    const zoom = reduced ? 0 : ramp(.009,.126);
     art.style.transform = reduced ? 'none' :
-      `translate(${-12*zoom}vw, ${(10*zoom-44*down)}dvh) translate(${pointerX}px, ${pointerY}px) scale(${1+zoom*.4})`;
+      `translate(${-9*zoom}vw, ${(7*zoom-44*down)}dvh) translate(${pointerX}px, ${pointerY}px) scale(${1+zoom*.29})`;
     art.style.opacity = 1-ramp(.079,.134);
     shade.style.opacity = 1-ramp(0,.06);
     quill.hidden = taken;
@@ -64,7 +63,6 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
     curtain(active && !reduced && !table.hidden);
     pact.hidden = !birdseye;
     map.hidden = !paper;
-    mapFly(paper && progress > .674 && progress < .851);
     stage.dataset.lamplight = table.hidden ? '' : 'lit';
     stage.toggleAttribute('data-still',reduced);
     if (!table.hidden) {
@@ -165,8 +163,19 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
     sound.play('paper');
     requestPaint();
     pickup = setTimeout(() => {
-      if (progress < .006 && !opening.hidden) goTo(.078);
-    }, still.matches ? 0 : 930);
+      if (progress >= .006 || opening.hidden) return;
+      if (still.matches) {
+        goTo(.078,true);
+        return;
+      }
+      const started=performance.now();
+      function approach(now) {
+        const elapsed=Math.min(1,(now-started)/1700);
+        goTo(.078*easeBetween(elapsed,0,1),true);
+        if(elapsed<1) approachFrame=requestAnimationFrame(approach);
+      }
+      approachFrame=requestAnimationFrame(approach);
+    }, still.matches ? 0 : 750);
   }
   function signPact() {
     if (signing || signed) return;
@@ -211,6 +220,7 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
   }
   function reset() {
     clearTimeout(pickup);
+    cancelAnimationFrame(approachFrame);
     cancelAnimationFrame(penFrame);
     lit=taken=signed=signing=false;
     progress=0;
@@ -222,7 +232,6 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
     apparition.classList.remove('present','welcoming');
     pact.classList.remove('writing');
     autograph.clear();
-    mapFly(false);
     weather.update(false,false);
     requestPaint();
   }
@@ -237,7 +246,9 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
   quill.addEventListener('click',takeQuill);
   for (const event of ['wheel','touchstart','keydown','pointerdown']) {
     window.addEventListener(event,()=>{
-      if(signed) {clearTimeout(pickup); cancelAnimationFrame(penFrame);}
+      cancelAnimationFrame(approachFrame);
+      clearTimeout(pickup);
+      if(signed) cancelAnimationFrame(penFrame);
     },{passive:true});
   }
   cue.addEventListener('click',()=> {
@@ -455,70 +466,5 @@ function createCurtain(canvas) {
   return active=>{
     if(active && !frame) frame=requestAnimationFrame(sway);
     if(!active && frame) { cancelAnimationFrame(frame);frame=0; }
-  };
-}
-
-function createMapFly(button, map, sound, advance) {
-  const view=button.querySelector('canvas'), ctx=view.getContext('2d');
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let frame=0, hit=0, anchor=0, entered=0;
-
-  function draw(now) {
-    frame=requestAnimationFrame(draw);
-    const t=reduced.matches?0:(now-entered)/1000;
-    const escape=hit?Math.max(0,(now-hit-240)/1000):0;
-    if(escape>1.17) {
-      cancelAnimationFrame(frame);
-      frame=0;
-      hit=-1;
-      advance();
-      return;
-    }
-    const stroll=button.matches(':hover,:focus-visible')?anchor:t;
-    if(!button.matches(':hover,:focus-visible')) anchor=t;
-    const x=57+10*Math.sin(stroll*.54)+2*Math.sin(stroll*2)+escape*62;
-    const y=49+11*Math.sin(stroll*.63)+2*Math.cos(stroll*1.5)-escape*70;
-    Object.assign(button.style,{left:x+'%',top:y+'%',opacity:escape>.94?String(Math.max(0,1-(escape-.94)*4)):''});
-    ctx.clearRect(0,0,96,96);
-    ctx.save();ctx.translate(48,48);ctx.rotate(.55*Math.cos(stroll*.54)-escape*1.7);
-    function oval(x,y,rx,ry,angle,color) {
-      ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,angle,0,2*Math.PI);ctx.fill();
-    }
-    oval(4,8,13,16,.22,'#1c130e4a');
-    for(const side of [-1,1]) {
-      ctx.lineWidth=1.5;ctx.strokeStyle='#251a14';
-      for(let leg=0;leg<3;leg++){
-        const y=-6+6*leg;
-        ctx.beginPath();ctx.moveTo(side*4,y);
-        ctx.lineTo(side*11,y+(leg-1)*7);
-        ctx.lineTo(side*(leg===0?10:17),y+(leg-1)*11+Math.sin(t*11+leg+side)*2.8);
-        ctx.stroke();
-      }
-      const beat=escape?.68*Math.sin(85*t):.07*Math.sin(t*8);
-      oval(side*(6+escape*2),3,5,13,side*(.4+beat),'#8e7c6499');
-      oval(side*(6+escape*2),2,3,11,side*(.4+beat),'#ded4a677');
-    }
-    oval(0,2,6,9,0,'#2b3630');
-    oval(0,-7,4.9,4.4,0,'#392820');
-    oval(-3,-8,2.4,3.8,.18,'#8e4a31');oval(3,-8,2.4,3.8,-.18,'#8e4a31');
-    ctx.restore();
-  }
-
-  button.onclick=()=>{
-    if(hit) return;
-    hit=performance.now();
-    map.style.setProperty('--swat-x',button.style.left);
-    map.style.setProperty('--swat-y',button.style.top);
-    map.dataset.swat='';
-    setTimeout(()=>{if(hit && frame) sound.play('slap');},360);
-  };
-  return active=>{
-    if(active && !frame && !hit) {
-      entered=performance.now();anchor=0;frame=requestAnimationFrame(draw);
-    } else if(!active && (frame || hit)){
-      cancelAnimationFrame(frame);
-      frame=hit=0;
-      delete map.dataset.swat;
-    }
   };
 }

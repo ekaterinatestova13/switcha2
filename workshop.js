@@ -73,7 +73,7 @@ function createWorkshop({ settings, sound, onSelect, onSave, onFinish, onReturnT
       ui['manuscript-page'].hidden = true;
       ui['work-picker'].hidden = true;
       onReturnToCabinet();
-      graphicFrame.contentWindow?.postMessage({type:'svecha:pause-village'},location.origin);
+      if(graphicReader.hasAttribute('data-immersive')) graphicFrame.removeAttribute('src');
       void sound.start();
     }
   });
@@ -479,7 +479,12 @@ function createWorkshop({ settings, sound, onSelect, onSave, onFinish, onReturnT
     }
     const immersive = key==='violin' && comic;
     graphicReader.toggleAttribute('data-immersive', immersive);
-    const url = immersive ? 'comics/rothschild/village.html?v=folio1' : 'comics/rothschild/' + page + '.html?mode=reading&level=' + settings.level() +
+    const guestRole=document.querySelector('#opening').dataset.guestRole==='female'?'female':'male';
+    if(immersive){
+      sound.stopPreview();
+      sound.stop();
+    }
+    const url = immersive ? 'comics/rothschild/village.html?v=wayfarer3&role='+guestRole : 'comics/rothschild/' + page + '.html?mode=reading&level=' + settings.level() +
       '&v=reader6&attempt=' + readingAttempt + '#chapter-1';
     graphicFrame.title = 'Читать «' + work().title + '»';
     document.querySelector('#graphic-reader-title').textContent = work().title;
@@ -546,6 +551,7 @@ function createWorkshop({ settings, sound, onSelect, onSave, onFinish, onReturnT
       graphicFrame.contentWindow?.postMessage({type:'svecha:pause-village'},location.origin);
       graphicFrame.contentDocument?.dispatchEvent(new Event('svecha:save-place'));
       graphicReader.close('finish');
+      if(graphicReader.hasAttribute('data-immersive')) graphicFrame.removeAttribute('src');
     }
     comicComplete = completed && settings.level() === 'easy' && comicBooks.has(key);
     part = work().chapters.length;
@@ -716,17 +722,8 @@ function createWorkshop({ settings, sound, onSelect, onSave, onFinish, onReturnT
   });
 
   return {
-    async chooseBook(bookKey) {
+    chooseBook(bookKey) {
       if(!chekhovBooks.includes(bookKey) || pullingBook) return;
-      pullingBook=true;
-      sound.play('paper');
-      const book=document.querySelector('[data-volume="'+bookKey+'"]');
-      if(book && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const pull=book.animate([{translate:'0 0'},{translate:'-13% -9%',filter:'brightness(1.23)'}],{duration:270,fill:'forwards'});
-        await pull.finished.catch(()=>{});
-      }
-      pullingBook=false;
-      if(book && !book.isConnected) return;
       const resume=key===bookKey;
       if(!resume) reset();
       key=bookKey;
