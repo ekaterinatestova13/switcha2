@@ -1,5 +1,6 @@
 const sessionScores = {
-  chekhov: ['Свет над бухтой', 'Оригинальная тема «Свечи». Редкие ноты мягкого фортепиано и длинные созвучия в ритме тихого ялтинского вечера.'],
+  chekhov: ['Сергей Рахманинов · Вокализ', 'Соч. 34, № 14. Переложение М. Пресса. Роксана Павел Голдстайн, скрипка, и Моника Павел, фортепиано. Запись Al Goldstein, CC BY-SA 2.0.'],
+  dawn: ['Эдвард Григ · Утро', 'Из сюиты «Пер Гюнт». Чешский национальный симфонический оркестр, запись Musopen.'],
   gogol: ['В сумерках у конторки', 'Оригинальная тема «Свечи». Неровная мелодия над тёмными басами, с отголоском камерной музыки XIX века.'],
   bulgakov: ['Лампа на Садовой', 'Оригинальная тема «Свечи». Мягкие синкопы и джазовые созвучия напоминают о городской музыке 1920-х.'],
   dostoevsky: ['Свет в Кузнечном', 'Оригинальная тема «Свечи». Неторопливые низкие ноты и камерные созвучия для петербургского вечера.'],
@@ -42,7 +43,9 @@ function createRoomSound(settings) {
     if (key === author) return;
     score.pause();
     author = key;
-    if (author) score.src = 'assets/score-' + author + '.wav';
+    if (key === 'chekhov') score.src = 'assets/vocalise.ogg';
+    else if (key === 'dawn') score.src = 'assets/morning.ogg';
+    else if (author) score.src = 'assets/score-' + author + '.wav';
     else score.removeAttribute('src');
     updateScore();
   }
@@ -126,13 +129,13 @@ function createRoomSound(settings) {
     master.gain.setTargetAtTime(settings.sound ? 1 : 0, context.currentTime, .035);
     effects.gain.setTargetAtTime(settings.mix.effects / 100, context.currentTime, .035);
     const background = settings.mix.ambient / 100;
-    const level = { coast: .075, study: .021, outside: .052 }[location];
+    const level = { coast: .085, study: .021, outside: .052 }[location];
     const testingNature = previewChannel === 'nature';
     const outdoors = active && ['coast', 'outside'].includes(location);
     nature.gain.setTargetAtTime(testingNature || (outdoors && !previewChannel) ? settings.mix.nature / 100 : 0, context.currentTime, .05);
     const testingAmbient = previewChannel === 'ambient';
     ambience.gain.setTargetAtTime((active || testingAmbient) ? (testingAmbient ? .12 : level) * background : 0, context.currentTime, .16);
-    surf.gain.setTargetAtTime((testingAmbient || (active && location === 'coast')) ? .28 * background : 0, context.currentTime, .20);
+    surf.gain.setTargetAtTime((testingAmbient || (active && location === 'coast')) ? .44 * background : 0, context.currentTime, .20);
   }
 
   function locate(next) {
@@ -246,6 +249,10 @@ function createRoomSound(settings) {
     const time = context.currentTime;
     rustle(time, 1.65, .115, 1450, .35, nature);
     rustle(time + .8, 1.1, .075, 2250, .2, nature);
+    if (location === 'coast') {
+      gull(time);
+      return;
+    }
     for (const [offset, pitch, length] of [[.28, 1550, .18], [.54, 1850, .13], [.69, 1730, .19]]) {
       const start = time + offset;
       const bird = context.createOscillator();
@@ -260,6 +267,26 @@ function createRoomSound(settings) {
       bird.start(start);
       bird.stop(start + length);
       bird.onended = () => envelope.disconnect();
+    }
+  }
+
+  function gull(time) {
+    const pitch = 860 + Math.random() * 140;
+    for (const [delay, length] of [[0, .7], [.86, .38], [1.38, .32]]) {
+      const start = time + delay;
+      const call = context.createOscillator();
+      const gain = context.createGain();
+      call.type = 'triangle';
+      call.frequency.setValueAtTime(pitch * .68, start);
+      call.frequency.exponentialRampToValueAtTime(pitch * 1.18, start + length * .18);
+      call.frequency.exponentialRampToValueAtTime(pitch, start + length * .72);
+      call.frequency.exponentialRampToValueAtTime(pitch * .54, start + length);
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(.052, start + .07);
+      gain.gain.exponentialRampToValueAtTime(.0001, start + length);
+      call.connect(gain).connect(nature);
+      call.start(start);
+      call.stop(start + length);
     }
   }
 
@@ -306,7 +333,26 @@ function createRoomSound(settings) {
     }
     if (context?.state !== 'running') return;
     const time = context.currentTime + delay;
-    if (action === 'dog') {
+    if (action === 'pen') {
+      for (let i=0;i<15;i++) rustle(time+i*.112,.105+i%3*.028,.025+i%4*.006,2300+500*(i%5),.03);
+    } else if (action === 'ink') {
+      rustle(time,.14,.08,1200,.01);
+    } else if (action === 'china') {
+      tone(time,1760,.37,.017,'sine');
+      tone(time+.065,2430,.28,.009,'sine');
+    } else if (action === 'gull') {
+      gull(time);
+    } else if (action === 'footstep' || action === 'approach' || action === 'trip') {
+      const weight = (action === 'approach' ? .78 : 1) * (.8 + Math.random() * .28);
+      // Sole compresses, then rolls onto the toe with a short scrape.
+      rustle(time, .23, .102 * weight, 390 + Math.random() * 110, .019);
+      rustle(time + .026, .18, .032 * weight, 1800, .036);
+      rustle(time + .105 + Math.random() * .038, .24, .047 * weight, 930, .04);
+      if (action === 'trip') {
+        rustle(time + .06, .42, .38, 2600, .05);
+        rustle(time + .24, .24, .39, 640, .009);
+      }
+    } else if (action === 'dog') {
       [0, .25].forEach(offset => {
         rustle(time + offset, .14, .13, 1350);
         tone(time + offset, 410 - offset * 240, .14, .043, 'sawtooth');

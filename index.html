@@ -8,8 +8,9 @@
   <meta name="bookmark-publishable-key" content="">
   <meta name="description" content="Свеча — литературный спиритический сеанс. Зажги свечу, услышь голос из прошлого и проживи один вечер с писателем.">
   <title>Свеча — литературный сеанс</title>
-  <link rel="preload" href="assets/ritual-lit.jpg" as="image">
-  <link rel="stylesheet" href="style.css?v=edition-6">
+  <link rel="preload" href="assets/chekhov-desk.jpg" as="image">
+  <link rel="stylesheet" href="style.css?v=pact-3">
+  <link rel="stylesheet" href="opening.css?v=pact-3">
   <script defer src="episode.js?v=edition-3"></script>
   <script defer src="authors.js?v=books4"></script>
   <script defer src="culture.js?v=books3"></script>
@@ -18,48 +19,108 @@
   <script defer src="walks.js?v=edition-4"></script>
   <script defer src="biographies.js?v=biography-reading4"></script>
   <script defer src="fortunes.js?v=chekhov-complete1"></script>
-  <script defer src="sound.js?v=books3"></script>
-  <script defer src="settings.js?v=reading5"></script>
+  <script defer src="sound.js?v=pact-3"></script>
+  <script defer src="settings.js?v=reading6"></script>
   <script defer src="workshop.js?v=edition-6"></script>
-  <script defer src="scene.js?v=edition-5"></script>
+  <script defer src="voice-cues.js?v=pact-3"></script>
+  <script defer src="yalta.js?v=pact-3"></script>
+  <script defer src="opening.js?v=pact-3"></script>
+  <script defer src="scene.js?v=pact-3"></script>
   <script defer src="bookmark-account.js?v=2"></script>
 </head>
 <body>
   <audio id="maya-reading" preload="none" hidden></audio>
   <audio id="voice-preview" src="assets/voice-preview.wav" preload="none" hidden></audio>
-  <audio id="music-preview" src="assets/score-chekhov.wav" preload="none" loop hidden></audio>
+  <audio id="music-preview" src="assets/vocalise.ogg" preload="none" loop hidden></audio>
   <audio id="background-music" preload="none" loop hidden></audio>
   <audio id="violin-audio" src="assets/bach-adagio.ogg" preload="none" hidden></audio>
   <audio id="opening-audio" src="assets/violin-opening-male.wav" preload="none" hidden></audio>
   <section class="opening" id="opening" aria-label="Начало сеанса">
-    <button type="button" class="tool-button opening-settings" data-open-settings aria-label="Настройки" aria-haspopup="dialog" title="Настройки">
+    <div class="opening-stage">
+      <div class="opening-art" aria-hidden="true">
+        <img src="assets/chekhov-desk.jpg" width="1672" height="941" alt="" fetchpriority="high">
+        <div class="paper-edge"></div>
+        <div class="opening-halo"></div>
+        <canvas class="weather"></canvas>
+        <div class="desk-light"></div>
+        <img class="taking-hand" src="assets/signing.png" alt="">
+      </div>
+      <button type="button" class="wick-target" id="enter" aria-label="Зажечь фитиль"></button>
+      <button class="quill" type="button" aria-label="Взять перо" title="Взять перо"></button>
+      <div class="summoning" hidden><span class="overture">Сеанс начался</span>Кто-то откликнулся…</div>
+      <div class="apparition" aria-hidden="true">
+        <div class="chekhov-portrait">
+          <div class="study-pendulum"></div><div class="clock-second"></div>
+          <div class="face-target"></div><i class="oil-flame"></i>
+        </div>
+      </div>
+      <div class="writing-table" hidden>
+        <div class="table-surface">
+          <canvas class="lace" width="338" height="941" aria-hidden="true"></canvas>
+          <article class="pact" aria-label="Условия сеанса">
+            <div class="pact-kicker">До первого луча солнца</div>
+            <h2>Условия сеанса</h2>
+            <p>Я, нижеподписавшийся гость, по своей воле отдаю одну ночь в распоряжение литературы.</p>
+            <p>Обещаю не перебивать покойных, не сообщать им тиражей и не выдавать концовок.</p>
+            <p>Если же узнаю себя в рассказе, обязуюсь считать это совпадением.</p>
+            <div class="sign-space">
+              <svg viewBox="0 0 300 92" aria-hidden="true">
+                <path d="M12 35C51 -5 94 14 92 25S83 20 85 17Q48 25 29 69Q53 32 91 40Q61 42 57 59C50 81 110 32 86 43C74 48 78 71 111 42Q85 79 120 47T113 55Q116 66 137 42Q124 65 134 61Q151 39 157 45L149 60Q155 54 174 44Q154 68 178 55Q201 42 195 42Q178 66 204 55C234 33 271 9 241 11S190 80 218 57Q244 30 229 58C243 61 268 46 258 45C249 49 222 80 110 75Q39 76 41 82C69 68 224 66 278 60"/>
+                <circle cx="286" cy="61" r="3.3"/>
+              </svg>
+              <button type="button" class="sign-pact">Подписать пером</button>
+              <img src="assets/signing.png" class="writing-hand" alt="">
+            </div>
+          </article>
+          <div class="paper-map" aria-hidden="true"><div class="chart"></div><span>Ялта</span></div>
+        </div>
+      </div>
+      <div class="ink-bloom" aria-hidden="true"></div>
+      <div class="sun-glare" aria-hidden="true"></div>
+      <canvas class="arrival" aria-hidden="true"></canvas>
+      <div class="opening-shade"></div>
+      <header class="opening-tools">
+        <button type="button" class="opening-back" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg> Назад
+        </button>
+        <span class="tool-space"></span>
+        <button type="button" class="opening-sound" aria-label="Звук" aria-pressed="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3z"/>
+            <path class="audio-on" d="M16 9a4 4 0 0 1 0 6m2.5-8a7 7 0 0 1 0 10"/>
+            <path class="audio-off" d="m16 10 5 5m0-5-5 5"/>
+          </svg>
+        </button>
+        <button type="button" class="opening-settings" data-open-settings aria-label="Настройки" aria-haspopup="dialog" title="Настройки">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M10 3h4l.5 2.4 1.8 1 2.3-.8 2 3.4-1.8 1.6v2.1l1.8 1.7-2 3.4-2.3-.8-1.8 1-.5 2.5h-4l-.5-2.5-1.8-1-2.3.8-2-3.4L5.2 13v-2.1L3.4 9.2l2-3.4 2.3.8 1.8-1z"/>
             <circle cx="12" cy="12" r="2.8"/>
           </svg>
         </button>
-    <h1 class="opening-title"><img class="wordmark-art" src="assets/wordmark.svg" alt="Свеча" width="284" height="87"></h1>
-    <div class="opening-art" aria-hidden="true">
-      <img src="assets/opening-noir.jpg" alt="" width="1136" height="1420" fetchpriority="high">
-      <span class="opening-halo"></span>
-      <span class="opening-flame"></span>
-    </div>
-    <div class="opening-invitation">
-      <p class="location">Литературный спиритический сеанс</p>
-      <button type="button" class="opening-enter" id="enter">Зажечь свечу</button>
-      <div class="opening-options">
-        <div class="opening-level">
-          <label for="opening-level">Глубина игры</label>
-          <select id="opening-level" data-level>
-            <option value="easy">Легко</option><option value="medium">Вдумчиво</option><option value="deep">С полями</option>
-          </select>
-        </div>
+      </header>
+      <div class="opening-copy">
+        <h1 class="opening-title">Свеча</h1>
+        <p class="overture">Литературный сеанс</p>
       </div>
+      <div class="invitation" hidden>
+        <blockquote cite="https://feb-web.ru/feb/chekhov/texts/sp0/spa/spa-128-.htm?cmd=p">«…у каждого человека под покровом тайны, как под покровом ночи, проходит его настоящая, самая интересная жизнь».</blockquote>
+        <p class="dedication">Антон Чехов</p>
+        <p class="quote-source">«Дама с собачкой»</p>
+      </div>
+      <div class="destination" hidden>
+        <h2>Ялта <span>1900 год</span></h2>
+        <button class="to-map" type="button">Открыть карту</button>
+      </div>
+      <button class="scroll-cue" type="button" hidden>
+        <span>Листай вниз</span>
+        <svg viewBox="0 0 28 18" aria-hidden="true"><path d="m3 3 11 10L25 3"/></svg>
+      </button>
+      <div class="journey-progress" aria-hidden="true" hidden></div>
     </div>
   </section>
   <header class="top" id="top" hidden>
     <div class="top-inner">
-      <a class="brand" href="./" aria-label="В самое начало" title="В самое начало"><img class="wordmark-art" src="assets/wordmark.svg" alt="Свеча" width="284" height="87"></a>
+      <a class="brand" href="./" aria-label="В самое начало" title="В самое начало"><img class="wordmark-art" src="assets/wordmark.svg?v=type" alt="Свеча" width="284" height="87"></a>
       <div class="episode" aria-live="polite">
         <a id="episode-name">Вход в сеанс</a>
         <span id="episode-place">Стол сеанса</span>
@@ -136,8 +197,8 @@
   <dialog class="settings" id="session-guide" aria-labelledby="guide-title">
     <div class="settings-top"><h2 id="guide-title">Как проходит ночь</h2><form method="dialog"><button class="tool-button" aria-label="Закрыть подсказку">×</button></form></div>
     <ol class="guide-steps">
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg><div><h3>Выбери маршрут</h3><p>После вызова откроется карта писателя. Можно осмотреть несколько мест или сразу пойти к нему домой.</p></div></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 20 1-5L16 4l4 4L9 19zm10-14 4 4M4 20h15"/></svg><div><h3>Познакомься с автором</h3><p>Постучи, познакомься с писателем и выбери книгу. «Легко» открывает комикс, «Вдумчиво» — текст, «С полями» — текст с твоими заметками.</p></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg><div><h3>Подпиши условия</h3><p>Зажги свечу, возьми перо и посмотри на стол. После подписи листай вниз до Ялты. В любой момент прогулки можно прокрутить обратно.</p></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 20 1-5L16 4l4 4L9 19zm10-14 4 4M4 20h15"/></svg><div><h3>Познакомься с автором</h3><p>Поговори с Чеховым на набережной и пройди с ним в дом. «Легко» открывает комикс, «Вдумчиво» — текст, «С полями» — текст с твоими заметками.</p></div></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 19h20M6 16a6 6 0 0 1 12 0M12 3v3M4 8l2 2m14-2-2 2"/></svg><div><h3>Дождись рассвета</h3><p>В книге три части с вопросами. После каждой пройденной части гаснет свеча. В конце можно открыть предсказание из книги.</p></div></li>
     </ol>
   </dialog>
@@ -235,11 +296,12 @@
   <dialog class="settings notes" id="author-picker" aria-labelledby="author-picker-title">
     <div class="settings-top"><h2 id="author-picker-title">Кого позвать?</h2><form method="dialog"><button class="tool-button" aria-label="Закрыть выбор автора">×</button></form></div>
     <div class="author-options" id="author-options"></div>
+    <button type="button" class="plain-action" id="random-session" hidden>Позвать наугад</button>
   </dialog>
 
   <dialog class="settings notes" id="music-dialog" aria-labelledby="score-title">
     <div class="settings-top"><h2 id="score-title">Музыка сеанса</h2><form method="dialog"><button class="tool-button" aria-label="Закрыть">×</button></form></div>
-    <p id="score-copy"></p><button class="choice" type="button" data-open-settings>Громкость музыки</button>
+    <p id="score-copy"></p><p id="recording-info" hidden><a href="assets/music-credits.txt" target="_blank" rel="noopener">Записи и лицензии</a></p><button class="choice" type="button" data-open-settings>Громкость музыки</button>
   </dialog>
   <dialog class="settings bookmark-account" id="bookmark-account" aria-labelledby="bookmark-account-title">
     <div class="settings-top">
@@ -293,14 +355,10 @@
         <div class="atlas" inert aria-hidden="true">
           <div class="map-art"></div>
           <button type="button" class="map-place city" id="map-city"><span aria-hidden="true"></span>Ялта</button>
-          <button type="button" class="map-place dacha" id="map-dacha"><span aria-hidden="true"></span>Белая дача</button>
+          <button type="button" class="map-place dacha" id="map-dacha" hidden><span aria-hidden="true"></span>Белая дача</button>
           <div class="map-stops" id="map-stops"></div>
         </div>
-        <div class="promenade-art" aria-hidden="true">
-          <div class="stop-art shore-art"></div><div class="stop-art pier-art"></div><div class="stop-art street-art"></div>
-          <div class="stop-art reverse-art"></div><div class="stop-art landing-art"></div>
-          <span class="shore-leaves"></span>
-        </div>
+        <canvas class="promenade-art" aria-hidden="true"></canvas>
         <div class="facade" aria-hidden="true"></div>
         <div class="study" aria-hidden="true"></div>
         <div class="guest-study" aria-hidden="true"></div>
@@ -323,7 +381,7 @@
           <p class="location briefing-location"></p>
           <h1 id="briefing-title" tabindex="-1">Кто-то откликнулся</h1>
           <blockquote class="first-voice">
-            <p id="briefing-invitation">Заходите. Я ещё не сплю: сижу над черновиком.</p>
+            <p id="briefing-invitation">«…у каждого человека под покровом тайны, как под покровом ночи, проходит его настоящая, самая интересная жизнь».</p>
             <footer id="briefing-signature"></footer>
           </blockquote>
           <p class="briefing-task" id="briefing-task" hidden></p>
@@ -331,7 +389,7 @@
           <button type="button" class="primary" id="meet">Открыть карту</button>
           <div class="briefing-help">
             <button type="button" class="plain-action icon-label" data-session-guide><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 19h20M6 16a6 6 0 0 1 12 0M12 3v3M4 8l2 2m14-2-2 2"/></svg>Как проходит ночь?</button>
-            <button type="button" class="plain-action" data-author-picker>Выбрать автора</button>
+            <button type="button" hidden class="plain-action" data-author-picker>Выбрать автора</button>
           </div>
         </section>
         <section class="dialogue travel-card" id="map-visit" aria-labelledby="map-visit-title" hidden>
@@ -377,19 +435,25 @@
         </section>
         <section class="shore-view" id="promenade" aria-label="Набережная Ялты" hidden>
           <button type="button" id="shore-menu" class="shore-menu tool-button" aria-label="Детали набережной" title="Детали набережной" aria-controls="shore-card" aria-expanded="false">i</button>
+          <div class="shore-caption" aria-live="polite">
+            <p id="shore-speech"></p>
+            <div class="shore-replies" role="group" aria-label="Ваш ответ"></div>
+            <button type="button" id="follow-chekhov" class="primary" hidden>Пойти с Чеховым</button>
+          </div>
+          <button type="button" id="cafe-look" class="choice" hidden>Заглянуть в кафе</button>
           <nav class="shore-navigation" aria-label="Маршрут по набережной">
-            <button type="button" data-arrow-only class="choice" id="shore-forward" aria-label="Следующая остановка"><svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
-            <span id="shore-dots" aria-hidden="true">● ○ ○</span>
-            <button type="button" data-arrow-only class="choice" id="shore-back" aria-label="Предыдущая остановка"><svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></button>
-            <button type="button" data-arrow-only class="choice" id="shore-turn" aria-label="Обернуться" title="Обернуться"><svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h10a5 5 0 0 1 0 10M4 10l5-5m-5 5 5 5"/></svg></button>
+            <button type="button" data-arrow-only class="choice" id="shore-back" aria-label="Шаг назад" title="Шаг назад"><svg viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></button>
+            <button type="button" id="shore-forward"><span>Листай, чтобы идти</span><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
+            <button type="button" data-arrow-only class="choice" id="shore-turn" aria-label="Обернуться" title="Обернуться"><svg viewBox="0 0 24 24"><path d="M4 10h10a5 5 0 0 1 0 10M4 10l5-5m-5 5 5 5"/></svg></button>
           </nav>
+          <div class="shore-track"></div>
           <div class="dialogue travel-card" id="shore-card" hidden>
-          <div class="shore-progress"><span class="location" id="shore-progress">Ялта · Остановка 1 из 3</span></div>
-          <h2 id="promenade-title" tabindex="-1">У моря</h2>
+          <div class="shore-progress"><span class="location" id="shore-progress">Ялта · 1900 год</span></div>
+          <h2 id="promenade-title" tabindex="-1">Ялта · 1900 год</h2>
           <p id="shore-line"></p>
           <div class="travel-actions shore-details" id="shore-details" aria-label="Детали остановки"></div>
           <div class="travel-actions">
-            <button type="button" class="primary" id="shore-dacha">Пойти к Белой даче</button>
+            <button type="button" class="primary" id="shore-dacha" hidden>Пойти к Белой даче</button>
             <button type="button" class="plain-action" id="shore-pier" hidden>Подойти к людям на пристани</button>
             <button type="button" class="plain-action" id="back-map">Вернуться на карту</button>
           </div>

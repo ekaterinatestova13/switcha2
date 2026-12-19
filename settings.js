@@ -21,7 +21,7 @@ function createGameSettings() {
   const values = loadGameSettings();
   const panel = document.querySelector('#settings');
   const open = document.querySelector('#open-settings');
-  const toggle = document.querySelector('#sound');
+  const toggles = document.querySelectorAll('#sound, .opening-sound');
   const mixerToggle = document.querySelector('#mixer-sound');
   const levelControls = [...document.querySelectorAll('[data-level]')];
   const systemMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -54,8 +54,10 @@ function createGameSettings() {
 
   function renderSound() {
     mixerToggle.checked = values.sound;
-    toggle.setAttribute('aria-pressed', String(values.sound));
-    toggle.title = values.sound ? 'Выключить весь звук' : 'Включить звук';
+    toggles.forEach(toggle => {
+      toggle.setAttribute('aria-pressed', String(values.sound));
+      toggle.title = values.sound ? 'Выключить весь звук' : 'Включить звук';
+    });
   }
 
   function renderLevel() {
@@ -89,7 +91,7 @@ function createGameSettings() {
     sound.refresh();
     save();
   }
-  toggle.addEventListener('click', () => changeSound(!values.sound));
+  toggles.forEach(toggle => toggle.addEventListener('click', () => changeSound(!values.sound)));
   mixerToggle.addEventListener('change', () => changeSound(mixerToggle.checked));
   document.querySelectorAll('[data-mix]').forEach(input => {
     const channel = input.dataset.mix;

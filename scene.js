@@ -68,7 +68,7 @@ const houseHistory = 'https://yalta-museum.ru/ru/istorija-doma-muzeja-ap-chehova
 const waterfrontHistory = 'https://yalta-naladoni.ru/notes/timemachine-yalta-embankment/';
 const shoreStops = [
   {
-    title: 'У моря',
+    title: 'Ялта · 1900 год',
     scene: 'Свет ещё держится над бухтой. Из-за волн почти не слышно города.',
     facts: [
       ['Каменный край', 'К концу XIX века набережная стала главной улицей Ялты. Вдоль моря появились места, где можно было гулять и сидеть лицом к воде.', promenadeHistory],
@@ -96,7 +96,6 @@ const shoreStops = [
   },
 ];
 let shoreIndex = 0;
-let shoreView = '';
 let dachaOrigin = 'map';
 const roomObjects = {
   tea: ['Чай у окна', 'Ты берёшь чашку с блюдца. На Белой даче Чеховы пили чай и на балконе; здесь чай у окна — действие внутри сеанса.', '', 'https://yalta-museum.ru/ru/dom-muzej-ap-chehova-v-jalte.html', 'Дом-музей'],
@@ -165,7 +164,7 @@ const phaseStatus = {
   'map-visit': ['', '', 'Прогулка'],
   guest: ['', '', 'В кабинете'],
   map: ['В гостях у Чехова', 'Ялта', 'Карта'],
-  promenade: ['В гостях у Чехова', 'Набережная · Ялта', 'Прогулка'],
+  promenade: ['Ялта · 1900 год', 'Набережная', 'Прогулка'],
   approach: ['В гостях у Чехова', 'Ялта', 'Путь к Белой даче'],
   grounds: ['В гостях у Чехова', 'Сад · Белая дача', 'У порога'],
   corridor: ['В гостях у Чехова', 'Прихожая · Белая дача', 'Перед кабинетом'],
@@ -237,7 +236,9 @@ function renderHeader() {
 }
 
 function setPhase(phase) {
+  if (phase !== 'promenade') coast.leave();
   scene.dataset.phase = phase;
+  if (scene.dataset.author === 'chekhov') sound.setAuthor(phase === 'dawn' ? 'dawn' : 'chekhov');
   endSession.hidden = phase === 'ritual' || phase === 'dawn';
   quietEnding.hidden = true;
   cityWalkNavigation.hidden = phase !== 'map-visit' || !cityWalking || houseEntryStep > 0;
@@ -267,7 +268,7 @@ function setPhase(phase) {
   guestHotspots.hidden = phase !== 'guest';
   if (phase !== 'guest') guestNote.hidden = true;
   if (phase !== 'room') closeRoomDetail(false);
-  replay.hidden = phase !== 'room';
+  replay.hidden = true;
   mapVisit.hidden = true;
   guestRoom.hidden = true;
   dock.hidden = !['map-visit', 'guest', 'room'].includes(phase);
@@ -362,16 +363,21 @@ function resetProgress() {
   workshop.reset();
   closeRoomDetail(false);
   delete scene.dataset.interior;
-  delete scene.dataset.shoreStop;
 }
 
-function start() {
+function start(nextPhase = 'invocation', author = null) {
   void sound.start();
   opening.hidden = true;
+  if (nextPhase === 'promenade') journey.pause();
+  else journey.reset();
   topBar.hidden = false;
   main.hidden = false;
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, behavior: 'instant' });
   resetProgress();
+  if (author) {
+    selectAuthor(author, nextPhase);
+    return;
+  }
   delete scene.dataset.author;
   sound.setAuthor(null);
   callAuthor.disabled = false;
@@ -381,22 +387,21 @@ function start() {
 }
 
 function answerCall() {
-  const order = ['chekhov', 'gogol', 'bulgakov', 'dostoevsky', 'mayakovsky'];
-  const weights = { easy: [4, 3, 2, 1, 2], medium: [2, 3, 3, 2, 3], deep: [1, 2, 3, 4, 3] }[settings.level()];
-  let roll = Math.random() * weights.reduce((sum, weight) => sum + weight, 0);
-  selectAuthor(order[weights.findIndex(weight => (roll -= weight) < 0)]);
+  selectAuthor('chekhov');
 }
 
 function selectAuthor(key, nextPhase = 'briefing') {
+  if (key !== 'chekhov') return resetSession();
   scene.dataset.author = key;
   sound.setAuthor(key);
   briefingTitle.textContent = authorProfile().response;
   document.querySelector('.briefing-location').textContent = `${authorProfile().mapTitle} · ${authorProfile().mapDate}`;
-  document.querySelector('#briefing-invitation').textContent = guestAuthors[scene.dataset.author]?.welcome
-    || '— Заходите. Я ещё не сплю: сижу над черновиком.';
+  document.querySelector('#briefing-invitation').textContent = key === 'chekhov' ? document.querySelector('.invitation blockquote').textContent : guestAuthors[key]?.welcome || '';
   document.querySelector('#briefing-signature').textContent = authorProfile().name;
   document.querySelector('#briefing-task').hidden = true;
-  if (nextPhase === 'map') {
+  if (nextPhase === 'promenade') {
+    walk();
+  } else if (nextPhase === 'map') {
     visit();
   } else {
     setPhase('briefing');
@@ -442,7 +447,7 @@ function visit() {
   document.querySelector('#map-period').textContent = profile.mapDate;
   const isChekhov = scene.dataset.author === 'chekhov';
   document.querySelector('#map-city').hidden = !isChekhov;
-  document.querySelector('#map-dacha').hidden = !isChekhov;
+  document.querySelector('#map-dacha').hidden = true;
   if (isChekhov) {
     decorateMapPin(document.querySelector('#map-city'), 'Ялта · набережная', profile.stops[0][1]);
     decorateMapPin(document.querySelector('#map-dacha'), 'Белая дача', profile.stops[2][1]);
@@ -493,31 +498,30 @@ function setShoreMenu(open) {
   shoreMenu.setAttribute('aria-expanded', String(open));
 }
 
+const coast = createPromenade({
+  scene, sound,
+  rewind(at) {
+    coast.leave();
+    topBar.hidden = main.hidden = true;
+    journey.resume(at);
+    sound.locate(at > .84 ? 'coast' : 'study');
+  },
+  renderStop: renderShore, openCard: shoreCard, closeCard: () => setShoreMenu(false),
+});
+
 function walk(keepStop = false) {
   clearTimeline();
-  if (!keepStop) {
-    renderShore(0);
-    setShoreMenu(false);
-  }
   setPhase('promenade');
-  sound.play('steps');
+  coast.enter(keepStop);
   shoreMenu.focus({ preventScroll: true });
 }
 
 function renderShore(index) {
   shoreIndex = index;
-  shoreView = '';
-  delete scene.dataset.shoreView;
-  scene.dataset.shoreStop = index;
   const stop = shoreStops[index];
-  document.querySelector('#shore-progress').textContent = 'Ялта · Около 1900 года';
-  document.querySelector('#shore-dots').textContent = shoreStops.map((_, stop) => stop === index ? '●' : '○').join(' ');
+  document.querySelector('#shore-progress').textContent = 'Ялта · 1900 год';
   document.querySelector('#promenade-title').textContent = stop.title;
   document.querySelector('#shore-line').textContent = stop.scene;
-  document.querySelector('#shore-back').disabled = index === 0;
-  document.querySelector('#shore-forward').disabled = index === shoreStops.length - 1;
-  document.querySelector('#shore-turn').setAttribute('aria-label', 'Обернуться');
-  document.querySelector('#shore-turn').title = 'Обернуться';
   document.querySelector('#shore-pier').textContent = 'Подойти к людям на пристани';
   document.querySelector('#shore-pier').hidden = index !== 1;
   document.querySelector('#shore-details').replaceChildren(...stop.facts.map(([label], detail) => {
@@ -528,41 +532,6 @@ function renderShore(index) {
     button.dataset.shoreDetail = detail;
     return button;
   }));
-}
-
-function lookAround(view) {
-  if (shoreView === view) {
-    renderShore(shoreIndex);
-    return;
-  }
-  shoreView = view;
-  scene.dataset.shoreView = view;
-  const landing = view === 'landing';
-  document.querySelector('#promenade-title').textContent = landing ? 'На причале' : 'Взгляд назад';
-  document.querySelector('#shore-line').textContent = landing
-    ? 'У края пристани ждут несколько человек. Слышно, как вода плещется совсем близко.'
-    : 'Вода теперь по другую руку. Ты смотришь туда, откуда пришёл.';
-  const turn = document.querySelector('#shore-turn');
-  turn.setAttribute('aria-label', landing ? 'Обернуться' : 'Снова смотреть вперёд');
-  turn.title = turn.getAttribute('aria-label');
-  document.querySelector('#shore-pier').textContent = landing ? 'Вернуться на набережную' : 'Подойти к людям на пристани';
-  sound.play(landing ? 'steps' : 'wind');
-}
-
-function moveOnShore(offset) {
-  const next = shoreIndex + offset;
-  if (!shoreStops[next]) return;
-  renderShore(next);
-  sound.play('steps');
-  if (!shoreCard.hidden) document.querySelector('#promenade-title').focus({ preventScroll: true });
-}
-
-function lightOpening() {
-  if (enter.disabled) return;
-  enter.disabled = true;
-  opening.dataset.lit = '';
-  void sound.start().then(() => sound.play('match'));
-  pending = [window.setTimeout(start, settings.reduceMotion() ? 800 : 1900)];
 }
 
 function inspectObject(kind, opener) {
@@ -777,8 +746,7 @@ function resetSession() {
   topBar.hidden = true;
   main.hidden = true;
   opening.hidden = false;
-  enter.disabled = false;
-  delete opening.dataset.lit;
+  journey.reset();
   window.scrollTo(0, 0);
   enter.focus({ preventScroll: true });
 }
@@ -786,7 +754,12 @@ function resetSession() {
 new ResizeObserver(alignMap).observe(atlas);
 new ResizeObserver(alignGuestHotspots).observe(guestHotspots);
 alignMap();
-enter.addEventListener('click', lightOpening);
+const journey = createOpeningJourney({
+  opening,
+  sound,
+  onEnter: phase => start(phase, 'chekhov'),
+  onReset: resetSession,
+});
 callAuthor.addEventListener('click', () => {
   callAuthor.disabled = true;
   document.querySelector('#call-status').textContent = 'Прислушайся…';
@@ -861,12 +834,19 @@ document.querySelectorAll('[data-human]').forEach(button => button.addEventListe
   humanDialog.showModal();
 }));
 musicInfo.addEventListener('click', () => {
-  const [title, copy] = sessionScores[scene.dataset.author];
+  const [title, copy] = sessionScores[scene.dataset.author === 'chekhov' && scene.dataset.phase === 'dawn' ? 'dawn' : scene.dataset.author];
   document.querySelector('#score-title').textContent = title;
   document.querySelector('#score-copy').textContent = copy;
+  document.querySelector('#recording-info').hidden = scene.dataset.author !== 'chekhov';
   document.querySelector('#music-dialog').showModal();
 });
+const randomSession = document.querySelector('#random-session');
+randomSession.addEventListener('click', () => {
+  authorPicker.close();
+  start();
+});
 document.querySelectorAll('[data-author-picker]').forEach(button => button.addEventListener('click', () => {
+  randomSession.hidden = opening.hidden;
   authorOptions.replaceChildren(...Object.entries(authorCulture).map(([key, profile]) => {
     const isCurrent = key === scene.dataset.author;
     const choice = document.createElement('button');
@@ -890,11 +870,16 @@ authorOptions.addEventListener('click', event => {
   if (!button || button.disabled) return;
   const phase = scene.dataset.phase;
   authorPicker.close();
+  if (!opening.hidden) {
+    if (button.dataset.authorChoice === 'chekhov') journey.light();
+    else start('briefing', button.dataset.authorChoice);
+    return;
+  }
   resetProgress();
   selectAuthor(button.dataset.authorChoice, phase);
 });
 meet.addEventListener('click', visit);
-replay.addEventListener('click', start);
+replay.addEventListener('click', resetSession);
 knock.addEventListener('click', greet);
 mapStops.addEventListener('click', event => {
   const button = event.target.closest('[data-stop]');
@@ -953,6 +938,7 @@ endSession.addEventListener('click', () => {
 document.querySelector('#map-city').addEventListener('click', () => walk());
 document.querySelector('#map-dacha').addEventListener('click', goToDacha);
 document.querySelector('#shore-dacha').addEventListener('click', goToDacha);
+document.querySelector('#follow-chekhov').addEventListener('click', goToDacha);
 document.querySelector('#back-map').addEventListener('click', visit);
 document.querySelector('#enter-house').addEventListener('click', enterHouse);
 document.querySelector('#enter-study').addEventListener('click', () => {
@@ -982,7 +968,7 @@ document.querySelector('#scene-back').addEventListener('click', () => {
   }
   switch (phase) {
     case 'invocation': resetSession(); break;
-    case 'briefing': start(); break;
+    case 'briefing': resetSession(); break;
     case 'map-visit':
       if (houseEntryStep > 0) {
         houseEntryStep -= 1;
@@ -1003,9 +989,7 @@ document.querySelector('#scene-back').addEventListener('click', () => {
     case 'map': setPhase('briefing'); briefingTitle.focus(); break;
     case 'promenade':
       if (!shoreCard.hidden) { setShoreMenu(false); shoreMenu.focus(); }
-      else if (shoreView) renderShore(shoreIndex);
-      else if (shoreIndex > 0) moveOnShore(-1);
-      else visit();
+      else if (!coast.back()) coast.rewind();
       break;
     case 'approach':
     case 'grounds': returnFromDacha(); break;
@@ -1026,10 +1010,6 @@ document.querySelector('#scene-back').addEventListener('click', () => {
 document.querySelectorAll('[data-session-guide]').forEach(button => {
   button.addEventListener('click', () => guide.showModal());
 });
-document.querySelector('#shore-back').addEventListener('click', () => moveOnShore(-1));
-document.querySelector('#shore-forward').addEventListener('click', () => moveOnShore(1));
-document.querySelector('#shore-turn').addEventListener('click', () => lookAround('reverse'));
-document.querySelector('#shore-pier').addEventListener('click', () => lookAround('landing'));
 document.querySelector('#shore-details').addEventListener('click', event => {
   const button = event.target.closest('[data-shore-detail]');
   if (!button) return;
@@ -1202,6 +1182,8 @@ if (Object.hasOwn(workshopWorks, finishedBook)) {
   topBar.hidden = false;
   main.hidden = false;
   const author = Object.entries(guestAuthors).find(([, profile]) => profile.books.includes(finishedBook))?.[0] || 'chekhov';
-  selectAuthor(author);
-  workshop.finishStandalone(finishedBook);
+  if (author === 'chekhov') {
+    selectAuthor(author);
+    workshop.finishStandalone(finishedBook);
+  } else resetSession();
 }
