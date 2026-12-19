@@ -507,7 +507,11 @@ const coast = createPromenade({
     journey.resume(at);
     sound.locate(at > .84 ? 'coast' : 'study');
   },
-  shelf() { metAuthor=true; openShelf(); },
+  shelf(key) {
+    metAuthor=true;
+    if(key) workshop.chooseBook(key);
+    else openShelf();
+  },
   chapter(value) {
     if(spent===value) return;
     const former=spent;

@@ -8,9 +8,9 @@
   <meta name="bookmark-publishable-key" content="">
   <meta name="description" content="Свеча — литературный спиритический сеанс. Зажги свечу, услышь голос из прошлого и проживи один вечер с писателем.">
   <title>Свеча — литературный сеанс</title>
-  <link rel="preload" href="assets/chekhov-desk.jpg" as="image">
-  <link rel="stylesheet" href="style.css?v=autka-2">
-  <link rel="stylesheet" href="opening.css?v=autka-2">
+  <link rel="preload" href="assets/chekhov-desk-evening.jpg" as="image">
+  <link rel="stylesheet" href="style.css?v=folio-3">
+  <link rel="stylesheet" href="opening.css?v=folio-3">
   <script defer src="episode.js?v=edition-3"></script>
   <script defer src="authors.js?v=books4"></script>
   <script defer src="culture.js?v=books3"></script>
@@ -19,15 +19,15 @@
   <script defer src="walks.js?v=edition-4"></script>
   <script defer src="biographies.js?v=biography-reading4"></script>
   <script defer src="fortunes.js?v=chekhov-complete1"></script>
-  <script defer src="sound.js?v=autka-2"></script>
-  <script defer src="settings.js?v=reading6"></script>
-  <script defer src="workshop.js?v=autka-2"></script>
-  <script defer src="voice-cues.js?v=autka-2"></script>
-  <script defer src="night.js?v=autka-2"></script>
-  <script defer src="yalta.js?v=autka-2"></script>
-  <script defer src="signature.js?v=autka-2"></script>
-  <script defer src="opening.js?v=autka-2"></script>
-  <script defer src="scene.js?v=autka-2"></script>
+  <script defer src="sound.js?v=folio-3"></script>
+  <script defer src="settings.js?v=folio-3"></script>
+  <script defer src="workshop.js?v=folio-3"></script>
+  <script defer src="voice-cues.js?v=folio-3"></script>
+  <script defer src="night.js?v=folio-3"></script>
+  <script defer src="yalta.js?v=folio-3"></script>
+  <script defer src="signature.js?v=folio-3"></script>
+  <script defer src="opening.js?v=folio-3"></script>
+  <script defer src="scene.js?v=folio-3"></script>
   <script defer src="bookmark-account.js?v=2"></script>
 </head>
 <body>
@@ -40,7 +40,7 @@
   <section class="opening" id="opening" aria-label="Начало сеанса">
     <div class="opening-stage">
       <div class="opening-art" aria-hidden="true">
-        <img src="assets/chekhov-desk.jpg" width="1672" height="941" alt="" fetchpriority="high">
+        <img src="assets/chekhov-desk-evening.jpg" width="1672" height="941" alt="" fetchpriority="high">
         <div class="paper-edge"></div>
         <div class="opening-halo"></div>
         <canvas class="weather"></canvas>
@@ -59,12 +59,16 @@
       <div class="writing-table" hidden>
         <div class="table-surface">
           <canvas class="lace" width="338" height="941" aria-hidden="true"></canvas>
+          <i class="table-lamplight" aria-hidden="true"></i>
           <article class="pact" aria-label="Условия сеанса">
-            <div class="pact-kicker">До первого луча солнца</div>
-            <h2>Условия сеанса</h2>
-            <p>Я, нижеподписавшийся, по своей воле отдаю одну ночь в распоряжение литературы и вступаю в договор с потусторонним миром.</p>
+            <header class="pact-header">
+              <div class="pact-kicker">Свеча · До первого луча солнца</div>
+              <h2>Договор на одну ночь</h2>
+              <span>Условия литературного сеанса</span>
+            </header>
+            <p class="pact-intro">Я, нижеподписавшийся, по своей воле отдаю одну ночь в распоряжение литературы и вступаю в договор с потусторонним миром.</p>
             <p>Обещаю не перебивать покойных, не сообщать им тиражей и не выдавать концовок. Если же узнаю себя в рассказе, обязуюсь считать это совпадением.</p>
-            <p><em>Сеанс запоминает только тех, кто назвался.</em></p>
+            <p class="pact-maxim">Сеанс запоминает только тех, кто назвался.</p>
             <p class="fineprint">Нарушение условий ведёт к расторжению договора в одностороннем порядке. Сеанс может оборваться, а покойные не откликнутся.</p>
             <div class="sign-space">
               <span class="autograph" dir="auto"></span><i class="ink-drop"></i>
@@ -72,15 +76,17 @@
               <img src="assets/signing.png" class="writing-hand" alt="">
             </div>
           </article>
-          <div class="paper-map" aria-hidden="true"><div class="chart"></div><span>Ялта</span></div>
+          <div class="paper-map"><div class="chart"></div><span>Ялта</span><button class="map-fly" aria-label="Спугнуть муху" type="button"><canvas width="96" height="96" aria-hidden="true"></canvas></button><i class="fly-swat" aria-hidden="true"></i></div>
         </div>
       </div>
-      <div class="ink-bloom" aria-hidden="true"><canvas width="720" height="720"></canvas></div>
+      <div class="ink-bloom" aria-hidden="true" hidden><canvas width="720" height="720"></canvas></div>
       <dialog id="typecase" aria-label="Подпись гостя">
         <form autocomplete="off">
           <button type="button" class="fold" aria-label="Закрыть клавиатуру">×</button>
-          <label for="guest-name">Как вас называть?</label>
-          <input id="guest-name" placeholder="Имя или ник" inputmode="none" spellcheck="false" maxlength="24" autocomplete="off" required>
+          <label class="sr-only" for="guest-name">Как вас называть?</label>
+          <div class="type-carriage"><input id="guest-name" placeholder="Имя или ник" inputmode="none" spellcheck="false" maxlength="24" autocomplete="off" required></div>
+          <fieldset class="type-roles"><legend>Роль в сеансе</legend><label><input type="radio" name="guest-role" value="male" checked> Гость</label><label><input type="radio" name="guest-role" value="female"> Гостья</label></fieldset>
+          <div class="typestrike" aria-hidden="true"></div>
           <div class="keys"></div>
         </form>
       </dialog>

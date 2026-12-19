@@ -59,7 +59,7 @@ html:has(.opening[data-lit]:not([hidden]) ~ dialog[open]) { overflow: hidden; }
 }
 [data-lit] .desk-light { opacity: 1; animation: shimmer 2.4s 1s infinite alternate; }
 .paper-edge {
-  background: url(assets/chekhov-desk.jpg) center / cover;
+  background: url(assets/chekhov-desk-evening.jpg) center / cover;
   clip-path: polygon(76% 88%, 78% 84%, 84% 83%, 89% 78%, 93% 78%, 100% 74%, 100% 100%, 74% 100%);
   mask-image: radial-gradient(ellipse 21% 15% at 95% 78%, black, transparent);
   transform-origin: 88% 100%;
@@ -109,7 +109,7 @@ html:has(.opening[data-lit]:not([hidden]) ~ dialog[open]) { overflow: hidden; }
   animation: shimmer 2s infinite;
 }
 .chekhov-portrait::after {
-  background: url(assets/seance-welcome.jpg) center / 100% 100%;
+  background: url(assets/seance-wistful.jpg) center / 100% 100%;
   mask-image: radial-gradient(ellipse 12% 25% at 64.5% 35%,black 72%,transparent 100%);
   opacity: 0;
   transition: opacity .95s ease-in-out;
@@ -408,7 +408,7 @@ html:has(.opening[data-lit]:not([hidden]) ~ dialog[open]) { overflow: hidden; }
   translate:-50% -50%;
   width:max(100vw,177.7dvh);
   aspect-ratio:1672/941;
-  background:url(assets/sealwax.jpg) center/100% 100%;
+  background:url(assets/pact-evening.jpg) center/100% 100%;
   container-type:inline-size;
 }
 .lace { position:absolute; width:20.215%; height:100%; top:0;right:0; pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 20%); }
@@ -499,7 +499,7 @@ html:has(.opening[data-lit]:not([hidden]) ~ dialog[open]) { overflow: hidden; }
   .table-surface::before {
     content:""; position:absolute; inset:auto 0 0;
     aspect-ratio:1672/941;
-    background:url(assets/sealwax.jpg) center / cover;
+    background:url(assets/pact-evening.jpg) center / cover;
     mask-image:linear-gradient(transparent 19%,black 43%);
   }
   .lace {display:none}
@@ -550,3 +550,85 @@ html:has(#typecase[open]) {overflow:hidden}
 .keys>div:last-child button:nth-child(3){width:33%}
 .keys button[type=submit] {background:#73301d}
 .keys button:disabled {opacity:.5}
+
+@font-face {
+  font-family: "Bad Script";
+  src: url(assets/bad-script.ttf) format("truetype");
+  font-display: swap;
+}
+[data-lit] .desk-light {
+  background: radial-gradient(ellipse 32% 31% at 45% 51%, #d5873829, transparent 82%),
+              radial-gradient(ellipse 24% 32% at 69% 46%, #ffad4b42, transparent 86%);
+}
+.pact {
+  inset: 14.5% 23.8% 12%;
+  padding: 1.7% 3.8% 0;
+  text-align: left;
+  text-wrap: pretty;
+  border: 3px double #70432285;
+  border-bottom-color: #70432252;
+  font: min(1.59cqw, 2.85dvh)/1.29 Georgia, serif;
+  color: #381b10;
+}
+.pact-header { text-align: center; padding-bottom: .57em; border-bottom: 1px solid #94552b8a; }
+.pact-header span { font-size: .73em; text-transform: uppercase; letter-spacing: .15em; }
+.pact h2 { font-size: min(3.21cqw, 5.5dvh); letter-spacing: -.025em; margin: .17em 0; }
+.pact-kicker { color: #6a331c; }
+.pact p { margin: .6em 0; }
+.pact-intro::first-letter { float:left; font-size:2.55em; line-height:.83; padding:.04em .09em 0 0; color:#762f21; }
+.pact .pact-maxim { font-size: .94em; font-style: italic; color: #713121; }
+.pact .fineprint { width: 100%; font-size: .8em; padding-top:.65em; border-top: 1px dotted #9659368c; }
+.sign-space { bottom: 3%; left: 17%; width: 24cqw; }
+.opening .sign-pact, .autograph, .invitation cite, .paper-map span { font-family: "Bad Script", cursive; }
+.autograph { font-weight: normal; font-size: 3.1cqw; bottom: -.14em; }
+.lace { mask-image: none; clip-path: polygon(100% 14%,100% 100%,8% 100%,32% 90%,46% 79%,60% 69%,64% 57%,76% 45%,83% 32%,94% 19%); }
+.table-lamplight { position:absolute; inset:0; pointer-events:none; opacity:0; mix-blend-mode:screen; background:radial-gradient(ellipse 8% 14% at 8.7% 15%,#ffb441a8,transparent 71%),radial-gradient(ellipse 24% 43% at 10% 27%,#f4943926,transparent 95%); }
+[data-lamplight="lit"] .table-lamplight { animation: table-lamp 1.9s linear infinite; }
+@keyframes table-lamp { 0%,100%{opacity:.42} 24%{opacity:.77} 31%{opacity:.48} 65%{opacity:.87} 75%{opacity:.62} }
+.paper-map span { letter-spacing: .14em; }
+.map-fly {
+  position: absolute; z-index: 3; left: 57%; top: 49%; translate:-50% -50%;
+  width:clamp(35px, 5cqw,70px); height:auto; aspect-ratio:1; padding:0;
+  background:none; border:0; border-radius:50%; pointer-events:auto; cursor:crosshair;
+}
+.map-fly canvas {display:block;width:100%;height:100%}
+.fly-swat {
+  position:absolute; z-index:4; left:var(--swat-x);top:var(--swat-y);
+  width:57%;aspect-ratio:2/1;pointer-events:none;opacity:0;
+  background-image:url(assets/guest-hands.png);background-size:200% 200%;
+}
+[data-swat] .fly-swat { animation: swat .92s cubic-bezier(.27,.55,.44,1) both }
+@keyframes swat {
+  0% { opacity:0;transform:translate(78%,-190%) rotate(-20deg) }
+  40%,53% { opacity:1;transform:translate(-23%,-38%) rotate(5deg) }
+  100% { opacity:0;transform:translate(65%,15%) rotate(11deg) }
+}
+#typecase {
+  border:1px solid #5c5144; border-radius: 22px 22px 35px 35px;
+  padding: clamp(14px, 3.2vw, 29px);
+  background: linear-gradient(160deg,#393632,#0e0e0e 45%,#221e1a 72%,#151412);
+  box-shadow:0 12px 0 -7px #080604,0 20px 68px #000d,inset 0 1px #e1c2a15c,inset 0 -6px 12px #080605;
+}
+#typecase form { display:flex; flex-direction:column; gap:9px; }
+.type-carriage { padding:0 19px 6px; border-bottom:8px ridge #716451; position:relative; background:linear-gradient(90deg,#090909,#605548 5%,#181515 8% 92%,#605548 95%,#090909); border-radius:20px; }
+.type-carriage::before,.type-carriage::after {content:"";position:absolute;top:calc(50% - 10px);width:20px;height:20px;border-radius:50%;background:repeating-radial-gradient(circle,#262420 0 2px,#706151 3px,#0b0a09 4px);box-shadow:0 2px 6px #000; }
+.type-carriage::before {left:0}.type-carriage::after {right:0}
+#guest-name { margin:0 auto;width:calc(100% - 23px);text-align:left;padding:.15em .7em;outline-offset:0;border-bottom:1px solid #79572c;font:clamp(20px,5vw,31px)/1.35 "Bad Script",cursive; }
+.type-roles { border:0;display:flex;justify-content:center;gap:1em;padding:0;margin:0;font:14px Georgia,serif;color:#e3c9a0 }
+.type-roles legend { margin:auto;padding:0 .7em;font-size:12px;color:#c1ab8d }
+.type-roles input {accent-color:#c89152}
+.typestrike { height:clamp(15px,4.4vw,36px);width:39%;margin:auto;border-radius:2px 2px 45% 45%;border-top:4px ridge #746453;background:repeating-conic-gradient(from 220deg at 50% 1%,#3d362e 0 1.5deg,#15120f 2deg 5deg,#9a8261 5deg 6deg,#18140f 6deg 9deg);box-shadow:inset 0 -4px 8px #000; }
+#typecase .fold { z-index:1; top:0;right:4px;line-height:1; }
+.keys button { border: 2px outset #ac9678; background: radial-gradient(ellipse at 42% 23%,#52483c,#161616 72%); }
+.keys button:active { translate: 0 3px; }
+@media (max-aspect-ratio:1/1) {
+  .pact { inset:13.9% 22.8% 10.5%; padding:2% 2.9%; font-size:min(2.94cqw,2.14dvh); }
+  .pact h2 {font-size:min(5.5cqw,4.8dvh)}
+  .pact-header span {letter-spacing:.07em}
+  .sign-space { width:31cqw;left:8%;bottom:3.6% }
+  .autograph { font-size:4.7cqw }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-lamplight="lit"] .table-lamplight {animation:none;opacity:.5}
+  [data-swat] .fly-swat {animation:none}
+}

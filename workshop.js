@@ -73,6 +73,7 @@ function createWorkshop({ settings, sound, onSelect, onSave, onFinish, onReturnT
       ui['manuscript-page'].hidden = true;
       ui['work-picker'].hidden = true;
       onReturnToCabinet();
+      graphicFrame.contentWindow?.postMessage({type:'svecha:pause-village'},location.origin);
       void sound.start();
     }
   });
@@ -476,7 +477,9 @@ function createWorkshop({ settings, sound, onSelect, onSave, onFinish, onReturnT
       finished = false;
       comicComplete = false;
     }
-    const url = 'comics/rothschild/' + page + '.html?mode=reading&level=' + settings.level() +
+    const immersive = key==='violin' && comic;
+    graphicReader.toggleAttribute('data-immersive', immersive);
+    const url = immersive ? 'comics/rothschild/village.html?v=folio1' : 'comics/rothschild/' + page + '.html?mode=reading&level=' + settings.level() +
       '&v=reader6&attempt=' + readingAttempt + '#chapter-1';
     graphicFrame.title = 'Читать «' + work().title + '»';
     document.querySelector('#graphic-reader-title').textContent = work().title;
@@ -540,6 +543,7 @@ function createWorkshop({ settings, sound, onSelect, onSave, onFinish, onReturnT
   function finishReading(completed = false) {
     if (!key || finished) return false;
     if (graphicReader.open) {
+      graphicFrame.contentWindow?.postMessage({type:'svecha:pause-village'},location.origin);
       graphicFrame.contentDocument?.dispatchEvent(new Event('svecha:save-place'));
       graphicReader.close('finish');
     }
@@ -578,6 +582,7 @@ function createWorkshop({ settings, sound, onSelect, onSave, onFinish, onReturnT
     if (type === 'svecha:reader-ready') {
       comicStages = 0;
       onReadingReset();
+      if(graphicReader.hasAttribute('data-immersive')) graphicFrame.contentWindow.postMessage({type:'svecha:village-sound',...settings.readingAudio()},location.origin);
       return;
     }
     if (type === 'svecha:rothschild-progress') {
@@ -711,6 +716,25 @@ function createWorkshop({ settings, sound, onSelect, onSave, onFinish, onReturnT
   });
 
   return {
+    async chooseBook(bookKey) {
+      if(!chekhovBooks.includes(bookKey) || pullingBook) return;
+      pullingBook=true;
+      sound.play('paper');
+      const book=document.querySelector('[data-volume="'+bookKey+'"]');
+      if(book && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const pull=book.animate([{translate:'0 0'},{translate:'-13% -9%',filter:'brightness(1.23)'}],{duration:270,fill:'forwards'});
+        await pull.finished.catch(()=>{});
+      }
+      pullingBook=false;
+      if(book && !book.isConnected) return;
+      const resume=key===bookKey;
+      if(!resume) reset();
+      key=bookKey;
+      ui.experience.dataset.work=key;
+      onSelect(work(),resume);
+      readingComic=true;
+      openGraphicNovel();
+    },
     showShelf, hideShelf: () => { ui['work-picker'].hidden = true; }, reset, openNotes, back, finishReading,
     finishStandalone(bookKey) {
       key = bookKey;

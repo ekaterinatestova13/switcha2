@@ -1,4 +1,5 @@
 const sessionScores = {
+  candle: ['Иоганн Себастьян Бах · Адажио', 'Соната № 1 для скрипки соло, BWV 1001. Запись в William Goodenough House, сентябрь 2014 года. CC0.'],
   chekhov: ['Сергей Рахманинов · Вокализ', 'Соч. 34, № 14. Переложение М. Пресса. Роксана Павел Голдстайн, скрипка, и Моника Павел, фортепиано. Запись Al Goldstein, CC BY-SA 2.0.'],
   dawn: ['Эдвард Григ · Утро', 'Из сюиты «Пер Гюнт». Чешский национальный симфонический оркестр, запись Musopen.'],
   gogol: ['В сумерках у конторки', 'Оригинальная тема «Свечи». Неровная мелодия над тёмными басами, с отголоском камерной музыки XIX века.'],
@@ -44,6 +45,7 @@ function createRoomSound(settings) {
     score.pause();
     author = key;
     if (key === 'chekhov') score.src = 'assets/vocalise.ogg';
+    else if (key === 'candle') score.src = 'assets/bach-adagio.ogg';
     else if (key === 'dawn') score.src = 'assets/morning.ogg';
     else if (author) score.src = 'assets/score-' + author + '.wav';
     else score.removeAttribute('src');
@@ -366,9 +368,17 @@ function createRoomSound(settings) {
     if (context?.state !== 'running') return;
     const time = context.currentTime + delay;
     if (action === 'key') {
-      rustle(time,.037,.063,1670,.008);
-      tone(time,220+Math.random()*40,.046,.039);
-      rustle(time+.05,.028,.028,3500,.003);
+      rustle(time,.043,.19,2200,.003);
+      tone(time+.005,305+Math.random()*35,.056,.075);
+      rustle(time+.052,.042,.098,4600,.003);
+    } else if (action === 'carriage') {
+      tone(time,2312,.38,.085,'sine');
+      tone(time,3731,.2,.04,'sine');
+      for (let tooth=0;tooth<11;tooth++) rustle(time+.08+tooth*.018,.034,.067,1200+tooth*110,.003);
+      rustle(time+.295,.09,.16,980,.003);
+    } else if (action === 'slap') {
+      rustle(time,.07,.29,820,.003);
+      tone(time+.008,123,.12,.048);
     } else if (action === 'pen') {
       for (let i=0;i<15;i++) rustle(time+i*.112,.105+i%3*.028,.025+i%4*.006,2300+500*(i%5),.03);
     } else if (action === 'ink') {

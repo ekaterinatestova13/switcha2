@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Скрипка Ротшильда · Свеча</title>
+  <link rel="stylesheet" href="village.css?v=folio1">
+  <script defer src="village.js?v=folio1"></script>
+</head>
+<body>
+  <main class="journey" aria-label="Скрипка Ротшильда">
+    <div class="screen">
+      <div class="scenery" aria-hidden="true"></div>
+      <div class="page-opening" aria-hidden="true"></div>
+      <div class="vignette" aria-hidden="true"></div>
+      <div class="upper">
+        <p class="crumb">Антон Чехов<br><strong>Скрипка Ротшильда</strong></p>
+        <div class="tools">
+          <button type="button" class="hear" aria-label="Музыка и звуки" aria-pressed="true">♫</button>
+          <details><summary>Чтение</summary>
+            <label>Скорость текста <input class="speed" type="range" min="14" max="105" step="1" value="44"></label>
+            <button type="button" class="reveal">Показать фразу целиком</button>
+            <a href="index.html">Открыть текст рассказа</a>
+          </details>
+        </div>
+      </div>
+      <div class="candles" role="status" aria-label="Горят три свечи"><i></i><i></i><i></i></div>
+      <div class="telling">
+        <span class="speaker"></span>
+        <p class="line" aria-hidden="true"></p><p class="audible-line" aria-live="polite"></p>
+        <div class="prompts"></div>
+        <button type="button" class="abacus" hidden>Передвинуть костяшки</button>
+        <button type="button" class="finish" hidden>Закрыть книгу на рассвете</button>
+      </div>
+      <nav class="step" aria-label="Ход по городку">
+        <button type="button" class="back" aria-label="Назад">←</button>
+        <button type="button" class="forward" aria-label="Идти вперёд">Вперёд →</button>
+      </nav>
+    </div>
+    <div class="path" aria-hidden="true"></div>
+  </main>
+  <audio class="solo" src="../../assets/village-doina.wav" preload="none" loop></audio>
+  <audio class="wedding" src="../../assets/village-wedding.wav" preload="none" loop></audio>
+</body>
+</html>

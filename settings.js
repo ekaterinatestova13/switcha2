@@ -121,5 +121,6 @@ function createGameSettings() {
   renderLevel();
   renderMotion();
 
-  return { sound, reduceMotion, level: () => values.level };
+  return { sound, reduceMotion, level: () => values.level,
+    readingAudio: () => ({enabled:values.sound,music:values.mix.music,effects:values.mix.effects}) };
 }

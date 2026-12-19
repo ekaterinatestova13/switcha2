@@ -170,21 +170,11 @@ function cloudscape(ctx,view,t) {
   ctx.restore();
 }
 
-function rockBoat(ctx,img,frame,t,reverse) {
-  const [sx,sy,sw,sh,width,height]=frame;
-  const [x,y]=reverse ? [54,249] : [526,228];
-  // Replace the complete area occupied by hull, mast, wake and their range
-  // of motion. The extra water margin keeps the old silhouette covered.
-  ctx.save();
-  ctx.clip(reverse ? new Path2D('M8 233H54L54 199H68L68 228H108V262H8Z')
-    : new Path2D('M478 209H526L529 177H544L543 208H574V244H478Z'));
-  ctx.translate(x,y+Math.sin(t*1.6)*1.1);
-  ctx.rotate(.018*Math.sin(t*1.7+.3));
-  ctx.translate(-x,-y);
-  ctx.drawImage(img,sx,sy,sw,sh,0,0,width,height);
-  ctx.restore();
+function rockBoat(ctx,t,reverse) {
+  // Glancing water reflects off the hull without moving its outline.
+  const [x,y]=reverse?[56,249]:[526,230];
+  lightAt(ctx,x+6*Math.sin(t*1.35),y,25,.07+.065*Math.sin(t*2.7));
 }
-
 
 const maple = new Path2D('M0 0 L-7 1 -6 -2 -12 -6 -10 -7 -11 -11 -6 -9 -6 -12 -3 -9 -4 -17 -2 -16 0 -21 2 -16 4 -17 3 -9 7 -13 7 -10 12 -11 10 -7 12 -6 6 -2 7 1Z');
 const veins = new Path2D('M0 5 L0 -18 M-9 -9 L0 -2 9 -9 M-3 -14 L0 -8 3 -14');
@@ -237,11 +227,10 @@ skies.set(promenadeView,new Path2D('M285 90L320 29L399 60L463 0H690V158L463 104Z
 skies.set(wideView,new Path2D('M369 245L487 86L772 0H1500L1650 99L1860 184V262L1700 356H817Z'));
 skies.set(returnView,new Path2D('M0 0H100L115 172L165 173L175 97L319 141L124 185H0Z'));
 
-function coastDetail(ctx,view,img,frame,t,elapsed) {
+function coastDetail(ctx,view,img,frame,t) {
   cloudscape(ctx,view,t);
   if(view.water) waterSurface(ctx,img,t,view.water,view.mask,frame,view.glint);
-  if(view===promenadeView || view===returnView) rockBoat(ctx,img,frame,t,view===returnView);
-  if(view===promenadeView) passingCouple(ctx,elapsed);
+  if(view===promenadeView || view===returnView) rockBoat(ctx,t,view===returnView);
   for(const [x,y,r] of view.lamps || []) {
     const pulse=.68+.12*Math.cos(t*3+x)+.07*Math.sin(t*8+y);
     lightAt(ctx,x,y,r,pulse);
@@ -287,14 +276,20 @@ function coastDetail(ctx,view,img,frame,t,elapsed) {
 
 
 const coastImages = new Map();
-let walkStart;
 function createCoastPainter(canvas,world={}) {
-  const cafeView={image:'windowcafe',width:690,height:388,focus:.5};
-  const companion={image:'companion',width:690,height:388,focus:.66,lamps:[[101,69,34],[211,125,17],[644,127,23]]};
-  const garden={image:'autka',width:690,height:388,focus:.61,lamps:[[91,207,42],[303,111,24],[506,214,21]],trees:[[110,36],[107,160],[175,186],[649,60],[354,10],[492,12]]};
-  const hall={image:'anteroom',width:690,height:388,focus:.5};
-  const study={image:'studyroom',width:690,height:388,focus:.5,lamps:[[594,212,69]]};
-  const views=[promenadeView,wideView,returnView,cafeView,stonesView,meetingView,companion,garden,hall,study,pierView];
+  const cafeView={image:'terrace-cafe',width:690,height:388,focus:.5};
+  const companion={image:'companion-evening',width:690,height:388,focus:.66,lamps:[[101,69,34],[211,125,17],[644,127,23]]};
+  const garden={image:'garden-evening',width:690,height:388,focus:.61,lamps:[[91,207,42],[303,111,24],[506,214,21]],trees:[[110,36],[107,160],[175,186],[649,60],[354,10],[492,12]]};
+  const hall={image:'hall-evening',width:690,height:388,focus:.5};
+  const study={image:'study-evening',width:690,height:388,focus:.5,lamps:[[594,212,69]]};
+  const maleCat={image:'crouch-guest',width:690,height:388,focus:.5};
+  const femaleCat={...maleCat,image:'crouch-guesse'};
+  const maleSwipe={...maleCat,image:'swipe-guest'};
+  const femaleSwipe={...maleCat,image:'swipe-guesse'};
+  const views=[promenadeView,wideView,returnView,cafeView,stonesView,maleCat,femaleCat,maleSwipe,femaleSwipe,meetingView,companion,garden,hall,study,pierView];
+  skies.set(garden,new Path2D('M196 0H620L615 72L527 79L523 53L505 55L486 84L410 90L420 59L359 11L285 12L249 30L210 49Z'));
+  skies.set(companion,new Path2D('M0 0H345L342 109L302 117L253 139L195 134L156 150L0 163Z'));
+  let lens={x:0,zoom:0,y:0};
   const ctx = canvas.getContext('2d');
 
   const images = coastImages;
@@ -390,7 +385,7 @@ function createCoastPainter(canvas,world={}) {
     if (!img.naturalWidth) return;
     const {width:w,height:h}=canvas;
     const {width,height}=view;
-    const explore=[study,hall,garden,cafeView].includes(view);
+    const explore=[study,hall,garden,cafeView,maleCat,femaleCat,maleSwipe,femaleSwipe].includes(view);
     const scale=(explore ? Math.max(w/width,Math.min(h/height,w/440)) : Math.max(w/width,h/height))*zoom;
     const crop=view.crop || [0,0,img.naturalWidth,img.naturalHeight];
     ctx.save();
@@ -409,16 +404,30 @@ function createCoastPainter(canvas,world={}) {
     }
     ctx.scale(scale,scale);
     ctx.drawImage(img,...crop,0,0,width,height);
-    if(view===stonesView) {
+    if([stonesView,maleCat,femaleCat,maleSwipe,femaleSwipe].includes(view)) {
       approach();
       encounter(ctx,position,t,world);
     }
     if(view===cafeView) coffee(ctx,img,t,still.matches);
     if(view===garden) gardenDoor(ctx,img,getImage('anteroom'),position,t,world,still.matches);
-    if(view===hall && !still.matches) lightAt(ctx,100,130,100,.12+.03*Math.sin(t*7));
+    if(view===hall){
+      const opened=getImage('anteroom');
+      const amount=easeBetween(position,16.35,16.98);
+      if(amount && opened.naturalWidth) {
+        ctx.save();
+        ctx.beginPath();ctx.rect(163,0,133,305);ctx.clip();
+        ctx.globalAlpha=amount;
+        ctx.drawImage(opened,0,0,690,388);
+        ctx.restore();
+      }
+      if(!still.matches) lightAt(ctx,100,130,100,.12+.03*Math.sin(t*7));
+    }
     if(view===study && !still.matches) studyLife(ctx,img,t);
     if((view===meetingView || view===companion) && !still.matches) expression(img,t,view===companion);
-    if(!still.matches) coastDetail(ctx,view,img,[...crop,width,height],t,t-walkStart);
+    if(!still.matches) {
+      coastDetail(ctx,view,img,[...crop,width,height],t);
+      if(view===companion) wharfLife(ctx,t);
+    }
     ctx.restore();
   }
 
@@ -433,6 +442,11 @@ function createCoastPainter(canvas,world={}) {
     const dip=easeBetween(p,6.58,7.19);
     const rise=easeBetween(p,8.88,9.78);
     const narrow=canvas.width<canvas.height;
+    const target=world.look||0;
+    const speed=still.matches?1:.085;
+    lens.x+=((target? target*.25:world.pan||0)-lens.x)*speed;
+    lens.zoom+=((target ? .64:Math.abs(world.pan||0)*.71)-lens.zoom)*speed;
+    lens.y+=((target===1?-.22:0)-lens.y)*speed;
     if(p<1.38) {
       viewAt(promenadeView,time,1+motion*(.04+.48*p),narrow?.29:.47+.15*(1-easeBetween(p,0,1.38)),.5+bob);
     } else if(p<4.48) {
@@ -448,7 +462,15 @@ function createCoastPainter(canvas,world={}) {
       viewAt(returnView,time,1+motion*(.08+.11*(p-6.48)+.6*dip),.53,.5+bob+dip*.5);
     } else if(p<9.28) {
       const crouch=easeBetween(p,7.18,7.96);
-      viewAt(stonesView,time,1+motion*(.21*crouch+.16*rise),.515,.56-.46*rise);
+      const role=document.querySelector('#opening').dataset.guestRole;
+      const reactionTime=world.scratch==null?-1:time-world.scratch;
+      const swiping=reactionTime>=-.035 && reactionTime<.42;
+      const crouching=swiping
+        ? (role==='female'?femaleSwipe:maleSwipe)
+        : (role==='female'?femaleCat:maleCat);
+      const lookingDown=p<7.43?stonesView:crouching;
+      const reaction=easeBetween(reactionTime,.01,.17)*(1-easeBetween(reactionTime,.19,.56));
+      viewAt(lookingDown,time,1+motion*(.19*crouch+.09*rise-.045*reaction),.515+.03*reaction,.56-.36*rise);
     } else if(p<10.6) {
       viewAt(meetingView,time,1+motion*.32*(1-rise),.48,.14+.86*(1-rise));
     } else if(p<12.45){
@@ -456,15 +478,19 @@ function createCoastPainter(canvas,world={}) {
     } else if(p<15.55){
       const approach=easeBetween(p,12.45,14.67);
       const entry=easeBetween(p,14.7,15.65);
-      viewAt(garden,time,1+motion*(.38*approach+5.25*entry+.33*world.rest),(.32+.31*approach)*(1-.68*world.rest),.54+.05*entry+motion*world.rest*.26);
+      const pan=Math.max(0,Math.min(1,(.32+.31*approach)*(1-.68*world.rest)+lens.x));
+      viewAt(garden,time,1+motion*(.38*approach+5.25*entry+.33*world.rest)+lens.zoom,pan,.54+.05*entry+motion*world.rest*.26+lens.y);
     } else if(p<17){
-      viewAt(hall,time,1+motion*(.44*easeBetween(p,15.55,17)+.18*world.rest),.48-.21*world.rest,.49+.4*world.rest);
+      const push=easeBetween(p,15.55,17);
+      viewAt(hall,time,1+motion*(.66*push+.18*world.rest)+lens.zoom,.48-.21*world.rest+lens.x,.49+.4*world.rest);
     } else {
       const shelf=easeBetween(p,18.05,19);
-      viewAt(study,time,1+motion*(.13*easeBetween(p,17,18)+1.85*shelf),.91-.81*easeBetween(p,17.05,18.63),.45);
+      const scan=easeBetween(p,17.05,18.63);
+      const focus=Math.max(0,Math.min(1,.91-.91*scan+lens.x));
+      viewAt(study,time,1+motion*(.13*easeBetween(p,17,18)+1.65*shelf)+lens.zoom,focus,.45-.12*shelf+lens.y);
     }
     // Fade down to the same warm shadow at each lens change.
-    const delta=Math.min(...[1.38,4.48,6.48,7.18,9.28,10.6,12.45,15.55,17].map(cut=>Math.abs(p-cut)));
+    const delta=Math.min(...[1.38,4.48,6.48,7.18,7.43,9.28,10.6,12.45,15.55,17].map(cut=>Math.abs(p-cut)));
     if(delta<.155){
       ctx.fillStyle='rgba(16,10,9,'+(.88*(1-easeBetween(delta,0,.155)))+')';
       ctx.fillRect(0,0,canvas.width,canvas.height);
@@ -496,7 +522,6 @@ function createCoastPainter(canvas,world={}) {
       if (!visible) return;
 
       const now=performance.now()/1000;
-      walkStart ??= now;
       size();
       paint(now);
       refresh();
@@ -505,7 +530,6 @@ function createCoastPainter(canvas,world={}) {
       }
     },
     speak,
-    resetWalk() { walkStart=undefined; },
     move(value, landing) {
       position = value;
       onPier = landing;
@@ -513,4 +537,19 @@ function createCoastPainter(canvas,world={}) {
     },
 
   };
+}
+
+function wharfLife(ctx,t){
+  const u=(t%35-5)/2.2;
+  for(let i=0;i<5;i++) lightAt(ctx,277+i*21,159+i%3*3,4,.21+.16*Math.sin(t*2.1+i));
+  if(u<0 || u>1) return;
+  ctx.save();
+  ctx.translate(190+u*154,298-u*15+1.5*Math.sin(29*u));
+  ctx.fillStyle='#32221c';
+  ctx.beginPath();ctx.ellipse(0,0,9,3.8,.12,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.ellipse(7,-2,4,2.4,-.14,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#57392b';ctx.beginPath();ctx.arc(4,-4.5,1.3,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#4b3027';ctx.lineWidth=.85;ctx.beginPath();
+  ctx.moveTo(-7,1);ctx.quadraticCurveTo(-15,6,-23,4+Math.sin(17*u)*2);ctx.stroke();
+  ctx.restore();
 }
