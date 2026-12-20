@@ -46,18 +46,25 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
     const middle=find('.desk-turn'), held=find('.travelling-pen');
     const down = ramp(.105,.19);
     const bend=ramp(0,.115);
+    stage.toggleAttribute('data-moving',!!approachFrame && progress<.18);
     middle.hidden=progress===0||progress>=.196;
-    middle.style.opacity=ramp(.015,.083);
-    middle.style.transform=reduced?'none':`perspective(1400px) translateY(${12*(1-bend)-6*down}%) rotateX(${12*(1-bend)}deg) scale(${1.44-.43*bend+.18*down})`;
-    held.hidden=!taken || progress>=.181 || reduced;
-    held.style.opacity=1-ramp(.132,.18);
-    held.style.transform=`translate(${-42*bend+30*down}%,${18*bend}%) rotate(${-22+21*bend}deg)`;
-    const zoom = reduced ? 0 : bend;
+    // Follow the lower edge of the desk. Only a narrow strip of paper
+    // overlaps, so even a paused scroll cannot double-expose the candle.
+    const bottom=Math.min(stage.clientHeight*1.04,art.offsetTop+art.offsetHeight*.699);
+    const edge=bottom*(1-bend);
+    middle.style.opacity=reduced?(bend<.5?0:1):ramp(0,.026);
+    middle.style.transform=reduced?'none':`translateY(${edge-100}px) perspective(1500px) rotateX(${7*(1-bend)}deg) scale(${1+.16*(1-bend)})`;
+    held.hidden=!taken || progress>=.19 || reduced;
+    if(!held.hidden){
+      const reach=Math.min(.42,stage.clientWidth*.53/Math.max(1,held.offsetWidth));
+      const lift=stage.clientWidth<stage.clientHeight?32:7;
+      held.style.transform=`translate(calc(${-100*reach*bend*(1-down)}% + ${down*30}vw),${-lift+(lift+3)*bend}%) rotate(${-22+21*bend}deg)`;
+    }
     art.style.transform = reduced ? 'none' :
-      `translate(${-9*zoom}vw, ${(-12*bend)}dvh) translate(${pointerX}px, ${pointerY}px) scale(${1+zoom*.29})`;
+      `translate(${pointerX}px,${pointerY-bottom*bend}px)`;
     art.style.opacity = 1-ramp(.085,.11);
-    shade.style.opacity = 1-ramp(0,.06);
-    quill.hidden = taken || progress>.018;
+    shade.style.opacity = 1-ramp(.003,.038);
+    quill.hidden = !lit || taken || progress>.018;
     wick.hidden = lit;
     if (!lit) {cue.hidden=false;cue.firstElementChild.textContent='Зажечь свечу';return;}
 
@@ -76,9 +83,10 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
     if (!table.hidden) {
       const turn = lookingAtMap ? tilt : down;
       surface.classList.toggle('map-desk',lookingAtMap);
-      table.style.opacity = lookingAtMap ? ramp(.61,.673) : ramp(.114,.185);
+      table.style.opacity = lookingAtMap ? ramp(.61,.673) : ramp(.115,.151);
+      pact.style.opacity=ramp(.14,.178);
       const dive = ramp(.2,.315);
-      const magnify = lookingAtMap ? 1 + push * 1.65 : 1 + 3*dive;
+      const magnify = lookingAtMap ? 1 + push * 1.65 : 1 + .43*(1-down) + 3*dive;
       const origin=autograph.origin();
       surface.style.transform = reduced ? 'none' :
         `translateY(${(1-turn)*(lookingAtMap?44:11)}vh) perspective(1300px) rotateX(${(1-turn)*36}deg) scale(${magnify})`;
@@ -88,6 +96,7 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
     }
     sign.hidden = signed || signing || progress < .18;
     writing.hidden = signed;
+    writing.style.visibility=signing?'visible':'hidden';
     const bleed = ramp(.2,.324);
     ink.hidden = !signed || progress < .201 || progress > .34;
     if (!ink.hidden) {
@@ -110,7 +119,7 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
     invitation.style.opacity = ramp(.405,.46)*(1-ramp(.545,.59));
     invitation.style.transform = reduced ? 'none' : `translateY(${-32*leave}vh)`;
     // A warm exposure peak conceals the single cut from the printed bay to the street.
-    glare.style.opacity = ramp(.812,.857)*(1-ramp(.858,.907));
+    glare.style.opacity = reduced ? 0 : ramp(.812,.857)*(1-ramp(.858,.907));
     const shore = ramp(.858,.904);
     const finish = ramp(.882,.928)*(1-ramp(.96,.995));
     arrival.style.opacity = progress >= .858 ? 1 : 0;
@@ -131,7 +140,13 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
   function distance() {
     return Math.max(1,(opening.offsetHeight-stage.offsetHeight)*(signed ? 1 : 5));
   }
+  let lastStageHeight=stage.offsetHeight;
   function readScroll() {
+    // When the mobile address bar or keyboard changes the viewport, keep the same shot.
+    if(lastStageHeight!==stage.offsetHeight) {
+      lastStageHeight=stage.offsetHeight;
+      if(taken && !opening.hidden) {goTo(progress,true);requestPaint();return;}
+    }
     if (!lit || opening.hidden) return;
     if (signing) return goTo(.2,true);
     const previous = progress;
@@ -183,6 +198,7 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
         const elapsed=Math.min(1,(now-started)/3200);
         goTo(.2*easeBetween(elapsed,0,1),true);
         if(elapsed<1) approachFrame=requestAnimationFrame(approach);
+        else approachFrame=0;
       }
       approachFrame=requestAnimationFrame(approach);
     }, still.matches ? 0 : 180);
@@ -191,6 +207,7 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
     if (signing || signed) return;
     clearTimeout(pickup);
     signing = true;
+    writing.style.visibility='visible';
     sign.hidden = true;
     goTo(.2,true);
     sound.play('pen');
@@ -232,6 +249,7 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
   function reset() {
     clearTimeout(pickup);
     cancelAnimationFrame(approachFrame);
+    approachFrame=0;
     cancelAnimationFrame(penFrame);
     lit=taken=signed=signing=false;
     progress=0;
@@ -257,7 +275,11 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
   quill.addEventListener('click',takeQuill);
   for (const event of ['wheel','touchstart','keydown','pointerdown']) {
     window.addEventListener(event,()=>{
-      cancelAnimationFrame(approachFrame);
+      if(approachFrame){
+        cancelAnimationFrame(approachFrame);
+        approachFrame=0;
+        requestPaint();
+      }
       clearTimeout(pickup);
       if(signed) cancelAnimationFrame(penFrame);
     },{passive:true});
@@ -265,6 +287,7 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
   cue.addEventListener('click',()=> {
     if (!lit) return light();
     if (!taken) return takeQuill();
+    if (!signed) return goTo(.2);
     goTo(stops.find(stop=>stop>progress+.014) ?? 1);
   });
   back.addEventListener('click',()=> {
@@ -375,7 +398,40 @@ function createDeskWeather(canvas) {
   }
 
   const paintFlame=makeFlame();
+  // Coordinates use the original 1672 × 941 plate. Each reflection stays on its material.
+  function bounce(t,age) {
+    ctx.save();
+    ctx.globalCompositeOperation='screen';
+    const flicker=.88+.07*Math.sin(t*5.7)+.035*Math.sin(t*9.31)+.015*Math.sin(t*16.1);
+    function pool(x,y,w,h,delay,intensity,rotation=0){
+      const amount=easeBetween(age,delay,delay+.62)*intensity*flicker;
+      if(!amount)return;
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.rotate(rotation);
+      ctx.scale(w,h);
+      const light=ctx.createRadialGradient(0,0,0,0,0,1);
+      light.addColorStop(0,'#ffde91');light.addColorStop(.33,'#f5963c96');light.addColorStop(1,'#e0741c00');
+      ctx.globalAlpha=amount;
+      ctx.fillStyle=light;
+      ctx.fillRect(-1,-1,2,2);
+      ctx.restore();
+    }
+    pool(1181,658,272,121,.04,.48);
+    pool(1290,691,34,11,.12,.87,-.04);
+    pool(1442,504,97,30,.19,.54);
+    pool(1510,318,230,41,.25,.32,-1.05);
+    pool(905,551,207,137,.32,.32,-.1);
+    pool(680,781,88,54,.43,.27,-.28);
+    pool(711,757,11,3,.43,.91,-.6);
+    pool(505,806,76,45,.49,.18);
+    pool(534,775,8,2,.49,.85,-.56);
+    pool(458,504,252,95,.56,.17);
+    ctx.restore();
+  }
+
   function candle(t,age){
+    bounce(t,age);
     ctx.save();ctx.translate(1180,286);
     paintFlame(ctx,t,easeBetween(age,0,.68));
     ctx.restore();
@@ -408,7 +464,7 @@ function createDeskWeather(canvas) {
       }
     }
     ctx.restore();
-    if (ignition !== undefined) candle(t, still ? 1 : (time-ignition)/1000);
+    if (ignition !== undefined) candle(t, still ? 1.4 : (time-ignition)/1000);
   }
   return {
     update(active, lit, reduced, taken) {

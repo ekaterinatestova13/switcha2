@@ -10,8 +10,8 @@
   <title>Свеча — литературный сеанс</title>
   <link rel="preload" href="assets/chekhov-desk-evening.jpg" as="image">
   <link rel="stylesheet" href="style.css?v=terrace1">
-  <link rel="stylesheet" href="opening.css?v=terrace1">
-  <link rel="stylesheet" href="nocturne.css?v=terrace1">
+  <link rel="stylesheet" href="opening.css?v=foyer1">
+  <link rel="stylesheet" href="nocturne.css?v=foyer1">
   <script defer src="episode.js?v=edition-3"></script>
   <script defer src="authors.js?v=books4"></script>
   <script defer src="culture.js?v=books3"></script>
@@ -22,15 +22,17 @@
   <script defer src="fortunes.js?v=terrace1"></script>
   <script defer src="sound.js?v=terrace1"></script>
   <script defer src="settings.js?v=terrace1"></script>
-  <script defer src="workshop.js?v=terrace1"></script>
+  <script defer src="workshop.js?v=foyer1"></script>
   <script defer src="voice-cues.js?v=terrace1"></script>
   <script defer src="night.js?v=terrace1"></script>
   <script defer src="yalta.js?v=terrace1"></script>
-  <script defer src="signature.js?v=terrace1"></script>
+  <script defer src="signature.js?v=foyer1"></script>
   <script defer src="flame.js?v=1"></script>
-  <script defer src="opening.js?v=terrace1"></script>
+  <script defer src="opening.js?v=foyer1"></script>
   <script defer src="scene.js?v=terrace1"></script>
   <script defer src="bookmark-account.js?v=2"></script>
+  <link rel="stylesheet" href="film.css?v=foyer1">
+  <script defer src="film.js?v=foyer1"></script>
 </head>
 <body>
   <audio id="maya-reading" preload="none" hidden></audio>
@@ -91,16 +93,17 @@
           <fieldset class="type-roles"><legend>Роль в сеансе</legend><label><input type="radio" name="guest-role" value="male" checked> Гость</label><label><input type="radio" name="guest-role" value="female"> Гостья</label></fieldset>
           <div class="typestrike" aria-hidden="true"></div>
           <div class="keys"></div>
+          <button type="button" class="keyboard-switch" aria-pressed="false">Клавиатура телефона</button><button type="submit" class="native-submit" hidden>Ввод</button>
         </form>
       </dialog>
       <div class="sun-glare" aria-hidden="true"></div>
       <canvas class="arrival" aria-hidden="true"></canvas>
       <div class="opening-shade"></div>
       <header class="opening-tools">
-        <button type="button" class="opening-back" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg> Назад
+        <button type="button" class="opening-back" aria-label="Назад" title="Назад" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg>
         </button>
-        <button type="button" class="tool-button to-start" title="В начало игры" aria-label="В начало игры"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 11L12 3 22 11M5 9V21H10V14H14V21H19V9"/></svg></button><button type="button" class="quick-lot">✧ Погадать</button><button type="button" class="jump-end">В конец</button><span class="tool-space"></span><button class="continue-book" hidden>К закладке</button><button type="button" id="opening-score" title="Что звучит" aria-label="Что звучит">♫</button>
+        <button type="button" class="tool-button to-start" title="В начало игры" aria-label="В начало игры"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 11L12 3 22 11M5 9V21H10V14H14V21H19V9"/></svg></button><button type="button" class="quick-lot">✧ Погадать</button><button type="button" class="opening-help" data-session-guide hidden>Как проходит ночь</button><button type="button" class="jump-end">В конец</button><span class="tool-space"></span><button class="continue-book" hidden>К закладке</button><button type="button" id="opening-score" title="Что звучит" aria-label="Что звучит">♫</button>
         <button type="button" class="opening-sound" aria-label="Звук" aria-pressed="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 9h4l5-4v14l-5-4H3z"/>
@@ -116,7 +119,7 @@
         </button>
       </header>
       <div class="opening-copy">
-        <h1 class="opening-title">Свеча</h1>
+        <h1 class="opening-title"><img src="assets/wordmark.svg" alt="Свеча" width="284" height="87"></h1>
         <p class="overture">Литературный сеанс</p>
       </div>
       <div class="invitation" hidden>

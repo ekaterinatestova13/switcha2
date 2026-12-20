@@ -260,54 +260,65 @@ function composeFrame(){
   telling.style.setProperty('--height',Math.max(18,top-my-11)+'px');
 }
 
-// The same street is first printed in hatched lines and then seen in colour.
+// Two passes on the same copper plate. Edges print first, then cross-hatching.
+// Both are made only once, from the exact landscape used at the end of the move.
 function engraveStreet(image) {
-  const plate=document.createElement('canvas');
-  const w=plate.width=896, h=plate.height=504;
-  const pen=plate.getContext('2d');
-  if(!pen)return;
+  const hatch=document.createElement('canvas'), outline=document.createElement('canvas');
+  const w=hatch.width=outline.width=1152, h=hatch.height=outline.height=648;
+  const pen=hatch.getContext('2d'), nib=outline.getContext('2d');
+  if(!pen||!nib)return;
   pen.drawImage(image,0,0,w,h);
-  const impression=pen.getImageData(0,0,w,h);
-  const data=impression.data;
+  const impression=pen.getImageData(0,0,w,h), lines=nib.createImageData(w,h);
+  const data=impression.data, contours=lines.data;
   const tones=new Float32Array(w*h);
   for(let n=0;n<tones.length;n++){
     const i=n*4;
     tones[n]=(data[i]*.32+data[i+1]*.56+data[i+2]*.12)/255;
   }
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-    const n=y*w+x, i=n*4;
-    const t=tones[n];
-    const edge=Math.max(0,(tones[n-1]??t)+(tones[n-w]??t)-2*t);
-    const bend=Math.sin(x*.06)+Math.cos(y*.11)*.45;
-    const cut=Math.sin((x+y*1.65)*.78+bend);
-    const cross=Math.sin((x-y*1.1)*.84-bend);
-    const density=.83-t+.25*cut+.18*cross+1.6*edge;
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+    const n=y*w+x, i=n*4, t=tones[n];
+    const edge=Math.max(0,tones[n-1]+tones[n+1]+tones[n-w]+tones[n+w]-4*t);
+    const bend=Math.sin(x*.057)+Math.cos(y*.11)*.45;
+    const cut=Math.sin((x+y*1.65)*.61+bend);
+    const cross=Math.sin((x-y*1.1)*.70-bend);
+    const density=.72-t+.24*cut+.17*cross+1.6*edge;
     data[i]=62;data[i+1]=29;data[i+2]=13;
-    data[i+3]=240*ease(.08,.75,density);
+    data[i+3]=240*ease(.04,.69,density);
+    contours[i]=50;contours[i+1]=26;contours[i+2]=16;
+    contours[i+3]=255*ease(.03,.38,edge);
   }
   pen.putImageData(impression,0,0);
-  picture.prepend(plate);
+  nib.putImageData(lines,0,0);
+  hatch.className='hatching';
+  picture.prepend(outline,hatch);
+  picture.style.backgroundImage='none';
 }
 
 function printStreet(t){
-  const approach=ease(.31,.67,t);
-  const dive=ease(.58,.985,t);
-  const colour=ease(.63,.91,t);
-  const ash=ease(.24,.56,t);
-  // Align the centre of the printed plate with the street's vanishing point.
+  const reducedView=reduced.matches;
   const width=spread.offsetWidth;
+  const approach=ease(.17,.58,t);
+  const dive=ease(.51,.995,t);
+  const colour=ease(.58,.95,t);
+  const ash=ease(.09,.49,t);
+  // Origin sits exactly on the centre of the printed street. Finish at
+  // composeFrame's scale, including when a portrait screen crops the street.
   const fit=scenery.offsetWidth*1.02/(width*.272);
-  const start=Math.max(0,(width-innerWidth)/width)*.4;
+  const start=Math.min(.164,Math.max(0,(width-innerWidth)/width)*.43);
   const shift=start-(start+.163)*approach;
-  const scale=(1+approach*.55)*Math.pow(fit/1.55,dive);
-  spread.style.transform=reduced.matches?'none':'scale('+scale+')';
-  spread.style.translate=reduced.matches?'-50% -50%':(-50+100*shift)+'% -50%';
-  picture.style.setProperty('--edge',(6*(1-colour)+.1)+'%');
+  const scale=Math.exp(Math.log(1.48)*approach+Math.log(fit/1.48)*dive);
+  spread.style.transform=reducedView?'none':'scale('+scale+')';
+  spread.style.translate=(-50+100*(reducedView?start:shift))+'% -50%';
+  picture.style.setProperty('--edge',(11*(1-ease(.85,.995,t))+.05)+'%');
   picture.style.setProperty('--colour',colour);
-  picture.style.setProperty('--radius',(ease(.06,.57,t)*109)+'%');
-  picture.style.opacity=String(ease(.04,.18,t));
-  ink.style.setProperty('--ash',ash);
-  oldPage.style.opacity=String(1-ease(reduced.matches ? .72 : .956,1,t));
+  picture.style.setProperty('--lines',ease(.16,.50,t));
+  picture.style.setProperty('--radius',(ease(.03,.53,t)*122)+'%');
+  screen.toggleAttribute('data-awake',!reducedView && t>.39);
+  picture.style.setProperty('--breath',reducedView?0:ease(.39,.66,t));
+  picture.style.setProperty('--lamps',reducedView?0:ease(.35,.52,t)*(1-ease(.76,.94,t)));
+  picture.style.opacity=String(ease(.025,.19,t));
+  ink.style.setProperty('--ash',reducedView?0:ash);
+  oldPage.style.opacity=String(1-ease(reducedView ? .72 : .975,1,t));
 }
 
 function setPaper(text){
@@ -320,8 +331,9 @@ function setPaper(text){
       const letter=document.createElement('i');
       const drift=number++*1.771;
       letter.textContent=char;
-      letter.style.setProperty('--dx',(6+Math.sin(drift)*5.5).toFixed(2));
-      letter.style.setProperty('--dy',(-8+Math.cos(drift)*5.1).toFixed(2));
+      letter.style.setProperty('--dx',(10+Math.sin(drift)*4).toFixed(2));
+      letter.style.setProperty('--dy',(-4+Math.cos(drift)*4.3).toFixed(2));
+      letter.style.setProperty('--lag',(number%9*.042).toFixed(3));
       letter.style.setProperty('--turn',(Math.cos(drift)*67).toFixed(1));
       cluster.append(letter);
     }
@@ -329,9 +341,10 @@ function setPaper(text){
   }
   const glyphs=[...ink.querySelectorAll('i')];
   const started=performance.now()+150;
+  let lit=0;
   function paintInk(now) {
     const shown=reduced.matches?glyphs.length:Math.floor((now-started)*speed.value/1000);
-    for(let i=0;i<Math.min(shown,glyphs.length);i++) glyphs[i].classList.add('visible');
+    while(lit<Math.min(shown,glyphs.length)) glyphs[lit++].classList.add('visible');
     if(shown<glyphs.length) printingInk=requestAnimationFrame(paintInk);
   }
   printingInk=requestAnimationFrame(paintInk);
@@ -378,7 +391,8 @@ function choose(data, sceneIndex){
       responses.set(index,{correct:option===right,text:fact,option});
       countLights();showText(fact);choose(data,index);requestPaint();
       if(option!==right){
-        find('.candles').animate([{scale:'1'},{scale:'1.65',offset:.27},{scale:'1.65',offset:.71},{scale:'1'}],{duration:1650});
+        if(!reduced.matches) candles.findLast(c=>c.classList.contains('out'))?.animate(
+          [{opacity:1},{opacity:.4},{opacity:1}],{duration:240,easing:'ease-out'});
         touchWood();
       }
       save();
@@ -466,7 +480,11 @@ function enter(next){
     landscape.style.backgroundImage='url("'+asset(scene.place)+'")';
     scenery.dataset.place=scene.place;
     animateSetting(scene.place);
-    if(!reduced.matches) scenery.animate([{filter:'brightness(.44) blur(4px)'},{filter:'none'}],{duration:720,easing:'ease-out'});
+    if(!reduced.matches && previousStage) {
+      scenery.getAnimations().filter(a=>a.id==='exposure').forEach(a=>a.cancel());
+      scenery.animate([{filter:'brightness(.78)'},{filter:'brightness(1)'}],
+        {duration:280,easing:'ease-out',id:'exposure'});
+    }
     previousStage=scene.place;
     lateral=0;
     objectWhisper.textContent='';
@@ -521,6 +539,8 @@ function paint(){
   find('.forward').disabled=next===stop;
   if(!viewDetail.hidden && next!==index)closeDetail();
   const opening=position<openingLength;
+  // Let the street breathe between the printed words and the next paragraph.
+  screen.toggleAttribute('data-first-view',!opening && next===0);
   const wasOpening=screen.hasAttribute('data-opening');
   screen.toggleAttribute('data-opening',opening);
   if(next!==index) enter(next);
@@ -528,7 +548,15 @@ function paint(){
   const current=scenes[next];
   progress=Math.max(0,Math.min(1,(walking-current.start)/current.length));
   oldPage.hidden=!opening;
-  if(opening)printStreet(position/openingLength);
+  if(opening) {
+    lateral=0;
+    printStreet(position/openingLength);
+  }
+  if(wasOpening!==opening) {
+    const button=find('.forward');
+    button.textContent=opening?'Войти в рассказ →':'Вперёд →';
+    button.setAttribute('aria-label',button.textContent.replace(' →',''));
+  }
   composeFrame();
 }
 
@@ -545,7 +573,7 @@ function crossPage(target){
   releasePage();
   const from=scrollY/(screen.offsetHeight*.83);
   const started=performance.now();
-  const duration=reduced.matches?0:Math.min(2100,450+Math.abs(target-from)*740);
+  const duration=reduced.matches?0:Math.min(3700,530+Math.abs(target-from)*1460);
   function travel(now){
     const t=duration?ease(0,duration,now-started):1;
     scrollTo({top:(from+(target-from)*t)*screen.offsetHeight*.83,behavior:'instant'});
@@ -558,7 +586,7 @@ function navigate(step){
   if(!panel.hidden){clearPanel();return;}
   if(!viewDetail.hidden){closeDetail();return;}
   if(step<0 && responses.delete(index)){
-    find('.candles').getAnimations().forEach(animation=>animation.cancel());
+    candles.forEach(c=>c.getAnimations().forEach(animation=>animation.cancel()));
     enter(index);requestPaint();
     return;
   }
@@ -569,6 +597,7 @@ function navigate(step){
     return;
   }
   soundAt(scenes[index]?.chapter);
+  if(step<0 && screen.hasAttribute('data-opening') && scrollY>2){crossPage(0);return;}
   if(step<0 && screen.hasAttribute('data-opening')){if(parent===window)home();else notify('svecha:cabinet');return;}
   if(step<0 && index===0) {
     crossPage(0);
@@ -672,6 +701,8 @@ find('.hear').onclick=()=>{
   showPanel(scoreTitle(),playingScore?'Инструментальная миниатюра для игры «Свеча» · синтезированная запись.':'Слышны только звуки окружающего мира. Музыка появится по ходу рассказа.');
   extra(music?'Выключить музыку':'Включить музыку',()=>{music=!music;clearPanel();});
 };
+line.addEventListener('click',()=>find('.reveal').click());
+ink.addEventListener('click',()=>find('.reveal').click());
 find('.reveal').onclick=()=>{
   cancelAnimationFrame(printing);
   line.textContent=audibleLine.textContent;

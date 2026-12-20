@@ -152,19 +152,20 @@
   .writing-table:has(.map-desk)::before{content:'';position:absolute;inset:-10%;background:linear-gradient(#13090488,#2a120988),url(assets/desk-chart.jpg) center/cover;filter:blur(18px) brightness(.62)}
   .table-surface.map-desk{mask-image:linear-gradient(transparent,black 10%,black 90%,transparent)}
 }
-/* A photograph album on the writing desk. */
+/* Portraits printed in the warm tones of the paper. */
 #ending .future-authors .location,#ending .future-authors .teaser,#ending .future-silhouettes li small,#ending .future-navigation,#ending .future-navigation button{color:#694022}
 #ending .future-navigation button{border:1px solid #845e37a6;width:33px;height:33px;min-height:33px;background:#ffedc344}
 #ending .future-silhouettes{padding:.75em 0 .1em;align-items:start}
 #ending .future-silhouettes li{padding:0 0 .25em;display:grid;justify-items:center;overflow:visible}
 #ending .future-silhouettes li:before{
- width:min(84%,13svh,117px);aspect-ratio:.86;border:6px solid #fff3d8;border-bottom-width:10px;border-radius:0;
- margin:0;box-sizing:border-box;box-shadow:none;background-origin:content-box;
- filter:sepia(.53) saturate(.87) contrast(.94) brightness(1.09);
- --cut:radial-gradient(circle at center,black 70%,transparent 73%) 0 0/5px 5px;
- mask:linear-gradient(black 0 0) center/calc(100% - 5px) calc(100% - 5px) no-repeat,var(--cut);
+ width:min(84%,13svh,117px);aspect-ratio:.86;border:none;border-radius:0;
+ margin:0;box-shadow:none;background-origin:content-box;
+ filter:sepia(.52) contrast(1.09) brightness(1.13);
+ mask-image:linear-gradient(to bottom,transparent,#000 9% 73%,transparent 100%),
+            linear-gradient(to right,transparent,#000 12% 88%,transparent);
+ mask-composite:intersect;
 }
-#ending .future-silhouettes li{filter:drop-shadow(1px 3px 2px #4b220f38)}
+#ending .future-silhouettes li{mix-blend-mode:multiply}
 #ending .future-silhouettes :is(.in-game,.upcoming):before{background-size:400% auto;background-position:0 12%}
 #ending .future-silhouettes li:first-child:before{background-position:33.33333% 12%}
 #ending .future-silhouettes li span{display:grid;grid-template-rows:1.35em 1.15em;align-items:baseline;color:#422416;white-space:nowrap;font-size:clamp(12px,1.9vmin,18px);padding:.45em 0 0}
@@ -189,9 +190,8 @@
 #opening[data-lit] .jump-end,body:has(#experience[data-phase=dawn]) #top .quick-lot{display:none}
 #top .quick-lot{font-size:23px}
 @media(max-width:600px){
- #opening[data-lit] .opening-tools .quick-lot{position:absolute;top:50px;left:0}
  #opening:not([data-lit]) .opening-tools .continue-book{position:absolute;top:52px;left:0}
- #ending .future-silhouettes li:before{width:min(86%,23vw);border-width:4px 4px 7px}
+ #ending .future-silhouettes li:before{width:min(86%,23vw)}
  #ending .future-silhouettes li span{font-size:clamp(11px,3.54vw,16px)}
  #top .game-tools{gap:2px}
  #top .game-tools button{width:clamp(30px,8.5vw,36px)}

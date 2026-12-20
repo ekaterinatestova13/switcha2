@@ -14,16 +14,15 @@ a,button { color:inherit; }
 .book-ink {position:absolute;left:20.2%;right:53.4%;top:25%;color:#462819;font:clamp(10px,2.33cqw,36px)/1.31 Georgia,serif;transform:skewY(2.4deg) rotate(-1deg);transform-origin:0 0;text-shadow:0 0 .025em #562e19;}
 .book-word {white-space:nowrap;display:inline-block;}
 .book-ink i {font-style:normal;display:inline-block;opacity:0;transform-origin:center;transition:opacity .34s;}
-.book-ink i.visible {opacity:calc(1 - var(--ash,0));transform:translate(calc(var(--dx) * var(--ash,0) * 1em),calc(var(--dy) * var(--ash,0) * 1em)) rotate(calc(var(--turn) * var(--ash,0) * 1deg));filter:blur(calc(var(--ash,0) * .17em));}
 .book-picture {
   position:absolute;left:52.7%;top:36.4%;width:27.2%;aspect-ratio:16/9;opacity:0;
   background:center/cover;isolation:isolate;
-  mask-image:radial-gradient(ellipse farthest-corner,black calc(var(--radius) - 17%),transparent var(--radius)),
+  mask-image:radial-gradient(ellipse farthest-corner at 45% 50%,#000 calc(var(--radius) - 21%),transparent var(--radius)),
     linear-gradient(to right,transparent,#000 var(--edge),#000 calc(100% - var(--edge)),transparent),
     linear-gradient(transparent,#000 var(--edge),#000 calc(100% - var(--edge)),transparent);
   mask-composite:intersect;
 }
-.book-picture:has(canvas){background-size:0 0}
+.book-picture:has(.hatching){background-size:0 0}
 .book-picture canvas,.book-picture:after{position:absolute;inset:0;width:100%;height:100%}
 .book-picture canvas{opacity:calc(1 - var(--colour))}
 .book-picture:after{content:'';background:center/cover no-repeat url(../../assets/village-lane.jpg);opacity:var(--colour)}
@@ -109,9 +108,6 @@ a,button { color:inherit; }
 @keyframes inspect-in{from{opacity:0;transform:scale(.94)}}
 .book-ink {font:2.14cqw/1.26 Kurale;color:#452118;top:24%;left:18.8%;right:53%;transform:perspective(70cqw) rotateX(7deg) rotateZ(1.7deg) skewX(-4deg);transform-origin:center}
 .book-word:first-child i:first-child{font-size:1.75em;line-height:.75;color:#7a3420}
-.book-ink i{opacity:calc(.6 * (1 - var(--ash,0)))}
-.book-ink i.visible{animation:lit-ink 1.65s both;filter:none}
-@keyframes lit-ink{0%,100%{color:inherit;text-shadow:0 1px #fff2aa42}38%{color:#fff3b7;text-shadow:0 0 .11em #fff7cf,0 0 .32em #ffbf26,0 0 .76em #d05704}}
 .screen[data-opening] .telling,.speaker{display:none}
 .telling{bottom:3.85rem;padding:1.5em 6% .75em;background:linear-gradient(transparent,#20111fbc 49%,#1d1020c9);font:clamp(16px,2.52vmin,25px)/1.35 Kurale,Georgia,serif}
 .line{max-width:65ch}
@@ -135,8 +131,6 @@ a,button { color:inherit; }
  .upper{inset:10px 3% auto;gap:4px}.crumb{font-size:10px}.crumb strong{font-size:14px}
  .tools{font-size:12px}.tools button,.tools details{padding:.44em}
  .tools details[open]{position:absolute;right:0;top:2.6rem;max-width:70vw}
- .paper-spread{width:142vw;max-width:150svh}
- .book-ink{font-size:2.38cqw;left:19.2%;right:52%}
  .candles{top:4.15rem}
  .telling{font-size:16px;bottom:4.1rem}
  .step{gap:.22em;right:4%;bottom:1.1rem}
@@ -146,8 +140,6 @@ a,button { color:inherit; }
 @media(prefers-reduced-motion:reduce){.book-ink i.visible,.inspect,.telling[data-dialogue]{animation:none}.scenery{transition:none}}
 @media(max-width:700px) and (orientation:portrait){
  .page-opening{background:radial-gradient(ellipse at 60% 48%,#744324,#28130d 57%,#160d0a 86%)}
- .paper-spread{width:152vw}
- .book-ink{left:21.1%;right:52%}
  .telling[data-dialogue]{top:max(57%,var(--box-y))}
  .telling[data-dialogue] .line{font-size:15px}
 }
@@ -160,7 +152,6 @@ a,button { color:inherit; }
 @keyframes turn-last{0%{opacity:0;transform:perspective(1200px) rotateY(0)}22%{opacity:1}55%{filter:brightness(.7)}97%{opacity:1}100%{opacity:0;transform:perspective(1200px) rotateY(180deg)}}
 .screen[data-closing] {pointer-events:none}
 .book-ink{z-index:2}
-.book-ink i.visible{transform:translate(calc(var(--dx) * var(--ash,0) * 1em),calc(var(--dy) * var(--ash,0) * 1em)) rotate(calc(var(--turn) * var(--ash,0) * 1deg));opacity:calc(1 - var(--ash,0)*var(--ash,0));filter:drop-shadow(0 0 calc(.33em * var(--ash,0)) #ffcb62)}
 @media(prefers-reduced-motion:no-preference){.page-opening{animation:open-page .94s ease-out both}}
 @keyframes open-page{from{filter:brightness(.7)}to{filter:none}}
 
@@ -307,4 +298,65 @@ a,button { color:inherit; }
  .upper .candles{gap:3px;margin:0 2px}
  .upper .candles i,.upper .candles i.out{width:12px}
  .upper .tools{gap:3px}
+}
+
+/* Ink keeps its contrast during the light pass. The plate has a single
+   vanishing point shared by the engraved and the painted versions. */
+.paper-spread{width:min(111vw,181svh);background-size:cover}
+.paper-spread::before{
+ content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
+ background:radial-gradient(ellipse 10% 18% at 8% 7%,#ffb450b5,transparent),
+            radial-gradient(ellipse 22% 30% at 20% 27%,#ffd98646,transparent);
+}
+.book-ink{
+ font:2.18cqw/1.35 Georgia,'Times New Roman',serif;color:#361a0f;
+ left:22%;right:51.8%;top:24%;pointer-events:auto;
+}
+.book-ink i.visible{
+ --lift:clamp(0,calc((var(--ash,0) - var(--lag)) * 1.56),1);
+ animation:none;filter:none;
+ opacity:calc(1 - var(--lift) * var(--lift));
+ transform:translate(calc(var(--dx) * var(--lift) * 1em),calc(var(--dy) * var(--lift) * 1em))
+    rotate(calc(var(--turn) * var(--lift) * 1deg)) scale(calc(1 - .63 * var(--lift)));
+}
+.book-picture .plate-air{z-index:2;opacity:var(--breath,0)}
+.book-picture .hatching{opacity:calc(var(--lines) * (1 - var(--colour)))}
+.book-picture:after{filter:saturate(.79) sepia(.12)}
+.book-picture:before{
+ content:"";position:absolute;inset:0;z-index:1;opacity:var(--lamps);
+ background:radial-gradient(ellipse 3% 6% at 90.7% 33.6%,#ffef9f,#ffa63785 35%,transparent),
+  radial-gradient(ellipse 4% 8% at 15.1% 36%,#fff5b4,#ffce7188 35%,transparent),
+  radial-gradient(ellipse 3% 5% at 22.3% 39%,#ffde87,transparent),
+  radial-gradient(ellipse 4% 5% at 67.5% 43%,#ffda80,transparent);
+}
+.telling .line{pointer-events:auto}
+.screen[data-first-view] .telling{visibility:hidden}
+.screen[data-first-view] .audible-line{visibility:visible}
+@media (max-width:365px) {
+ .screen[data-opening] .step button.forward{font-size:15px}
+}
+.screen[data-opening] .scenery{transition:none}
+.screen[data-opening] .forward{white-space:nowrap}
+@media(max-aspect-ratio:1/1){
+ .paper-spread{width:min(194vw,161svh);max-width:none;mask-image:linear-gradient(transparent,#000 7% 94%,transparent)}
+ .page-opening{background:radial-gradient(ellipse at 32% 42%,#955321,#2e180e 54%,#150d0b 82%)}
+}
+@media(prefers-reduced-motion:no-preference) {
+ .paper-spread:before,.book-picture:before{animation:oil-glint 2.8s ease-in-out infinite alternate}
+ .book-ink i.visible{animation:ink-in-light 1.25s ease-out both}
+ @keyframes ink-in-light{
+   0%,100%{text-shadow:none}
+   31%{text-shadow:0 0 .11em #fff7c0,0 0 .3em #ffdd61,0 .05em .7em #ef8623}
+ }
+ @keyframes oil-glint{0%,53%,100%{filter:brightness(.93)}28%,82%{filter:brightness(1.25)}72%{filter:brightness(1.05)}}
+}
+@media(prefers-reduced-motion:reduce){
+ .book-ink i{transition:none}
+ .page-opening .paper-spread{transform:none}
+}
+@media(orientation:portrait){
+  .scenery:is([data-place=doctor],[data-place=waiting],[data-place=workroom],[data-place=ledger],[data-place=gate],[data-place=wedding],[data-place=bedside],[data-place=street],[data-place=clinic],[data-place=priest],[data-place=boys],[data-place=powders]){
+    mask-image:linear-gradient(transparent,black 10% 85%,transparent);
+  }
+  .scenery[data-place=workroom]{width:max(170vw,113svh);top:39%}
 }

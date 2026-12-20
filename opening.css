@@ -11,14 +11,15 @@
   background: var(--ink);
   color: var(--ivory);
   overflow-anchor: none;
+  min-height:100dvh;
 }
 .opening[data-taken] { height: calc(100dvh + 180svh); }
 .opening[data-signed] { height: calc(100dvh + 900svh); }
 .opening-stage { background:#060404; }
 html:has(.opening[data-lit]:not([hidden]) ~ dialog[open]) { overflow: hidden; }
 .opening-stage {
-  position: sticky;
-  top: 0;
+  position: fixed;
+  inset: 0;
   height: 100vh;
   height: 100dvh;
   overflow: clip;

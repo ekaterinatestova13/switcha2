@@ -1,6 +1,8 @@
 // All coordinates follow the painting. Scaling and panning happen on its parent.
 const air=document.querySelector('.living');
 const brush=air.getContext('2d');
+const proof=document.querySelector('.plate-air');
+const proofBrush=proof.getContext('2d');
 const viewDetail=document.querySelector('.inspect');
 const medicine=document.querySelector('.medical');
 air.width=1320;air.height=742;
@@ -110,7 +112,9 @@ function river(t){
 }
 function living(now){
   if(!stillAir.matches) motionId=requestAnimationFrame(living);
-  if(now-paintedAt<48||document.hidden||air.closest('[data-opening]'))return;
+  if(now-paintedAt<48||document.hidden)return;
+  const opening=air.closest('[data-opening]');
+  if(opening && !opening.hasAttribute('data-awake'))return;
   paintedAt=now;
   const t=now/1000;
   brush.setTransform(3,0,0,3,0,0);
@@ -127,7 +131,19 @@ function living(now){
     if(setting==='gate'){haze(133,92,28,'#ffb765',.145+.035*Math.sin(t*4));}
   }
   if(setting==='priest')fire(23,75,21,t);
-  if(setting==='lane')fire(397,113,15,t);
+  if(setting==='lane'){
+    // All points are on the same 440 × 248 street as the ink plate.
+    fire(399,84,10,t);
+    haze(66,86,16,'#ffb35a',.19+.04*Math.sin(t*4.2));
+    haze(299,106,10,'#ffc471',.16+.06*Math.sin(t*3.1));
+    vapor(174,79,31,9,t,false);
+    vapor(134,53,24,7,t,false);
+    haze(245,165,5,'#ffcc7b',.19+.13*Math.sin(t*3.4));
+  }
+  if(opening && setting==='lane' && proofBrush){
+    proofBrush.clearRect(0,0,proof.width,proof.height);
+    proofBrush.drawImage(air,0,0,proof.width,proof.height);
+  }
   for(let i=0;i<43;i++){
     const f=(i*.618+t*.017)%1;
     haze((i*97.21+6*Math.sin(t*.51+i))%440,245-f*241,i%3===0?1.26:.78,i%4?'#ffe9bd':'#dcabff',(.32+.28*Math.sin(i*39+t))*Math.sin(Math.PI*f));

@@ -1,0 +1,236 @@
+/* Type and controls shared by the rooms and the book. */
+:root {
+  --title-face: Kurale, Georgia, serif;
+  --prose-face: Georgia, 'Times New Roman', serif;
+  --vellum: #ffefd2;
+  --honey: #ffdb9a;
+}
+:is(#opening,#top,.screen) button.in-film-menu {display:none!important}
+#opening .opening-tools,#top .game-tools,.screen .upper .tools {
+  gap:clamp(3px,.64vw,12px);align-items:center;pointer-events:auto;
+}
+#top .game-tools,.screen .tools {position:relative}
+:is(#opening .opening-tools,#top .game-tools,.screen .upper .tools)>button,
+#opening .opening-tools .quick-lot {
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  min-height:44px;height:44px;min-width:44px;width:44px;
+  padding:0;margin:0;color:var(--vellum);background:transparent;
+  font:21px/1 var(--title-face);text-shadow:0 1px 5px #140906;
+  border:none;box-shadow:none;border-radius:4px;backdrop-filter:none;
+  transition:color .16s,background-color .16s;
+}
+#opening .opening-tools .quick-lot,#opening .opening-tools .continue-book{
+  width:auto;font:clamp(16px,1.35vw,22px) var(--title-face)
+}
+#opening[data-lit] .opening-tools .quick-lot{position:static}
+#opening .opening-tools .continue-book{padding:0 10px}
+#opening:not([data-lit]) .opening-tools .to-start,#opening[data-lit] .opening-tools .continue-book{display:none}
+:is(#opening .opening-tools,#top .game-tools,.screen .upper .tools)>button svg{
+  width:21px;height:21px;filter:drop-shadow(0 1px 3px #160a08);
+}
+:is(#opening .opening-tools,#top .game-tools,.screen .upper .tools)>button:is(:hover,:focus-visible,[aria-expanded=true]){
+  color:var(--honey);background-color:#42291b96;
+}
+.film-actions{
+  position:absolute;right:0;top:calc(100% + 6px);z-index:20;
+  padding:6px 16px;min-width:212px;background:#231711fa;
+  border:1px solid #d5ab695c;border-radius:5px;box-shadow:0 14px 28px #10070375;
+  overflow:auto;max-height:calc(100dvh - 92px);
+}
+:is(#opening,#top,.screen) .film-actions button{
+  display:block;color:var(--vellum);font:17px/1.35 var(--title-face);
+  width:100%;padding:10px 4px;min-height:44px;text-align:left;background:none;
+  box-shadow:none;border:0;border-bottom:1px solid #bc925632;border-radius:0;
+}
+:is(#opening,#top,.screen) .film-actions button:last-child{border-bottom:0}
+:is(#opening,#top,.screen) .film-actions button:is(:hover,:focus-visible){color:var(--honey);background:#71452555}
+:focus-visible {outline:2px solid #ffdc94;outline-offset:1px}
+#top .game-tools .quick-lot,.screen .upper .tools .lot {font-size:23px}
+#top #scene-back,.upper .tools .back{order:-2}
+#top .game-tools .to-start,.upper .tools .home{order:-1}
+.screen .upper{align-items:center}
+.screen .upper .crumb strong{font-family:var(--title-face)}
+#graphic-reader[data-immersive] #reading-to-cabinet,.screen .step button.forward{
+  border:none;background:transparent;color:var(--vellum);text-shadow:0 1px 5px #160908,0 2px 9px #160908;
+  padding:.2em .3em;min-height:44px;font:clamp(17px,2.4vmin,22px)/1.25 var(--title-face);
+  box-shadow:none;
+}
+#graphic-reader[data-immersive] .graphic-reader-bar,.screen .step {bottom:max(10px,env(safe-area-inset-bottom))}
+#graphic-reader[data-immersive] .graphic-reader-bar{left:4%}
+.screen .step {right:4%}
+.screen .telling:not([data-dialogue],[data-advice]) .line {
+  font:clamp(18px,2.55vmin,27px)/1.4 var(--prose-face);text-wrap:pretty;
+}
+#promenade .shore-replies button,.screen .prompts button{font-family:var(--title-face)}
+@media(max-width:700px) {
+  #top .game-tools,.screen .upper .tools,#opening .opening-tools{gap:0}
+  #top .top-inner {width:96%;gap:0}
+  #top .brand{display:none}
+  #top .session-progress{margin-left:3vw}
+  :is(#top .game-tools,.screen .upper .tools)>button{width:clamp(39px,12vw,44px);min-width:0}
+  #top .game-tools #open-notes:not([hidden]){display:inline-flex}
+  #opening .opening-tools{inset-inline:4%}
+  #opening[data-lit] .opening-tools .quick-lot{font-size:16px}
+  .screen .upper .candles{margin-left:1vw}
+}
+@media(max-width:349px) {
+  #top .game-tools>button{width:36px}
+  #opening[data-lit] .opening-tools>button{min-width:39px;width:39px}
+  #opening[data-lit] .opening-tools .quick-lot{width:auto}
+}
+/* Cover. The sharp mark, invitation and primary action form one group. */
+.opening {--display:var(--prose-face)}
+.opening-copy{left:25%;top:44%;pointer-events:none}
+.opening-title {animation:none;font-size:inherit;margin:0;padding:0}
+.opening-title img{display:block;width:min(34vw,60dvh);height:auto;margin:auto}
+.opening-copy .overture{font:500 clamp(12px,1vw,17px)/1.3 system-ui,sans-serif;letter-spacing:.23em;margin:2.9dvh 0 0;color:#ffddaa}
+.opening-copy .overture:before,.opening-copy .overture:after{display:none}
+.opening-shade{background:linear-gradient(90deg,#0d0906bd 0%,#0d09067a 29%,transparent 60%),linear-gradient(#0e0a09b0,transparent 23%)}
+#opening .scroll-cue{animation:none;font:clamp(17px,2.45vmin,23px)/1.25 var(--title-face);color:#ffe1a2;min-height:48px}
+#opening:not([data-lit]) .scroll-cue{bottom:auto;left:25%;top:calc(44% + min(5.3vw,9.3dvh) + 10dvh);font-size:clamp(21px,2.1vw,32px)}
+#opening:not([data-taken]) .scroll-cue svg{display:none}
+#opening:not([data-taken]) .scroll-cue span{display:flex;align-items:center;gap:12px;white-space:nowrap}
+#opening:not([data-taken]) .scroll-cue span:before,#opening:not([data-taken]) .scroll-cue span:after{
+  content:"";height:1px;width:clamp(28px,4vw,70px);background:linear-gradient(90deg,transparent,#e9b675)
+}
+#opening:not([data-taken]) .scroll-cue span:after{transform:rotate(180deg)}
+.opening .invitation blockquote{font-family:var(--prose-face);font-style:italic;line-height:1.35}
+.opening .invitation .dedication,.destination h2{font-family:var(--title-face)}
+@media(max-aspect-ratio:1/1){
+  .opening-stage{
+    --art-width:max(205vw,130dvh);
+    --anchor-x:clamp(27vw,calc(77vw - var(--art-width)*.17),48vw);
+    --anchor-y:calc(var(--art-height)*.301 - 3px)
+  }
+  .opening-shade{background:linear-gradient(#130d0cd9,transparent 19% 40%,#110c09 min(72%,calc(var(--art-height) - 5px)),#110c09)}
+  .opening-copy{top:73%;left:50%}
+  .opening-title img{width:min(65vw,41dvh)}
+  .opening-copy .overture{margin-top:2.5dvh;font-size:clamp(12px,2.9vw,16px);letter-spacing:.18em}
+  #opening:not([data-lit]) .scroll-cue {left:50%;top:auto;bottom:max(4.5dvh,env(safe-area-inset-bottom))}
+  .opening .invitation blockquote{font-size:min(5.2vw,3dvh)}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .opening-copy{top:46%}
+ .opening-copy .overture{font-size:11px;letter-spacing:.13em}
+ #opening:not([data-lit]) .scroll-cue{top:69%}
+}
+
+/* Ink on paper. Keep the seal and the text block in separate parts of the sheet. */
+.opening .pact {
+  color:#381b10;font:1.55cqw/1.37 var(--prose-face);padding:1.4% 3.1%;
+  border-color:#87482194;
+}
+.opening .pact h2{font:normal 3.25cqw/1.13 var(--title-face);letter-spacing:0;margin:.12em 0}
+.opening .pact-header span,.opening .pact-kicker{font:normal .99cqw/1.22 var(--title-face);letter-spacing:.17em}
+.opening .pact-intro::first-letter{font-family:var(--title-face);line-height:.89}
+.opening .pact .fineprint{font-size:1em;line-height:1.35;width:100%;padding-top:.48em}
+.opening .pact .pact-maxim{font-size:1em;font-style:italic}
+.opening .pact p{margin:.5em 0}
+.opening .pact .sign-pact{font:normal 2.03cqw/1.4 var(--title-face);letter-spacing:.04em}
+.opening .autograph{font-family:'Marck Script',cursive;font-size:3.9cqw;line-height:1.25}
+.opening .sign-pact:focus-visible {outline-color:#76350e}
+.opening .writing-table:has(.pact:not([hidden])){background:#1b0e08 url(assets/desk-tilt.jpg) center/cover}
+.opening .table-surface:not(.map-desk){box-shadow:0 0 42px 25px #140904}
+@media(max-aspect-ratio:4/5){
+ .opening .pact{font-size:3.62cqw;line-height:1.32;padding:3.6% 3.8%}
+ .opening .pact p{margin:.44em 0}
+ .opening .pact .fineprint{padding-top:.4em}
+ .opening .pact h2{font-size:6.25cqw;margin:.24em 0 .11em}
+ .opening .pact-header span,.opening .pact-kicker{font-size:2.65cqw;letter-spacing:.13em}
+ .opening .pact .sign-pact{font-size:4.7cqw}
+ .opening .autograph{font-size:8cqw}
+ .opening .table-surface:not(.map-desk) .lace{display:none}
+ .opening .table-surface:not(.map-desk){mask-image:linear-gradient(transparent,#000 6% 94%,transparent)}
+}
+#typecase .keyboard-switch,#typecase .native-submit{
+  display:none;min-height:44px;background:#1a110dee;color:var(--vellum);
+  font:16px var(--title-face);border:1px solid #dcb2777a;border-radius:4px;
+}
+@media(pointer:coarse),(max-width:760px){
+ #typecase .keyboard-switch {display:block;position:absolute;top:91%;left:50%;translate:-50% 0;white-space:nowrap;padding:0 16px}
+}
+#typecase.native{align-items:start;overflow-y:auto;padding-top:55px}
+#typecase.native .keys{display:none}
+#typecase.native .native-submit{position:absolute;display:block;top:49%;left:33%;width:34%}
+#typecase.native .keyboard-switch{top:65%}
+#typecase.native form{max-height:min(480px,76dvh)}
+#typecase.native #guest-name{font-size:max(16px,2.1cqw)}
+#typecase.native .type-roles{top:30%}
+#typecase.native .type-carriage{clip-path:inset(0 0 74%)}
+@media(max-height:500px){
+ #typecase .keyboard-switch{top:auto;bottom:2px;min-height:36px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ #typecase[open],.opening .sign-pact,.opening .travelling-pen,.opening .overture{animation:none}
+ .opening .writing-table,.opening .opening-copy,#typecase .type-carriage{transition:none}
+}
+/* A grazing light from the wick, with the wall left at the original exposure. */
+[data-lit] .opening-art>img:first-child{filter:brightness(.91)}
+.opening-art.grasped canvas.weather{filter:brightness(.91)}
+.opening-stage[data-moving] .scroll-cue{visibility:hidden}
+.opening-art{transition:filter .45s}
+.opening-stage:has(.wick-target:focus-visible) .opening-halo{opacity:1}
+@media (hover:hover) and (pointer:fine){
+ .opening-stage:has(.quill:hover) .desk-light:after,.opening-stage:has(.quill:focus-visible) .desk-light:after{
+   content:"";position:absolute;inset:0;background:radial-gradient(ellipse 4% 19% at 91% 29%,#efac563c,transparent);
+ }
+}
+@media(prefers-reduced-motion:no-preference) {
+ .opening:not([data-lit]) .opening-halo{animation:ember 2.6s ease-in-out 1}
+ @keyframes ember{0%,100%{opacity:.13}52%{opacity:.96}}
+ .opening .table-lamplight:after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 22% 30% at 22% 25%,#ffb44559,transparent),
+             radial-gradient(ellipse 3% 6% at 13% 78%,#ffdd9840,transparent);
+ }
+ .film-actions:not([hidden]){animation:unfold-tools .16s ease-out}
+ @keyframes unfold-tools{from{opacity:0;transform:translateY(-5px)}}
+}
+.opening-stage{background:#100b09}
+.opening[data-lit]:not([data-taken]) .opening-stage .scroll-cue{bottom:max(6dvh,env(safe-area-inset-bottom))}
+@media(max-aspect-ratio:1/1){
+  .opening[data-lit]:not([data-taken]) .opening-stage .scroll-cue{bottom:max(11dvh,env(safe-area-inset-bottom));font-size:22px}
+  .opening[data-lit] .opening-art{mask-image:linear-gradient(black 86%,transparent)}
+  .opening .writing-table:has(.map-desk){background:#1b0c06;isolation:isolate}
+  .opening .writing-table:has(.map-desk)::before,
+  .opening .writing-table:has(.map-desk)::after{
+    content:"";position:absolute;inset:auto 0;z-index:-1;pointer-events:none;
+    background:url(assets/pact-upright.jpg) center top / 181% auto no-repeat;
+    height:46vw;filter:none;
+  }
+  .opening .writing-table:has(.map-desk)::before{bottom:calc(50% + 37vw);mask-image:linear-gradient(transparent,#000 15%)}
+  .opening .writing-table:has(.map-desk)::after{top:calc(50% + 37vw);background-position:center bottom;mask-image:linear-gradient(#000 77%,transparent)}
+
+}
+/* Framing for short, wide phones: let the camera move closer to the desk.
+   The frame still has the same proportions and the seal stays on the sheet. */
+@media(min-aspect-ratio: 801/1000) and (max-aspect-ratio: 6/5) {
+  .opening .table-surface:not(.map-desk){mask-image:linear-gradient(transparent,#000 7% 93%,transparent)}
+  .opening .writing-table:has(.pact:not([hidden])){background:radial-gradient(ellipse,#57351a,#170b07)}
+}
+@media(max-height:520px) and (orientation:landscape) {
+  .opening .table-surface:has(.pact:not([hidden])){
+    width:min(155vw,253dvh);top:auto;bottom:calc(0px - min(8.7vw,14.2dvh));translate:-50% 0;
+  }
+  .opening .writing-table:has(.pact:not([hidden])):after{
+    content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#130b06cb,transparent 16%)
+  }
+  .opening .pact{inset:auto 23% 12%;height:84dvh;padding:1.6dvh 2.45%;font-size:clamp(12px,3.54dvh,17px);line-height:1.27}
+  .opening .pact h2{font-size:5.7dvh;margin:0}
+  .opening .pact .pact-header :is(span,.pact-kicker){display:none}
+  .opening .pact p{margin:.36em 0}
+  .opening .pact .fineprint{font-size:1em;line-height:1.27;padding-top:.29em;width:84%}
+  .opening .pact .sign-pact{min-height:38px;font-size:max(15px,4.4dvh)}
+  .opening .pact .sign-space{bottom:3.6%}
+  .opening .pact .autograph{font-size:7.2dvh}
+  .opening .pact:not(.writing) .writing-hand{left:184%!important}
+  #typecase .keys button{width:3.85cqw;height:3.42cqw;font-size:1.7cqw}
+  #typecase .type-roles label{padding:.18em .61em}
+}
+.opening .desk-turn{
+ bottom:-110px;transform-origin:50% 0;
+ background-position:52% 64%;background-size:max(228vw,calc(295dvh + 300px)) auto;
+ mask-image:linear-gradient(transparent,black 94px);
+}
+@media (prefers-reduced-motion:reduce){.opening .desk-turn{mask-image:none}}
+.opening .travelling-pen{filter:drop-shadow(.7vw 1.1vw .65vw #2b140962)}

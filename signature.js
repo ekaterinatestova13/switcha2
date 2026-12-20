@@ -60,7 +60,21 @@ function makeAutograph(root,sound,accept) {
   const question=document.querySelector('#fortune-question');
   const home=dialog.parentNode;
   const roles=dialog.querySelector('.type-roles');
+  const toggle=find('.keyboard-switch'), nativeSubmit=find('.native-submit');
+  function keyboardMode(native) {
+    dialog.classList.toggle('native',native);
+    toggle.setAttribute('aria-pressed',String(native));
+    toggle.textContent=native?'Печатная машинка':'Клавиатура телефона';
+    nativeSubmit.hidden=!native;
+    input.inputMode=native?'text':'none';
+  }
+  toggle.onclick=()=>{
+    input.blur();
+    keyboardMode(!dialog.classList.contains('native'));
+    input.focus({preventScroll:true});
+  };
   function openKeyboard(asking){
+    keyboardMode(false);
     questionMode=asking;
     roles.hidden=asking;
     input.maxLength=asking?100:24;
@@ -123,7 +137,7 @@ function makeAutograph(root,sound,accept) {
     root.dataset.guestRole=dialog.querySelector('[name=guest-role]:checked').value;
     signature.textContent=name;
     signature.style.clipPath='inset(-50% 100% -50% -18%)';
-    if(document.fonts) await document.fonts.load('400 30px "Comforter"',name).catch(()=>{});
+    if(document.fonts) await document.fonts.load('400 30px "Marck Script"',name).catch(()=>{});
     preparing=false;
     if(!dialog.open || signature.textContent!==name) return;
     dialog.close();

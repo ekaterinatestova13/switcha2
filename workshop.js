@@ -489,7 +489,7 @@ function createWorkshop({ settings, sound, onSelect, onSave, onFinish, onReturnT
     }
     const resumeMark=graphicReader.hasAttribute('data-resume');
     graphicReader.removeAttribute('data-resume');
-    const url = immersive ? 'comics/rothschild/village.html?v=terrace1&role='+guestRole+(resumeMark?'&resume=1':'') : 'comics/rothschild/' + page + '.html?mode=reading&level=' + settings.level() +
+    const url = immersive ? 'comics/rothschild/village.html?v=foyer1&role='+guestRole+(resumeMark?'&resume=1':'') : 'comics/rothschild/' + page + '.html?mode=reading&level=' + settings.level() +
       '&v=reader6&attempt=' + readingAttempt + '#chapter-1';
     graphicFrame.title = 'Читать «' + work().title + '»';
     document.querySelector('#graphic-reader-title').textContent = work().title;
