@@ -9,9 +9,9 @@
   <meta name="description" content="Свеча — литературный спиритический сеанс. Зажги свечу, услышь голос из прошлого и проживи один вечер с писателем.">
   <title>Свеча — литературный сеанс</title>
   <link rel="preload" href="assets/chekhov-desk-evening.jpg" as="image">
-  <link rel="stylesheet" href="style.css?v=nocturne-4">
-  <link rel="stylesheet" href="opening.css?v=nocturne-4">
-  <link rel="stylesheet" href="nocturne.css?v=5">
+  <link rel="stylesheet" href="style.css?v=terrace1">
+  <link rel="stylesheet" href="opening.css?v=terrace1">
+  <link rel="stylesheet" href="nocturne.css?v=terrace1">
   <script defer src="episode.js?v=edition-3"></script>
   <script defer src="authors.js?v=books4"></script>
   <script defer src="culture.js?v=books3"></script>
@@ -19,21 +19,22 @@
   <script defer src="mayakovsky.js?v=books3"></script>
   <script defer src="walks.js?v=edition-4"></script>
   <script defer src="biographies.js?v=biography-reading4"></script>
-  <script defer src="fortunes.js?v=nocturne-5"></script>
-  <script defer src="sound.js?v=nocturne-4"></script>
-  <script defer src="settings.js?v=nocturne-4"></script>
-  <script defer src="workshop.js?v=nocturne-5"></script>
-  <script defer src="voice-cues.js?v=nocturne-4"></script>
-  <script defer src="night.js?v=nocturne-4"></script>
-  <script defer src="yalta.js?v=nocturne-4"></script>
-  <script defer src="signature.js?v=nocturne-4"></script>
-  <script defer src="opening.js?v=nocturne-4"></script>
-  <script defer src="scene.js?v=nocturne-4"></script>
+  <script defer src="fortunes.js?v=terrace1"></script>
+  <script defer src="sound.js?v=terrace1"></script>
+  <script defer src="settings.js?v=terrace1"></script>
+  <script defer src="workshop.js?v=terrace1"></script>
+  <script defer src="voice-cues.js?v=terrace1"></script>
+  <script defer src="night.js?v=terrace1"></script>
+  <script defer src="yalta.js?v=terrace1"></script>
+  <script defer src="signature.js?v=terrace1"></script>
+  <script defer src="flame.js?v=1"></script>
+  <script defer src="opening.js?v=terrace1"></script>
+  <script defer src="scene.js?v=terrace1"></script>
   <script defer src="bookmark-account.js?v=2"></script>
 </head>
 <body>
   <audio id="maya-reading" preload="none" hidden></audio>
-  <audio id="voice-preview" src="assets/voices/inspect.wav?v=nocturne-4" preload="none" hidden></audio>
+  <audio id="voice-preview" src="assets/voices/inspect.wav?v=terrace1" preload="none" hidden></audio>
   <audio id="music-preview" src="assets/vocalise.ogg" preload="none" loop hidden></audio>
   <audio id="background-music" preload="none" loop hidden></audio>
   <audio id="violin-audio" src="assets/bach-adagio.ogg" preload="none" hidden></audio>
@@ -99,7 +100,7 @@
         <button type="button" class="opening-back" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg> Назад
         </button>
-        <button type="button" class="tool-button to-start" title="В начало игры" aria-label="В начало игры"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 11L12 3 22 11M5 9V21H10V14H14V21H19V9"/></svg></button><span class="tool-space"></span><button class="continue-book" hidden>К закладке</button><button type="button" id="opening-score" title="Что звучит" aria-label="Что звучит">♫</button>
+        <button type="button" class="tool-button to-start" title="В начало игры" aria-label="В начало игры"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 11L12 3 22 11M5 9V21H10V14H14V21H19V9"/></svg></button><button type="button" class="quick-lot">✧ Погадать</button><button type="button" class="jump-end">В конец</button><span class="tool-space"></span><button class="continue-book" hidden>К закладке</button><button type="button" id="opening-score" title="Что звучит" aria-label="Что звучит">♫</button>
         <button type="button" class="opening-sound" aria-label="Звук" aria-pressed="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 9h4l5-4v14l-5-4H3z"/>
@@ -149,12 +150,13 @@
         </ol>
       </div>
       <div class="game-tools" aria-label="Управление игрой">
+        <button type="button" class="tool-button quick-lot" aria-label="Погадать" title="Погадать">✧</button>
         <button type="button" class="tool-button to-start" title="В начало игры" aria-label="В начало игры"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 11L12 3 22 11M5 9V21H10V14H14V21H19V9"/></svg></button><button type="button" data-arrow-only class="tool-button" id="scene-back" aria-label="Назад" title="Назад"><svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
         <button type="button" class="tool-button" id="open-notes" aria-label="Что было на самом деле" title="Что было на самом деле" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v14M3 5c4-1 7 0 9 2 2-2 5-3 9-2v13c-4-1-7 0-9 2-2-2-5-3-9-2z"/></svg>
         </button>
         <button type="button" class="tool-button" id="music-info" aria-label="Музыка сеанса" title="Музыка сеанса" hidden>♫</button>
-        <button type="button" class="tool-button" id="end-session" aria-label="Завершить сеанс" title="Завершить сеанс"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5H5v14h7m-2-7h10m-4-4 4 4-4 4"/></svg></button>
+        <button type="button" class="tool-button" id="end-session" aria-label="В конец" title="В конец"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5H5v14h7m-2-7h10m-4-4 4 4-4 4"/></svg></button>
         <button type="button" class="tool-button" id="sound" aria-label="Звук" aria-pressed="true" title="Выключить звук">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 9h4l5-4v14l-5-4H3z"/>
@@ -291,8 +293,8 @@
       <button class="primary" id="fortune-submit" type="submit">Открыть предсказание</button>
     </form>
     <article class="fortune-card" id="fortune-card" hidden>
-      <canvas id="fortune-canvas" width="1080" height="1350" hidden></canvas>
-      <img id="fortune-image" width="1080" height="1350" alt="Карточка предсказания для публикации" hidden>
+      <canvas id="fortune-canvas" width="1080" height="1170" hidden></canvas>
+      <img id="fortune-image" width="1080" height="1170" alt="Карточка предсказания для публикации" hidden>
       <p class="fortune-guide" id="fortune-export-status" role="status" hidden></p>
       <div class="fortune-details">
         <p class="location" id="fortune-author" tabindex="-1"></p>
@@ -304,7 +306,7 @@
         <div class="fortune-actions">
           <a class="primary" id="fortune-save" aria-disabled="true">Скачать JPEG</a><a class="epub" download="Чехов — Скрипка Ротшильда.epub" href="assets/books/violin.epub">Скачать EPUB</a>
           <button class="choice" type="button" id="fortune-share" hidden>Поделиться</button>
-          <button class="choice" type="submit" form="fortune-form" id="fortune-redraw" hidden>Другой жребий</button>
+          <button class="choice" type="submit" form="fortune-form" id="fortune-redraw" hidden>Ещё предсказание</button><button type="button" id="another-question">Другой вопрос</button>
           <a data-arrow-link class="plain-action" id="fortune-link" target="_blank" rel="noopener">Читать о произведении<svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
         </div>
       </div>

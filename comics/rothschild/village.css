@@ -165,7 +165,7 @@ a,button { color:inherit; }
 @keyframes open-page{from{filter:brightness(.7)}to{filter:none}}
 
 /* The story and its controls share a stable frame at either orientation. */
-.landscape{filter:saturate(.79) sepia(.12)}
+.landscape,.living{filter:saturate(.79) sepia(.12)}
 .shut{background-image:url(../../assets/daybreak.jpg);z-index:4}
 .shut:before{display:none}
 .screen .telling[data-stage][data-dialogue]{padding:0;top:var(--box-y)}
@@ -202,20 +202,23 @@ a,button { color:inherit; }
 [data-dawn] .telling .line{font:italic clamp(18px,3vmin,32px)/1.25 Georgia;margin:1.25em auto}
 [data-dawn] .step{bottom:1rem}
 [data-dawn] .candles{visibility:hidden}
-[data-dawn] .wick-finale{display:block;width:40px;height:min(12svh,112px);margin:1rem auto .5rem;position:relative}
-.wick-finale svg{position:absolute;height:100%;width:auto;left:50%;transform:translateX(-50%);filter:drop-shadow(0 6px 6px #160d0a)}
-.wick-finale:after{content:'';position:absolute;left:25%;bottom:96%;width:50%;height:44%;border-radius:60% 40% 50% 50% / 78% 78% 22% 22%;background:linear-gradient(#fffde2,#fff3aa 80%,#be7342);box-shadow:0 0 15px 6px #ffd36b,0 0 48px 24px #fa821c;transform-origin:bottom;animation:last-match 2s both}
-@keyframes last-match{
-  0%,38%{opacity:1;transform:skewX(-4deg) scale(.93,1)}
-  21%{transform:skewX(5deg) scale(.95,.88)}
-  65%{opacity:1;transform:skewX(9deg) scale(.86,1.08)}
-  81%{opacity:.82;transform:skewX(-19deg) scale(.67,.54)}
-  100%{opacity:0;transform:scale(.04) skewX(-38deg)}
+[data-dawn] .wick-finale{
+  --desk:max(107vw,177.78svh);
+  display:block;position:absolute;pointer-events:none;z-index:1;
+  width:var(--desk);aspect-ratio:1672/941;
+  left:clamp(calc(100vw - var(--desk)),calc(50vw - var(--desk)*.70574),0px);
+  top:clamp(calc(100svh - var(--desk)*.5628),calc(31svh - var(--desk)*.171),0px);
+  background:url(../../assets/chekhov-desk-evening.jpg) center/100% 100% no-repeat;
+  animation:desk-dawn .85s both;
 }
+@keyframes desk-dawn{from{opacity:0}to{opacity:1}}
+.wick-finale canvas{position:absolute;left:51.4354%;top:9.564%;width:38.2775%;height:auto}
 .wick-finale .wick-smoke{
-  bottom:98%;height:min(14svh,124px);width:auto;overflow:visible;color:#fff4d8;
-  filter:blur(.8px);pointer-events:none;transform-origin:50% 100%;
+  position:absolute;bottom:69.45%;height:17%;left:70.57%;transform:translateX(-50%);overflow:visible;
+  color:#fff4d8;filter:blur(.95px);pointer-events:none;
 }
+[data-dawn] .telling{padding:1rem 1rem 2rem;bottom:0;background:linear-gradient(transparent,#140d0cdc 46%)}
+[data-dawn] .telling .line{margin:1em auto}
 .wick-smoke path{opacity:0;stroke-width:2;stroke-dasharray:63 110;animation:curl 3.3s 1.76s ease-out both}
 .wick-smoke path:nth-child(2){stroke-width:5;filter:blur(2px);animation-delay:1.9s}
 .wick-smoke path:last-child{stroke-width:1.25;animation-delay:2.24s}
@@ -226,7 +229,7 @@ a,button { color:inherit; }
   to{opacity:0;stroke-dashoffset:-101}
 }
 @media(prefers-reduced-motion:reduce){
-  .wick-smoke,.wick-finale:after{display:none}
+  .wick-smoke{display:none}
 }
 .book-panel{position:absolute;z-index:7;top:50%;left:50%;transform:translate(-50%,-50%);width:min(90vw,490px);background:#20161bf7;outline:1px solid #bc9867;outline-offset:-7px;color:#ffe8c9;padding:1.6em;text-align:center;max-height:73svh;overflow:auto;box-shadow:0 18px 90px #130e14}
 .book-panel h2{font:normal 1.32em Kurale;margin:.3em 0}
@@ -253,12 +256,12 @@ a,button { color:inherit; }
  .screen .prompts{gap:.4em;flex-direction:column;align-items:center}
  .screen .prompts button{width:100%}.step{bottom:.6rem}
  .screen .telling:not([data-dialogue]) .line{font-size:16px;line-height:1.25}
- [data-dawn] .telling{bottom:3rem}
+ [data-dawn] .telling{bottom:0;padding-bottom:5rem}
 }
 @media(max-height:500px){
  .screen .prompts{flex-direction:row}.reaction:before{width:36px}
  .telling[data-advice] .line{font-size:16px}
- .wick-finale{max-height:40px}.candles{top:76px}
+ .candles{top:76px}
  .screen [data-object=rx] .rx{font-size:16px;padding:.7em}
  .screen .inspect button{bottom:4%}
 }
@@ -283,3 +286,25 @@ a,button { color:inherit; }
 .screen .telling[data-advice]{display:flex;flex-direction:column;justify-content:center}
 .screen .telling[data-advice] .line{min-height:1em}
 .screen[data-opening] .telling{display:none}
+.upper{align-items:center}
+.upper .crumb{margin-right:auto}
+.upper .candles{position:static;align-items:end;gap:6px;transform-origin:center;margin:0 6px}
+.upper .candles i,.upper .candles i.out{width:16px;height:12px;box-shadow:none;background:none;transform:none}
+.upper .candles i:after{content:'';position:absolute;inset:0;background:#e8bd83;mask:url(../../assets/wordmark-wax.svg) center bottom/contain no-repeat;opacity:1;animation:none;border-radius:0;width:auto;height:auto;filter:none}
+.upper .candles i:before{left:calc(50% - 2px);width:5px;height:9px;top:-8px;box-shadow:0 0 9px #ffae48;background:radial-gradient(ellipse at 50% 77%,#fff8cc,#ffd483 55%,#c46e41 85%)}
+.upper .candles i.out:before{display:none}
+.upper .candles i.out:after{opacity:.42;transform-origin:bottom;transform:scaleY(.72)}
+.screen .tools{align-items:center;gap:5px}
+.screen .tools button{padding:0;background:#28181180;border:1px solid #e8c99e4f;color:#fee4be;border-radius:8px;box-shadow:none;line-height:1;text-decoration:none}
+.screen .tools .lot{font-size:22px}
+.screen .tools .mute{padding:0}
+.tools svg,.step svg{width:19px;height:19px}
+.mute[aria-pressed=true] .audio-off,.mute[aria-pressed=false] .audio-on{display:none}
+@media(max-width:645px){
+ .upper{align-items:center;inset-inline:3%;gap:3px;justify-content:space-between}
+ .upper .crumb{display:none}
+ .screen .tools button{width:clamp(31px,10vw,40px);min-width:0}
+ .upper .candles{gap:3px;margin:0 2px}
+ .upper .candles i,.upper .candles i.out{width:12px}
+ .upper .tools{gap:3px}
+}

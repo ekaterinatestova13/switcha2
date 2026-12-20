@@ -374,43 +374,10 @@ function createDeskWeather(canvas) {
     }
   }
 
-  const fire = document.createElement('canvas');
-  fire.width=84;
-  fire.height=126;
-  const flame=fire.getContext('2d');
-  const pixels=flame.createImageData(fire.width,fire.height);
-  function candle(t, age) {
-    const grow = easeBetween(age,0,.68);
-    const wind = Math.sin(t*3.4) + .55*Math.cos(t*7.7) + .24*Math.sin(t*15.3);
-    const height = (94 + 4*Math.sin(t*8) + 3*wind)*grow;
-    ctx.save();
-    ctx.translate(1180,286);
-    lightAt(ctx,0,-height*.35,170*grow+12,.37+.04*wind);
-    lightAt(ctx,0,-height*.24,67*grow+14,.58);
-    // Evaluate the hot centre and translucent cooler rim together so there
-    // are no nested outlines, even at the closest camera position.
-    const rgba=pixels.data;
-    rgba.fill(0);
-    for(let row=0; row<126; row++) {
-      const z=(112-row)/(height+12);
-      if(z<=0 || z>=1) continue;
-      const centre=42+grow*z*z*(wind*7+4*Math.sin(z*5-t*4));
-      const radius=grow*38*Math.pow(z,.42)*Math.pow(1-z,1.14);
-      const blue=1-easeBetween(z,.04,.22);
-      const fade=easeBetween(z,0,.12)*(1-easeBetween(z,.84,1));
-      for(let col=0; col<84; col++) {
-        const d=Math.abs(col-centre)/radius;
-        const hot=1-easeBetween(d+.66*z,.53,1.32);
-        const edge=1-easeBetween(d,.68,1.4);
-        const k=(row*84+col)*4;
-        rgba[k]=255-132*blue;
-        rgba[k+1]=133+122*hot-68*blue;
-        rgba[k+2]=36+188*hot+58*blue;
-        rgba[k+3]=255*edge*fade*(1-.63*blue);
-      }
-    }
-    flame.putImageData(pixels,0,0);
-    ctx.drawImage(fire,-42,-100);
+  const paintFlame=makeFlame();
+  function candle(t,age){
+    ctx.save();ctx.translate(1180,286);
+    paintFlame(ctx,t,easeBetween(age,0,.68));
     ctx.restore();
     meltedWax(age);
   }

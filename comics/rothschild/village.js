@@ -21,6 +21,8 @@ const places={
 };
 for(const key of ['waiting','doctor','boys','lone','street','porch','leeches','powders','ledger','coffin','procession','priest']) places[key]='village-'+key;
 places.ledger='village-accounts';
+places.boys='village-chase';
+places.river='village-bank';
 const locations=['lane','wedding','bedside','clinic','bedside','lane','river','gate','gate','dawn','dawn'];
 const asset=place=>'../../assets/'+places[place]+'.jpg';
 let musicHold=false, previousStage='', lateral=0, lookFrom=null;
@@ -47,7 +49,7 @@ let index = -1;
 let frame;
 let printing;
 let progress = 0;
-let saved = 0;
+
 const responses = new Map();
 
 // The choice changes the reader's candle count, never Chekhov's prose.
@@ -107,16 +109,21 @@ function home(){
   else notify('svecha:home');
 }
 find('.home').onclick=home;
+let askingBook=false;
+find('.lot').onclick=()=>{
+  if(parent===window){location.href='../../?card=rothschild';return;}
+  askingBook=true;soundAt();notify('svecha:lot');
+};
 find('.mark').onclick=pauseBook;
 function scoreTitle(){
-  return {wedding:'Свадебный танец',procession:'Похоронная процессия',solo:'Последняя мелодия'}[playingScore]||'Звуки городка';
+  return {wedding:'Свадебный танец',solo:'Последняя мелодия'}[playingScore]||(scenes[index]?.place==='river'?'У реки':'Звуки городка');
 }
 let playingScore='';
 function countLights(){
   losses=[...responses.values()].filter(r=>!r.correct).length;
   candles.forEach((c,i)=>c.classList.toggle('out',i<losses));
   find('.candles').setAttribute('aria-label','Свечей горит: '+(3-losses));
-  if(losses>saved){saved=losses;notify('svecha:rothschild-progress',{stages:losses});}
+
 }
 function wrongEnding(){
   if(parent!==window)notify('svecha:alternative');
@@ -184,6 +191,14 @@ function readStory(source) {
       if(attribution.length) scenes.at(-1).aside=attribution.join(' ');
     }
 
+  }
+  // Mark the performances in the actual text, independently of the background painting.
+  let playing='';
+  for(const scene of scenes){
+    if(scene.place==='wedding'&&/на свадьбах/.test(scene.text))playing='wedding';
+    if(scene.place==='porch'&&/заиграл/.test(scene.text)||scene.place==='gate'&&/И опять заиграл/.test(scene.text)||scene.place==='dawn'&&/оставил флейту/.test(scene.text))playing='solo';
+    if(scene.choice||/Ротшильду;|Скрипнула щеколда/.test(scene.text)||!['wedding','porch','gate','dawn'].includes(scene.place))playing='';
+    scene.music=playing;
   }
   scenes.push({chapter:11,place:'dawn',text:'За окном уже светает. Пора закрыть книгу.'});
   scenes.forEach((scene,i)=>scene.id=scene.chapter+'-'+i);
@@ -380,16 +395,17 @@ function extraEnding(){
 let fadeFrame;
 function soundAt(){
   const place=scenes[index]?.place;
-  const playing=soundEnabled&&!musicHold&&!screen.hasAttribute('data-opening')&&!document.hidden;
-  playingScore=place==='wedding'?'wedding':['procession','lone'].includes(place)?'procession':['porch','gate','dawn'].includes(place)?'solo':'';
-  const outside=['lane','street','boys','gate','porch','river','lone'].includes(place);
-  const levels={cart:ambientLevel*(outside?.59:.06),hens:natureLevel*(outside?.19:.022),
+  const playing=soundEnabled&&!musicHold&&!askingBook&&!screen.hasAttribute('data-opening')&&!document.hidden;
+  playingScore=scenes[index]?.music||'';
+  const outside=['lane','street','boys','gate','porch','lone'].includes(place);
+  const levels={cart:ambientLevel*(outside?.59:0),hens:natureLevel*(outside?.19:0),
+    marsh:place==='river'?natureLevel*.35:0, water:place==='river'?ambientLevel*.55:0,
     fire:ambientLevel*(['bedside','ledger','workroom','priest'].includes(place)?.65:0),
     glass:effectsLevel*(['clinic','doctor','waiting','powders'].includes(place)?.66:0)};
   const targets=[];
   for(const [id,player] of Object.entries(audio)){
     const target=levels[id]??(playingScore===id&&music?musicLevel*.55:0);
-    const silence=!playing||(!musicLevel&&!(id in levels))||(!target&&id in levels&&(!ambientLevel||!effectsLevel||!natureLevel));
+    const silence=!playing||!target;
     if(silence){player.muted=true;player.pause();player.volume=0;continue;}
     if(target&&player.paused){player.volume=0;void player.play().catch(()=>{});}
     player.muted=false;
@@ -424,6 +440,24 @@ function save(){
   catch { /* The story also works without storage. */ }
 }
 
+const wickCanvas=find('.last-flame');
+const wickContext=wickCanvas.getContext('2d');
+const endingFlame=makeFlame();
+let wickAnimation;
+function extinguish(){
+  const began=performance.now();
+  function draw(now){
+    const t=(now-began)/1000;
+    const glow=reduced.matches?0:1-ease(1.28,1.97,t);
+    wickContext.clearRect(0,0,640,600);
+    wickContext.save();
+    wickContext.translate(320,196);
+    endingFlame(wickContext,t,glow);
+    wickContext.restore();
+    if(glow)wickAnimation=requestAnimationFrame(draw);
+  }
+  draw(began);
+}
 function enter(next){
   const scene=scenes[next];
   if(!scene) return;
@@ -452,6 +486,8 @@ function enter(next){
   find('.back').disabled=false;
   find('.forward').hidden=next===scenes.length-1;
   screen.toggleAttribute('data-dawn',scene.chapter===11);
+  cancelAnimationFrame(wickAnimation);
+  if(scene.chapter===11)extinguish();
   countLights();
   soundAt(scene.chapter);
   save();
@@ -521,6 +557,11 @@ function crossPage(target){
 function navigate(step){
   if(!panel.hidden){clearPanel();return;}
   if(!viewDetail.hidden){closeDetail();return;}
+  if(step<0 && responses.delete(index)){
+    find('.candles').getAnimations().forEach(animation=>animation.cancel());
+    enter(index);requestPaint();
+    return;
+  }
   if(step>0&&find('.forward').disabled)return;
 
   if(screen.hasAttribute('data-opening') && step>0) {
@@ -612,7 +653,7 @@ find('.forward').onclick=()=>navigate(1);
 find('.back').onclick=()=>navigate(-1);
 function displaySound(){
   find('.mute').setAttribute('aria-pressed',String(soundEnabled));
-  find('.mute').textContent=soundEnabled?'Звук':'Тишина';
+  find('.mute').title=soundEnabled?'Выключить звук':'Включить звук';
 }
 find('.mute').onclick=()=>{
   if(parent!==window)return notify('svecha:mute');
@@ -671,6 +712,7 @@ window.addEventListener('pagehide',()=>{
 });
 window.addEventListener('message', event=>{
   if(event.source!==parent || event.origin!==location.origin) return;
+  if(event.data?.type==='svecha:resume-lot'){askingBook=false;soundAt();}
   if(event.data?.type==='svecha:pause-village'){
     musicHold=true;
     soundAt(0);

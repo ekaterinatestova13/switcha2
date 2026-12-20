@@ -238,7 +238,7 @@ function renderHeader() {
 function setPhase(phase) {
   if (phase !== 'promenade') coast.leave();
   scene.dataset.phase = phase;
-  if (scene.dataset.author === 'chekhov') sound.setAuthor(phase === 'dawn' ? 'dawn' : 'chekhov');
+  if (scene.dataset.author === 'chekhov') sound.setAuthor(phase === 'dawn' ? 'dawn' : phase==='promenade'?'alley':'chekhov');
   endSession.hidden = phase === 'ritual' || phase === 'dawn';
   quietEnding.hidden = true;
   cityWalkNavigation.hidden = phase !== 'map-visit' || !cityWalking || houseEntryStep > 0;
@@ -757,6 +757,7 @@ function closeGuestObject(restoreFocus = true) {
 }
 
 function resetSession() {
+  delete scene.dataset.shortcut;
   updateRibbon();
   sound.stop();
   sound.setAuthor(null);
@@ -863,7 +864,7 @@ document.querySelector('#opening-score').onclick=()=>{
   document.querySelector('#music-dialog').showModal();
 };
 musicInfo.addEventListener('click', () => {
-  const [title, copy] = sessionScores[scene.dataset.author === 'chekhov' && scene.dataset.phase === 'dawn' ? 'dawn' : scene.dataset.author];
+  const [title, copy] = sessionScores[sound.currentScore()||scene.dataset.author];
   document.querySelector('#score-title').textContent = title;
   document.querySelector('#score-copy').textContent = copy;
   document.querySelector('#recording-info').hidden = scene.dataset.author !== 'chekhov';
@@ -955,14 +956,31 @@ document.querySelector('.brand').addEventListener('click', event => {
 });
 reset.addEventListener('click', resetSession);
 document.querySelector('#quiet-restart').addEventListener('click', resetSession);
-endSession.addEventListener('click', () => {
-  clearTimeline();
-  clearMoment();
-  if (workshop.finishReading()) return;
-  spent = candles.length;
-  setPhase('dawn');
-  quietEnding.hidden = false;
-  document.querySelector('#quiet-ending-title').focus();
+function skipToEnd(){
+  clearTimeline();clearMoment();
+  if(!opening.hidden){
+    opening.hidden=true;journey.pause();topBar.hidden=false;main.hidden=false;
+    scene.dataset.author='chekhov';
+  }
+  if(!workshop.finishReading()){
+    scene.dataset.shortcut='true';
+    workshop.finishStandalone('violin');
+  }
+}
+endSession.addEventListener('click',skipToEnd);
+document.querySelector('.jump-end').onclick=skipToEnd;
+function quickFortune(opener){
+  if(document.querySelector('#fortune').open)return;
+  workshop.openComicFortune(opener);
+}
+document.querySelectorAll('.quick-lot').forEach(button=>button.onclick=()=>quickFortune(button));
+window.addEventListener('message',event=>{
+  const frame=document.querySelector('#graphic-reader[open] iframe');
+  if(!frame||event.origin!==location.origin||event.source!==frame.contentWindow||event.data?.type!=='svecha:lot')return;
+  quickFortune(frame);
+  document.querySelector('#fortune').addEventListener('close',()=>{
+    frame.contentWindow?.postMessage({type:'svecha:resume-lot'},location.origin);
+  },{once:true});
 });
 document.querySelector('#map-city').addEventListener('click', () => walk());
 document.querySelector('#map-dacha').addEventListener('click', goToDacha);
@@ -991,7 +1009,7 @@ document.querySelector('#scene-back').addEventListener('click', () => {
     return;
   }
   const phase = scene.dataset.phase;
-  if (phase === 'dawn' && !quietEnding.hidden) {
+  if (phase === 'dawn' && (!quietEnding.hidden||scene.dataset.shortcut)) {
     resetSession();
     return;
   }

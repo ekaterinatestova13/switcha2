@@ -43,9 +43,33 @@ const violinFortuneLines = [
   'Зачем вообще люди мешают жить друг другу?',
   'И почему человек не может жить так, чтобы не было этих потерь и убытков?',
   'Зачем люди делают всегда именно не то, что нужно?',
-  'Всё на этом свете пропадало и будет пропадать!',
-  'И вдруг в памяти Якова, как живой, вырос младенчик с белокурыми волосами и верба, про которую говорила Марфа.',
   'Скрипку отдайте Ротшильду.',
+  'Признаться, не люблю заниматься чепухой.',
+  'Получилось больше тысячи рублей.',
+  'Был уже рассвет, в окно видно было, как горела утренняя заря.',
+  'Подруга жизни, как это говорится, извините за выражение...',
+  'Некогда, некогда, любезный.',
+  'Нечего тень наводить.',
+  'Помнишь, Яков?',
+  'Мы с тобой тогда всё на речке сидели и песни пели... под вербой.',
+  'А тут еще полезли в голову всякие мысли.',
+  'А вот и река.',
+  'Тут с писком носились кулики, крякали утки.',
+  'Солнце сильно припекало, и от воды шло такое сверканье, что было больно смотреть.',
+  'А вот широкая старая верба с громадным дуплом, а на ней вороньи гнезда...',
+  'Он сел под нее и стал вспоминать.',
+  'По реке ходили барки.',
+  'Зачем даром гуляет выгон?',
+  'Ведь река порядочная, не пустячная',
+  'можно было бы плавать в лодке от усадьбы к усадьбе и играть на скрипке',
+  'Яков вышел из избы и сел у порога, прижимая к груди скрипку.',
+  'Скрипнула щеколда раз-другой, и в калитке показался Ротшильд.',
+  'Подойди, ничего, — сказал ласково Яков и поманил его к себе.',
+  'Не бойся, говорят, поди опять до Якова и скажи, говорят, что без их никак невозможно.',
+  'И опять заиграл, и слезы брызнули из глаз на скрипку.',
+  'Ротшильд внимательно слушал, ставши к нему боком и скрестив на груди руки.',
+  'Он давно уже оставил флейту и играет теперь только на скрипке.',
+  'И эта новая песня так понравилась в городе, что Ротшильда приглашают к себе наперерыв купцы и чиновники и заставляют играть ее по десяти раз.',
 ];
 
 const sentenceSegmenter = typeof Intl.Segmenter === 'function'
@@ -129,7 +153,7 @@ function drawRandomExcerpt(book, deck) {
 }
 
 function fortuneDeckKey(key) {
-  return 'svecha-lots-' + key + (key === 'violin' ? '-2' : '-1');
+  return 'svecha-lots-' + key + (key === 'violin' ? '-3' : '-1');
 }
 
 function loadFortuneDeck(key, size) {
@@ -243,10 +267,10 @@ function createFortune() {
     do {
       context.font = style + ' ' + size + 'px Georgia, serif';
       lines = wrapLines(context, text, 480);
-      if (lines.length * size * 1.18 <= 990 - top) break;
+      if (lines.length * size * 1.18 <= 884 - top) break;
       size -= 2;
     } while (size >= 12);
-    const step = Math.min(size * 1.18, (990 - top) / lines.length);
+    const step = Math.min(size * 1.18, (884 - top) / lines.length);
     lines.forEach((line, index) => context.fillText(line, left, top + index * step, 480));
   }
 
@@ -263,7 +287,9 @@ function createFortune() {
     if (id !== renderId || !panel.open) return;
     const { width, height } = canvas;
     const context = canvas.getContext('2d');
-    context.drawImage(background, 0, 0, width, height);
+    const scale=Math.max(width/background.naturalWidth,height/background.naturalHeight);
+    const w=background.naturalWidth*scale, h=background.naturalHeight*scale;
+    context.drawImage(background,(width-w)/2,(height-h)*.25,w,h);
     const shade = context.createLinearGradient(0, 0, 710, 0);
     shade.addColorStop(0, '#120f0ed9');
     shade.addColorStop(.72, '#120f0e73');
@@ -279,7 +305,7 @@ function createFortune() {
     const recipient = entered('recipient');
     const question = entered('question');
     context.fillStyle = accent;
-    if (session.completedComic) {
+    if (session.completedComic && session.key!=='violin') {
       context.font = '24px system-ui, sans-serif';
       context.fillText('9 из 9 · ' + workshopWorks[session.key].title, left, 199, 485);
     }
@@ -287,25 +313,25 @@ function createFortune() {
       context.font = '29px Georgia, serif';
       context.fillText('Кому: ' + recipient, left, 246, 485);
     }
-    let passageTop = 420;
+    let passageTop = 350;
     if (question) {
       context.font = '26px Georgia, serif';
       const questionLines = wrapLines(context, 'Вопрос: ' + question, 480);
-      questionLines.forEach((line, index) => context.fillText(line, left, 310 + index * 33, 480));
-      passageTop = Math.max(passageTop, 339 + questionLines.length * 33);
+      questionLines.forEach((line, index) => context.fillText(line, left, 284 + index * 33, 480));
+      passageTop = Math.max(passageTop, 315 + questionLines.length * 33);
     }
     context.fillStyle = '#fff0d9';
     drawPassage(context, author, data.text, left, passageTop);
 
     context.fillStyle = accent;
-    context.fillRect(left, 1018, 92, 2);
+    context.fillRect(left, 909, 92, 2);
     context.font = 'italic 32px Georgia, serif';
-    wrap(context, data.seance, left, 1070, 470, 39);
+    wrap(context, data.seance, left, 950, 470, 39);
     context.font = '25px Georgia, serif';
-    wrap(context, data.date, left, 1160, 460, 33);
+    wrap(context, data.date, left, 1031, 460, 33);
     context.fillStyle = '#eee1ce';
     context.font = '21px system-ui, sans-serif';
-    wrap(context, data.credit, left, 1218, 485, 25);
+    wrap(context, data.credit, left, 1095, 485, 25);
     const jpeg = canvas.toDataURL('image/jpeg', .88);
     if (!jpeg.startsWith('data:image/jpeg;base64,')) throw new Error('JPEG encoding failed');
     const image = get('image');
@@ -389,8 +415,15 @@ function createFortune() {
   panel.addEventListener('close', () => {
     renderId += 1;
     clearExport();
-    session?.opener.focus();
+    session?.opener?.focus({preventScroll:true});
   });
+  document.querySelector('#another-question').onclick=()=>{
+    card.hidden=true;
+    renderId++;clearExport();
+    get('question').value='';
+    submit.textContent='Открыть предсказание';
+    get('question').click();
+  };
   get('form').addEventListener('submit', event => {
     event.preventDefault();
     if (submit.disabled || !session) return;
@@ -458,6 +491,7 @@ function createFortune() {
     get('coordinates').hidden = Boolean(random);
     get('random').hidden = !random;
     get('redraw').hidden = !random;
+    document.querySelector('#another-question').hidden=key!=='violin';
     apply.page.disabled = true;
     apply.line.disabled = true;
     submit.textContent = 'Открыть предсказание';
@@ -491,7 +525,12 @@ function createFortune() {
               completeSentences(paragraph).map(({ segment }) => segment.trim())));
             passages = [...sentences].filter(passage => passage.length >= 24 && passage.length <= 165);
           }
-          current.excerpts = passages.map(passage => [passage, 'книжный жребий']);
+          current.excerpts = passages.map(passage => {
+            if(key!=='violin')return [passage,'книжный жребий'];
+            const page=current.pages.findIndex(rows=>rows.some(row=>row.paragraph.includes(passage)
+              && row.offset<=row.paragraph.indexOf(passage) && row.paragraph.indexOf(passage)-row.offset<58));
+            return [passage+(/[.!?…]$/.test(passage)?'':'…'),page<0?'книжный жребий':'стр. '+(page+1)];
+          });
         }
       } catch {
         // Keep the address controls disabled until the actual text is available.

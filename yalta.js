@@ -216,7 +216,7 @@ const returnView = {
   birds:[0,319,118],water:[4,193,114,100],glint:[86,16],
   mask:new Path2D('M4 197H115V259L4 292V259H103V226H4Z')
 };
-const stonesView = {image:'stand-m',width:690,height:388,focus:.5}, stonesFemale={...stonesView,image:'stand-f'};
+const stonesView = {image:'ankles',width:690,height:388,focus:.5,crop:[0,666,1182,663]}, stonesFemale={...stonesView,crop:[0,0,1182,663]};
 const meetingView = {image:'talk2',crop:[2,2,832,466],width:690,height:388,focus:.46,
   lamps:[[83,52,37],[171,164,18],[481,130,14]]};
 const pierView = {image:'promenade-landing',width:690,height:388,focus:.48,
@@ -434,7 +434,7 @@ function createCoastPainter(canvas,world={}) {
     }
     if(catViews.includes(view) && view!==maleSwipe && view!==femaleSwipe) encounter(ctx,position,t,world);
     if(view===cafeView) {
-      coffee(ctx,img,t,still.matches);
+      coffee(ctx,img,t,still.matches,world);
       catAtCafe(ctx,t,position);
     }
     if(view===garden) gardenDoor(ctx,img,getImage('anteroom'),position,t,world,still.matches);

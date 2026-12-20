@@ -166,15 +166,30 @@ function catAtCafe(ctx,t,p) {
   streetCel(ctx,Math.floor(f*34)%8,x,266+122*f,46+81*f,.68+.23*f);
   ctx.restore();
 }
-function pigeons(ctx,img,t) {
-  for(const [x,y,delay,w] of [[67,253,0,23],[94,266,3.8,25]]){
-    const cycle=(t+delay)%15, flip=cycle>7.5;
+const wings=nightSprite('pigeon-takeoff.png');
+function pigeons(ctx,t,world,still){
+  for(const [x,y,delay,w] of [[70,250,0,23],[84,272,3.8,25]]){
+    const elapsed=world.takeoff==null?-1:t-world.takeoff-delay*.054;
+    if(elapsed>1.95 || (still&&elapsed>=0)) continue;
+    const cycle=((still?0:t-Math.max(0,elapsed))+delay)%15, flip=cycle>7.5;
     const phase=cycle%7.5;
     const travel=easeBetween(phase,.25,3);
     const step=Math.floor(travel*21);
     const peck=[11,12,13,13,14,15,8,8,8];
     const pose=phase<3?8+step%4:peck[Math.floor((phase-3)*6)%peck.length];
-    streetCel(ctx,pose,x+28*(flip?1-travel:travel),y+.38*Math.sin(step*1.6),w,.76,flip);
+    const cx=x+(flip?1-travel:travel)*13;
+    if(elapsed<0){
+      streetCel(ctx,pose,cx,y+.38*Math.sin(step*1.6),w,.76,flip);
+      continue;
+    }
+    const u=elapsed, size=w*(1.12+.32*Math.sin(u*2.7));
+    const dx=cx-30*u-(37-delay*3)*u*u,dy=y-8-100*u-56*u*u;
+    if(!wings.naturalWidth){streetCel(ctx,9,dx,dy,w,.73,true);continue;}
+    const cell=wings.naturalWidth/4, frame=Math.floor(60*u)%16;
+    ctx.save();ctx.translate(dx,dy);ctx.rotate(.37);
+    ctx.filter='brightness(.79) sepia(.24)';
+    ctx.drawImage(wings,frame%4*cell,Math.floor(frame/4)*cell,cell,cell,-size*.5,-size*[.65,.58,.47,.47][Math.floor(frame/4)],size,size);
+    ctx.restore();
   }
 }
 
@@ -203,15 +218,18 @@ function encounter(ctx,p,t,world) {
   ctx.restore();
 }
 
-function coffee(ctx,img,t,still){
-  if(still) return;
-  pigeons(ctx,img,t);
-  for(const [x,y] of [[353,229],[462,30],[506,40],[366,169],[676,180]]){
-    lightAt(ctx,x,y,32,.19+.067*Math.sin(t*5+x)+.035*Math.sin(t*12));
+function coffee(ctx,img,t,still,world){
+  pigeons(ctx,t,world,still);
+  if(still)return;
+  for(const [x,y,r] of [[353,226,34],[468,31,34],[513,35,32],[365,160,20],[678,177,22],[346,65,21],[369,65,19],[534,80,17],[565,77,18],[636,67,23],[617,124,18],[295,84,12],[315,86,13]]){
+    const pulse=.33+.106*Math.sin(t*5+x)+.063*Math.sin(t*11+y);
+    lightAt(ctx,x,y,r,pulse);lightAt(ctx,x,y,r*.2,pulse*.78);
   }
+  // The plume bends from the rose on the brim. The dress stays still.
   ctx.save();
-  ctx.clip(new Path2D('M88 306Q118 303 152 283L161 291Q132 310 111 323L90 324Z'));
-  ctx.drawImage(img,Math.sin(t*1.35)*1.3,1.3*Math.sin(t*1.1),690,388);
+  ctx.clip(new Path2D('M213 115Q183 80 157 107Q166 101 176 104Q155 109 155 119Q164 114 173 116Q154 122 163 136L179 131L205 121Z'));
+  ctx.translate(209,116);ctx.rotate(.013*Math.sin(t*2.4)+.007*Math.sin(t*3.1));
+  ctx.drawImage(img,-209,-116,690,388);
   ctx.restore();
   for(let i=0;i<11;i++){
     const f=(t*.33+i/11)%1;
@@ -603,6 +621,7 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
       if(world.station!==station){world.station=station;renderStop(station);}
     }
     if(mode===zone){
+      if(part===1)hint.textContent=p<5.12?'У столиков кафе ↓':'Кто-то вышел из-за стула… ↓';
       if(part===6 && p>16.28) speakOnce('welcome');
       return;
     }
@@ -620,7 +639,8 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
     replies.replaceChildren();
     closeCard();
     objects.replaceChildren();
-    chapter(0);sound.doves(part===1);
+    chapter(0);sound.terrace(part===1);
+    sound.setAuthor(part<6?'alley':'chekhov');
     place.textContent=panels[part];
     caption.parentElement.classList.toggle('conversation',subject>=0);
     caption.parentElement.classList.toggle('in-garden',subject===2);
@@ -647,8 +667,11 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
       }
       hint.textContent='Вдоль моря ↓';
     }else if(part===1){
-
-      hint.textContent='Кто-то вышел из-за стула… ↓';
+      if(world.takeoff==null)item('Вспугнуть голубей',[7,57,10,16],null,()=>{
+        world.takeoff=performance.now()/1000;
+        objects.replaceChildren();painter.move(position,landing);
+      });
+      hint.textContent=p<5.12?'У столиков кафе ↓':'Кто-то вышел из-за стула… ↓';
     }else if(mode==='return'){
       hint.textContent='Что-то мягкое коснулось ботинка… ↓';
     }else if(mode==='cat' && !unlocked){
@@ -746,7 +769,7 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
     painter.move(position,landing);
   };
   return {
-    reset(){fromBookmark=false;world.entered=null;exchange='';world.flee=null;answers.length=0;heard.clear();unlocked=false;world.scratch=null;position=0;},
+    reset(){fromBookmark=false;world.entered=null;exchange='';world.flee=null;world.takeoff=null;answers.length=0;heard.clear();unlocked=false;world.scratch=null;position=0;},
     enter(resume){
       if(!resume) this.reset();
       extend();
@@ -761,7 +784,7 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
     },
     leave(){
       if(!active)return;
-      active=false;sound.doves(false);stopTravel();stopSpeech();sound.purr(false);
+      active=false;sound.terrace(false);stopTravel();stopSpeech();sound.purr(false);
       clearTimeout(bookTimer);openingBook=false;world.folio=null;
       cancelAnimationFrame(restFrame);clearTimeout(startled);
       painter.show(false);

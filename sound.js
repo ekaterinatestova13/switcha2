@@ -1,4 +1,5 @@
 const sessionScores = {
+  alley: ['«Вечерняя аллея» · вальс', 'Фортепианная миниатюра для прогулки по Ялте. Оригинальная синтезированная музыка игры «Свеча».'],
   candle: ['Иоганн Себастьян Бах · Адажио', 'Соната № 1 для скрипки соло, BWV 1001. Запись в William Goodenough House, сентябрь 2014 года. CC0.'],
   chekhov: ['Сергей Рахманинов · Вокализ', 'Соч. 34, № 14. Переложение М. Пресса. Роксана Павел Голдстайн, скрипка, и Моника Павел, фортепиано. Запись Al Goldstein, CC BY-SA 2.0.'],
   dawn: ['Эдвард Григ · Утро', 'Из сюиты «Пер Гюнт». Чешский национальный симфонический оркестр, запись Musopen.'],
@@ -33,7 +34,8 @@ function createRoomSound(settings) {
   let lastEffect = -Infinity;
 
   function updateScore() {
-    const allowed = active && settings.sound && settings.mix.music > 0 && author;
+    const allowed = active && settings.sound && settings.mix.music > 0 && author && violin.paused && musicSample.paused &&
+      !document.querySelector('#graphic-reader[open]') && !document.hidden;
     const foreground = previewChannel && previewChannel !== 'music';
     score.volume = settings.mix.music / 100 * (violin.paused && narration.paused && reading.paused && !foreground ? .25 : .052);
     if (!allowed) score.pause();
@@ -43,6 +45,8 @@ function createRoomSound(settings) {
   function setAuthor(key) {
     if (key === author) return;
     score.pause();
+    musicSample.pause();
+    violin.pause();
     author = key;
     if (key === 'chekhov') score.src = 'assets/vocalise.ogg';
     else if (key === 'candle') score.src = 'assets/bach-adagio.ogg';
@@ -52,7 +56,7 @@ function createRoomSound(settings) {
     updateScore();
   }
 
-  [violin, narration, reading].forEach(audio => {
+  [violin, narration, reading, musicSample].forEach(audio => {
     ['play', 'pause', 'ended'].forEach(event => audio.addEventListener(event, updateScore));
   });
 
@@ -116,14 +120,14 @@ function createRoomSound(settings) {
 
   function updateLevels() {
     updateViolinVolume();
-    purr(catClose);doves(atCafe);
+    purr(catClose);terrace(atCafe);
     for(const a of [score,dialogueSample,musicSample,reading,narration,violin,purring]) a.muted=!settings.sound;
     narration.volume = settings.sound ? settings.mix.voice / 100 : 0;
     dialogueSample.volume = narration.volume;
     reading.volume = narration.volume;
     musicSample.volume = settings.sound ? settings.mix.music / 100 * .25 : 0;
     if (!settings.sound || !settings.mix.voice) dialogueSample.pause();
-    if (!settings.sound || !settings.mix.music) musicSample.pause();
+    if (!active || !settings.sound || !settings.mix.music) musicSample.pause();
     if (!active || !settings.sound || !settings.mix.music) violin.pause();
     if (!active || !settings.sound || !settings.mix.voice) {
       narration.pause();
@@ -215,7 +219,7 @@ function createRoomSound(settings) {
       dialogueSample.currentTime = 0;
       void dialogueSample.play().catch(() => {});
     }
-    if (channel === 'music' && !author && musicSample.paused) {
+    if (channel === 'music' && !author && musicSample.paused && !document.querySelector('#graphic-reader[open]')) {
       musicSample.currentTime = 0;
       void musicSample.play().catch(() => {});
     }
@@ -312,16 +316,16 @@ function createRoomSound(settings) {
       oscillator.stop(start + duration + .02);
   }
 
-  const coo=new Audio('assets/doves.wav');
-  coo.loop=true;
+  const crowd=new Audio('assets/terrace.wav');
+  crowd.loop=true;
   let atCafe=false;
-  function doves(value){
+  function terrace(value){
     atCafe=value;
-    coo.volume=settings.mix.nature/100*.47;
-    if(active && value && settings.sound && coo.volume && !document.hidden)void coo.play().catch(()=>{});
-    else coo.pause();
+    crowd.volume=settings.mix.ambient/100*.38;
+    if(active && value && settings.sound && crowd.volume && !document.hidden)void crowd.play().catch(()=>{});
+    else crowd.pause();
   }
-  document.addEventListener('visibilitychange',()=>doves(atCafe));
+  document.addEventListener('visibilitychange',()=>{terrace(atCafe);updateScore();});
   const purring=new Audio('assets/purring.mp3');
   purring.loop=true;
   let catClose=false;
@@ -351,6 +355,7 @@ function createRoomSound(settings) {
     }
     if (action === 'violin') {
       if (!settings.mix.music || !violin.paused) return;
+      score.pause();musicSample.pause();
       violin.currentTime = 0;
       updateViolinVolume();
       void violin.play().catch(() => {
@@ -435,7 +440,7 @@ function createRoomSound(settings) {
     }
   }
 
-  return { play, doves, purr, refresh, start, stop, locate, setAuthor, preview, stopPreview, readLine, stopReading: () => reading.pause(),
+  return { play, currentScore:()=>author, terrace, purr, refresh, start, stop, locate, setAuthor, preview, stopPreview, readLine, stopReading: () => reading.pause(),
     canNarrate: () => settings.sound && settings.mix.voice > 0,
     canPlayEffects: () => settings.sound && settings.mix.effects > 0 && context?.state === 'running' };
 }

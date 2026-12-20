@@ -63,37 +63,50 @@ function breeze(x,y,w,h,t){
   }
   brush.restore();
 }
+function ripples(t,x,y,size,period,delay){
+  const age=((t+delay)%period)/3.2;
+  if(age>1)return;
+  brush.save();
+  brush.translate(x,y);
+  for(let i=0;i<3;i++){
+    const u=age-i*.12;
+    if(u<=0)continue;
+    brush.beginPath();brush.ellipse(0,0,size*u,size*.21*u,0,.24+i,Math.PI*1.94+i);
+    brush.globalAlpha=.68*Math.sin(u*Math.PI)**.62*(1-u);
+    brush.strokeStyle='#ffe0b0';brush.lineWidth=.6;brush.stroke();
+    brush.translate(.4,.55);brush.strokeStyle='#653e50';brush.stroke();
+  }
+  brush.restore();
+}
 function river(t){
   if(!base.naturalWidth)return;
   const sx=base.width/440,sy=base.height/247;
-  for(let y=136;y<190;y+=.77){
-    const w=260-Math.max(0,y-148)*2.65;
-    const dx=Math.cos(y*.47-t*1.62)*.91+.6*Math.sin(t+y*.73);
-    brush.drawImage(base,(156+dx)*sx,(y+.4*Math.sin(y*.6+t))*sy,w*sx,sy,156,y,w,1);
+  // Taper both displacement and opacity to zero before the boats and reeds.
+  for(let y=138;y<174;y+=.67){
+    const u=y-138;
+    const left=153+u*.88, right=402-u*1.68;
+    const strength=Math.sin(Math.PI*u/36);
+    const dx=strength*(Math.cos(y*.47-t*1.62)*.91+.6*Math.sin(t+y*.73));
+    const dy=strength*.26*Math.sin(y*.6+t);
+    for(let edge=0;edge<6;edge++){
+      const l=left+edge*4,r=right-edge*4;
+      const span=edge===5?r-l:4;
+      brush.globalAlpha=strength*(edge+1)/6;
+      for(const x of (edge===5?[l]:[l,r-span])){
+        brush.drawImage(base,(x+dx)*sx,(y+dy)*sy,span*sx,sy*.68,x,y,span,.68);
+      }
+    }
   }
-  for(let i=0;i<35;i++){
-    brush.save();brush.translate(186+Math.sin(7*i)*13,137+i*1.23);brush.scale(1,.17);
-    haze(0,0,4,'#ffdc87',.32+.31*Math.sin(t*3+i*8));brush.restore();
+  brush.globalAlpha=1;
+  for(let i=0;i<30;i++){
+    brush.save();brush.translate(186+Math.sin(7*i)*9,137+i*.88);brush.scale(1,.17);
+    haze(0,0,3.8,'#ffdc87',.26+.23*Math.sin(t*3+i*8));brush.restore();
   }
-  vapor(264,117,25,48,t,true);
-  for(const [x,y,w,h] of [[85,48,53,78],[183,1,100,92],[283,0,76,80],[295,218,122,-60],[136,206,27,-44]]) breeze(x,y,w,h,t);
-  const f=(t%12)/2.8;
-  if(f>1)return;
-  const x=339,y=158;
-  brush.save();brush.translate(x,y);brush.scale(1,.38);
-  // A turn beneath the surface. The flash of flank vanishes under expanding rings.
-  if(f<.36){
-    brush.save();brush.rotate(-.43+f*2.9);brush.scale(Math.sin(f/.36*Math.PI),.68);
-    brush.fillStyle='#402e48';brush.fill(new Path2D('M-7 0Q-1 -6 6 0Q0 3 -7 0L-10 2Q-8 0 -10 -3Z'));
-    brush.strokeStyle='#fab889';brush.lineWidth=.85;brush.stroke(new Path2D('M-4 -1Q0 -4 5 0'));brush.restore();
-  }
-  for(let i=0;i<3;i++){
-    const u=f-i*.12;if(u<0)continue;
-    brush.beginPath();brush.ellipse(0,0,22*u,18*u,0,.2,Math.PI*1.93);
-    brush.globalAlpha=.74*(1-u);brush.strokeStyle='#ffd7a3';brush.lineWidth=.75;brush.stroke();
-    if(u<.5)haze(5*Math.sin(i*15),-11*Math.sin(u*6),1.3,'#fff0c1',.8);
-  }
-  brush.restore();
+  vapor(264,113.5,23,48,t,true);
+  for(const [x,y,w,h] of [[85,48,53,78],[183,1,100,92],[283,0,76,80]]) breeze(x,y,w,h,t);
+  ripples(t,321,151,18,14,1);
+  ripples(t,217,161,13,16,6);
+  ripples(t,248,144,10,19,10);
 }
 function living(now){
   if(!stillAir.matches) motionId=requestAnimationFrame(living);

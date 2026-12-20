@@ -489,7 +489,7 @@ function createWorkshop({ settings, sound, onSelect, onSave, onFinish, onReturnT
     }
     const resumeMark=graphicReader.hasAttribute('data-resume');
     graphicReader.removeAttribute('data-resume');
-    const url = immersive ? 'comics/rothschild/village.html?v=nocturne5&role='+guestRole+(resumeMark?'&resume=1':'') : 'comics/rothschild/' + page + '.html?mode=reading&level=' + settings.level() +
+    const url = immersive ? 'comics/rothschild/village.html?v=terrace1&role='+guestRole+(resumeMark?'&resume=1':'') : 'comics/rothschild/' + page + '.html?mode=reading&level=' + settings.level() +
       '&v=reader6&attempt=' + readingAttempt + '#chapter-1';
     graphicFrame.title = 'Читать «' + work().title + '»';
     document.querySelector('#graphic-reader-title').textContent = work().title;
@@ -570,7 +570,7 @@ function createWorkshop({ settings, sound, onSelect, onSave, onFinish, onReturnT
     finishReading(Boolean(graphicFrame.contentDocument?.querySelector('#comic-finale:not([hidden])')));
   });
   graphicReader.addEventListener('close', () => {
-    if (graphicReader.returnValue === 'cabinet') return;
+    if (graphicReader.returnValue === 'cabinet' || graphicReader.returnValue === 'finish') return;
     graphicFrame.contentDocument?.querySelector('#finale-audio')?.pause();
     void sound.start();
     if (readingComic && finished && !ui['manuscript-page'].hidden) {
