@@ -15,7 +15,19 @@ a,button { color:inherit; }
 .book-word {white-space:nowrap;display:inline-block;}
 .book-ink i {font-style:normal;display:inline-block;opacity:0;transform-origin:center;transition:opacity .34s;}
 .book-ink i.visible {opacity:calc(1 - var(--ash,0));transform:translate(calc(var(--dx) * var(--ash,0) * 1em),calc(var(--dy) * var(--ash,0) * 1em)) rotate(calc(var(--turn) * var(--ash,0) * 1deg));filter:blur(calc(var(--ash,0) * .17em));}
-.book-picture {position:absolute;inset:25% 14.5% 20% 52.3%;opacity:0;transform:skewY(-1deg);background:center/cover;mix-blend-mode:multiply;mask-image:radial-gradient(ellipse closest-side,#000 61%,#0007 86%,transparent 100%);}
+.book-picture {
+  position:absolute;left:52.7%;top:36.4%;width:27.2%;aspect-ratio:16/9;opacity:0;
+  background:center/cover;isolation:isolate;
+  mask-image:radial-gradient(ellipse farthest-corner,black calc(var(--radius) - 17%),transparent var(--radius)),
+    linear-gradient(to right,transparent,#000 var(--edge),#000 calc(100% - var(--edge)),transparent),
+    linear-gradient(transparent,#000 var(--edge),#000 calc(100% - var(--edge)),transparent);
+  mask-composite:intersect;
+}
+.book-picture:has(canvas){background-size:0 0}
+.book-picture canvas,.book-picture:after{position:absolute;inset:0;width:100%;height:100%}
+.book-picture canvas{opacity:calc(1 - var(--colour))}
+.book-picture:after{content:'';background:center/cover no-repeat url(../../assets/village-lane.jpg);opacity:var(--colour)}
+.paper-spread{transform-origin:66.3% 50%}
 .upper {position:absolute;inset:clamp(12px,4vmin,34px) 5% auto;display:flex;justify-content:space-between;align-items:start;gap:12px;z-index:5;pointer-events:none;}
 .crumb {font-size:clamp(12px,2.5vmin,16px);text-transform:uppercase;letter-spacing:.13em;margin:0;}
 .crumb strong {font-weight:normal;text-transform:none;letter-spacing:.05em;font-size:1.55em}
@@ -97,10 +109,9 @@ a,button { color:inherit; }
 @keyframes inspect-in{from{opacity:0;transform:scale(.94)}}
 .book-ink {font:2.14cqw/1.26 Kurale;color:#452118;top:24%;left:18.8%;right:53%;transform:perspective(70cqw) rotateX(7deg) rotateZ(1.7deg) skewX(-4deg);transform-origin:center}
 .book-word:first-child i:first-child{font-size:1.75em;line-height:.75;color:#7a3420}
-.book-ink i{opacity:.79}
+.book-ink i{opacity:calc(.6 * (1 - var(--ash,0)))}
 .book-ink i.visible{animation:lit-ink 1.65s both;filter:none}
 @keyframes lit-ink{0%,100%{color:inherit;text-shadow:0 1px #fff2aa42}38%{color:#fff3b7;text-shadow:0 0 .11em #fff7cf,0 0 .32em #ffbf26,0 0 .76em #d05704}}
-.paper-town{position:absolute;inset:3% 12% 28% 22%;background:url(../../assets/village-pop.webp) center bottom/contain no-repeat;opacity:var(--rise,0);filter:drop-shadow(0 0 1.25cqw #ffa5509c);transform-origin:50% 91%;transform:perspective(70cqw) rotateX(calc((1 - var(--rise,0))*-80deg)) scale(calc(.32 + var(--rise,0)*.68))}
 .screen[data-opening] .telling,.speaker{display:none}
 .telling{bottom:3.85rem;padding:1.5em 6% .75em;background:linear-gradient(transparent,#20111fbc 49%,#1d1020c9);font:clamp(16px,2.52vmin,25px)/1.35 Kurale,Georgia,serif}
 .line{max-width:65ch}
@@ -135,9 +146,8 @@ a,button { color:inherit; }
 @media(prefers-reduced-motion:reduce){.book-ink i.visible,.inspect,.telling[data-dialogue]{animation:none}.scenery{transition:none}}
 @media(max-width:700px) and (orientation:portrait){
  .page-opening{background:radial-gradient(ellipse at 60% 48%,#744324,#28130d 57%,#160d0a 86%)}
- .paper-spread{width:152vw;transform-origin:56% 50%}
+ .paper-spread{width:152vw}
  .book-ink{left:21.1%;right:52%}
- .paper-town{inset:1% 20% 27%}
  .telling[data-dialogue]{top:max(57%,var(--box-y))}
  .telling[data-dialogue] .line{font-size:15px}
 }
@@ -151,8 +161,8 @@ a,button { color:inherit; }
 .screen[data-closing] {pointer-events:none}
 .book-ink{z-index:2}
 .book-ink i.visible{transform:translate(calc(var(--dx) * var(--ash,0) * 1em),calc(var(--dy) * var(--ash,0) * 1em)) rotate(calc(var(--turn) * var(--ash,0) * 1deg));opacity:calc(1 - var(--ash,0)*var(--ash,0));filter:drop-shadow(0 0 calc(.33em * var(--ash,0)) #ffcb62)}
-@media(prefers-reduced-motion:no-preference){.page-opening{animation:open-page 1.15s ease-out both}}
-@keyframes open-page{from{filter:brightness(.24);scale:.91}to{filter:none;scale:1}}
+@media(prefers-reduced-motion:no-preference){.page-opening{animation:open-page .94s ease-out both}}
+@keyframes open-page{from{filter:brightness(.7)}to{filter:none}}
 
 /* The story and its controls share a stable frame at either orientation. */
 .landscape{filter:saturate(.79) sepia(.12)}
@@ -185,7 +195,7 @@ a,button { color:inherit; }
 .candles i{height:20px;width:9px;background:linear-gradient(90deg,#ac7853,#ffdfa0,#b08054);box-shadow:0 2px 5px #140903}
 .candles i:before{top:-13px;height:12px;width:6px;left:1.5px}
 .candles i.out{opacity:.68;background:#493532;transform-origin:bottom;transform:scaleY(.5);transition:transform 1s}
-.candles i.out:after,.wick-finale i{content:'';position:absolute;bottom:100%;background:#ffe5c28c;filter:blur(4px);border-radius:50%;width:7px;height:48px;animation:smoke 2.2s ease-out both}
+.candles i.out:after{content:'';position:absolute;bottom:100%;background:#ffe5c28c;filter:blur(4px);border-radius:50%;width:7px;height:48px;animation:smoke 2.2s ease-out both}
 @keyframes smoke{from{transform:translateY(0) scale(.3)}to{opacity:0;transform:translate(12px,-59px) scale(2.4) rotate(-23deg)}}
 .wick-finale{display:none}
 [data-dawn] .telling{display:grid;place-items:center;text-align:center;padding:2rem 1rem;background:linear-gradient(transparent,#140e17d6 26%);bottom:0}
@@ -195,10 +205,29 @@ a,button { color:inherit; }
 [data-dawn] .wick-finale{display:block;width:40px;height:min(12svh,112px);margin:1rem auto .5rem;position:relative}
 .wick-finale svg{position:absolute;height:100%;width:auto;left:50%;transform:translateX(-50%);filter:drop-shadow(0 6px 6px #160d0a)}
 .wick-finale:after{content:'';position:absolute;left:25%;bottom:96%;width:50%;height:44%;border-radius:60% 40% 50% 50% / 78% 78% 22% 22%;background:linear-gradient(#fffde2,#fff3aa 80%,#be7342);box-shadow:0 0 15px 6px #ffd36b,0 0 48px 24px #fa821c;transform-origin:bottom;animation:last-match 2s both}
-@keyframes last-match{65%{transform:skewX(9deg)}100%{opacity:0;transform:scale(.04) skewX(-38deg)}}
-.wick-finale i{opacity:0;left:40%;animation:curl 3s 1.8s both}
-.wick-finale i+i{animation-delay:2.1s;left:50%}.wick-finale i:last-child{animation-delay:2.6s}
-@keyframes curl{30%{opacity:.72}100%{transform:translate(-23px,-90px) scale(3) rotate(25deg);opacity:0}}
+@keyframes last-match{
+  0%,38%{opacity:1;transform:skewX(-4deg) scale(.93,1)}
+  21%{transform:skewX(5deg) scale(.95,.88)}
+  65%{opacity:1;transform:skewX(9deg) scale(.86,1.08)}
+  81%{opacity:.82;transform:skewX(-19deg) scale(.67,.54)}
+  100%{opacity:0;transform:scale(.04) skewX(-38deg)}
+}
+.wick-finale .wick-smoke{
+  bottom:98%;height:min(14svh,124px);width:auto;overflow:visible;color:#fff4d8;
+  filter:blur(.8px);pointer-events:none;transform-origin:50% 100%;
+}
+.wick-smoke path{opacity:0;stroke-width:2;stroke-dasharray:63 110;animation:curl 3.3s 1.76s ease-out both}
+.wick-smoke path:nth-child(2){stroke-width:5;filter:blur(2px);animation-delay:1.9s}
+.wick-smoke path:last-child{stroke-width:1.25;animation-delay:2.24s}
+@keyframes curl{
+  from{stroke-dashoffset:64;opacity:0}
+  18%{opacity:.64}
+  56%{opacity:.3;stroke-dashoffset:-7}
+  to{opacity:0;stroke-dashoffset:-101}
+}
+@media(prefers-reduced-motion:reduce){
+  .wick-smoke,.wick-finale:after{display:none}
+}
 .book-panel{position:absolute;z-index:7;top:50%;left:50%;transform:translate(-50%,-50%);width:min(90vw,490px);background:#20161bf7;outline:1px solid #bc9867;outline-offset:-7px;color:#ffe8c9;padding:1.6em;text-align:center;max-height:73svh;overflow:auto;box-shadow:0 18px 90px #130e14}
 .book-panel h2{font:normal 1.32em Kurale;margin:.3em 0}
 .book-panel p{font-size:.9em}

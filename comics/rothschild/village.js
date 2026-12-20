@@ -245,6 +245,56 @@ function composeFrame(){
   telling.style.setProperty('--height',Math.max(18,top-my-11)+'px');
 }
 
+// The same street is first printed in hatched lines and then seen in colour.
+function engraveStreet(image) {
+  const plate=document.createElement('canvas');
+  const w=plate.width=896, h=plate.height=504;
+  const pen=plate.getContext('2d');
+  if(!pen)return;
+  pen.drawImage(image,0,0,w,h);
+  const impression=pen.getImageData(0,0,w,h);
+  const data=impression.data;
+  const tones=new Float32Array(w*h);
+  for(let n=0;n<tones.length;n++){
+    const i=n*4;
+    tones[n]=(data[i]*.32+data[i+1]*.56+data[i+2]*.12)/255;
+  }
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const n=y*w+x, i=n*4;
+    const t=tones[n];
+    const edge=Math.max(0,(tones[n-1]??t)+(tones[n-w]??t)-2*t);
+    const bend=Math.sin(x*.06)+Math.cos(y*.11)*.45;
+    const cut=Math.sin((x+y*1.65)*.78+bend);
+    const cross=Math.sin((x-y*1.1)*.84-bend);
+    const density=.83-t+.25*cut+.18*cross+1.6*edge;
+    data[i]=62;data[i+1]=29;data[i+2]=13;
+    data[i+3]=240*ease(.08,.75,density);
+  }
+  pen.putImageData(impression,0,0);
+  picture.prepend(plate);
+}
+
+function printStreet(t){
+  const approach=ease(.31,.67,t);
+  const dive=ease(.58,.985,t);
+  const colour=ease(.63,.91,t);
+  const ash=ease(.24,.56,t);
+  // Align the centre of the printed plate with the street's vanishing point.
+  const width=spread.offsetWidth;
+  const fit=scenery.offsetWidth*1.02/(width*.272);
+  const start=Math.max(0,(width-innerWidth)/width)*.4;
+  const shift=start-(start+.163)*approach;
+  const scale=(1+approach*.55)*Math.pow(fit/1.55,dive);
+  spread.style.transform=reduced.matches?'none':'scale('+scale+')';
+  spread.style.translate=reduced.matches?'-50% -50%':(-50+100*shift)+'% -50%';
+  picture.style.setProperty('--edge',(6*(1-colour)+.1)+'%');
+  picture.style.setProperty('--colour',colour);
+  picture.style.setProperty('--radius',(ease(.06,.57,t)*109)+'%');
+  picture.style.opacity=String(ease(.04,.18,t));
+  ink.style.setProperty('--ash',ash);
+  oldPage.style.opacity=String(1-ease(reduced.matches ? .72 : .956,1,t));
+}
+
 function setPaper(text){
   const words=text.split(' ');
   let number=0;
@@ -270,7 +320,10 @@ function setPaper(text){
     if(shown<glyphs.length) printingInk=requestAnimationFrame(paintInk);
   }
   printingInk=requestAnimationFrame(paintInk);
-  picture.style.backgroundImage='url("'+asset('lane')+'")';
+  const street=new Image();
+  street.onload=()=>engraveStreet(street);
+  street.src=asset('lane');
+  picture.style.backgroundImage='url("'+street.src+'")';
 }
 
 function showText(text) {
@@ -438,18 +491,31 @@ function paint(){
   else if(wasOpening!==opening) soundAt(scenes[next]?.chapter);
   const current=scenes[next];
   progress=Math.max(0,Math.min(1,(walking-current.start)/current.length));
-  const atlas=ease(.19,.62,position/openingLength);
-  const dive=ease(.63,1,position/openingLength);
-  const ash=ease(.15,.72,position/openingLength);
   oldPage.hidden=!opening;
-  oldPage.style.opacity=String(1-ease(.85,1,position/openingLength));
-  spread.style.transform=reduced.matches?'none':'scale('+(1+dive**2*5.2)+')';
-  spread.style.translate=reduced.matches?'-50% -50%':'calc(-50% - '+dive*13+'%) -50%';
-  picture.style.opacity=String(atlas);
-  picture.style.mixBlendMode=dive>.64?'normal':'multiply';
-  ink.style.setProperty('--ash', String(ash));
-
+  if(opening)printStreet(position/openingLength);
   composeFrame();
+}
+
+// The arrows follow the same path as scrolling. Wheel and touch take over immediately.
+let pageMotion=0;
+function releasePage(){
+  cancelAnimationFrame(pageMotion);
+  pageMotion=0;
+}
+for(const event of ['pointerdown','wheel','touchstart','keydown']){
+  window.addEventListener(event,releasePage,{capture:true,passive:true});
+}
+function crossPage(target){
+  releasePage();
+  const from=scrollY/(screen.offsetHeight*.83);
+  const started=performance.now();
+  const duration=reduced.matches?0:Math.min(2100,450+Math.abs(target-from)*740);
+  function travel(now){
+    const t=duration?ease(0,duration,now-started):1;
+    scrollTo({top:(from+(target-from)*t)*screen.offsetHeight*.83,behavior:'instant'});
+    pageMotion=t<1?requestAnimationFrame(travel):0;
+  }
+  travel(started);
 }
 
 function navigate(step){
@@ -458,13 +524,13 @@ function navigate(step){
   if(step>0&&find('.forward').disabled)return;
 
   if(screen.hasAttribute('data-opening') && step>0) {
-    window.scrollTo({top:(openingLength+.018)*screen.offsetHeight*.83,behavior:reduced.matches?'instant':'smooth'});
+    crossPage(openingLength+.018);
     return;
   }
   soundAt(scenes[index]?.chapter);
   if(step<0 && screen.hasAttribute('data-opening')){if(parent===window)home();else notify('svecha:cabinet');return;}
   if(step<0 && index===0) {
-    window.scrollTo({top:0,behavior:'instant'});
+    crossPage(0);
     return;
   }
   if(step>0 && index===scenes.length-1){find('.finish').click();return;}

@@ -327,7 +327,7 @@ function createFortune() {
       if (id !== renderId) return;
       clearExport();
       const status = get('export-status');
-      status.textContent = 'JPEG не сформировался. Нажми «Открыть карточку», чтобы повторить.';
+      status.textContent = 'JPEG не сформировался. Нажми «Открыть предсказание», чтобы повторить.';
       status.hidden = false;
     });
   }
@@ -460,7 +460,7 @@ function createFortune() {
     get('redraw').hidden = !random;
     apply.page.disabled = true;
     apply.line.disabled = true;
-    submit.textContent = random ? 'Открыть предсказание' : 'Открыть карточку';
+    submit.textContent = 'Открыть предсказание';
     submit.disabled = true;
     get('position').textContent = '';
     get('guide').hidden = Boolean(excerptBook);
