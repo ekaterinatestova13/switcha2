@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Скрипка Ротшильда · Свеча</title>
-  <link rel="stylesheet" href="village.css?v=lamplight-1">
-  <script defer src="atmosphere.js?v=lamplight-1"></script>
-  <script defer src="village.js?v=lamplight-1"></script>
+  <link rel="stylesheet" href="village.css?v=nocturne4">
+  <script defer src="atmosphere.js?v=nocturne4"></script>
+  <script defer src="village.js?v=nocturne4"></script>
 </head>
 <body>
   <main class="journey" aria-label="Скрипка Ротшильда">
@@ -14,7 +14,7 @@
       <div class="scenery">
         <div class="landscape" aria-hidden="true"></div>
         <canvas class="living" aria-hidden="true"></canvas>
-        <div class="medical" hidden><button class="prescription" aria-label="Прочесть назначение фельдшера"></button><button class="jar" aria-label="Заглянуть в банку с пиявками"></button></div>
+        <button class="abacus" hidden aria-label="Сосчитать упущенные проценты"></button><div class="medical" hidden><button class="prescription" aria-label="Прочесть назначение фельдшера"></button><button class="jar" aria-label="Заглянуть в банку с пиявками"></button></div>
         <div class="details-room" hidden>
           <i class="stove-light" aria-hidden="true"></i>
           <i class="wood-beetle" aria-hidden="true"></i>
@@ -27,32 +27,50 @@
         <div class="paper-spread" aria-hidden="true">
           <div class="book-picture"></div>
           <div class="book-ink"></div>
-          <div class="paper-town"></div>
+
         </div>
       </div>
-      <div class="inspect" hidden><div class="rx">М. Иванова<br>❦<br>Холодный компресс на голову.<br>Порошки, по два в день.<small>По рассказу А. П. Чехова</small></div><button>Отойти</button></div>
+      <div class="inspect" hidden><div class="rx">Для Марфы<br>❦<br>Холодный компресс на голову.<br>Порошки, по два в день.<small>По рассказу А. П. Чехова</small></div><button>Вернуться к рассказу</button></div>
       <div class="vignette" aria-hidden="true"></div>
       <div class="upper">
         <p class="crumb">Антон Чехов<br><strong>Скрипка Ротшильда</strong></p>
         <div class="tools">
+          <button class="home" aria-label="В начало игры" title="В начало игры">⌂</button>
+          <button class="mark" aria-label="Положить закладку и прерваться" title="Закладка и пауза"><svg width="16" height="19" viewBox="0 0 16 19" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 1H14V17L8 13L2 17Z"/></svg></button>
           <button type="button" class="mute" aria-label="Весь звук"></button>
           <button class="mix" aria-label="Настройки звука">⚙</button>
-          <button type="button" class="hear" aria-label="Музыка рассказа" aria-pressed="true">♫</button>
-          <details><summary>Чтение</summary>
+          <button type="button" class="hear" aria-label="Что звучит" title="Что звучит">♫</button>
+          <details hidden><summary>Текст</summary>
             <label>Скорость текста <input class="speed" type="range" min="14" max="105" step="1" value="44"></label>
-            <button type="button" class="reveal">Показать фразу целиком</button>
+            <button type="button" class="reveal">Показать фразу</button>
             <a href="../../assets/books/violin.txt" target="_blank" rel="noopener">Текст рассказа</a>
           </details>
         </div>
       </div>
-      <div class="candles" role="status" aria-label="Горят три свечи"><i></i><i></i><i></i></div>
+      <section class="book-panel" hidden>
+      <h2></h2><p></p><div class="extras"></div><button class="dismiss">Продолжить</button>
+    </section>
+    <div class="candles" role="status" aria-label="Горят три свечи"><i></i><i></i><i></i></div>
       <div class="telling">
         <span class="speaker"></span>
         <p class="line" aria-hidden="true"></p><p class="audible-line" aria-live="polite"></p>
         <small class="aside"></small><p class="object-whisper" aria-live="polite"></p>
-        <div class="prompts"></div>
-        <button type="button" class="abacus" hidden>Передвинуть костяшки</button>
-        <button type="button" class="finish" hidden>Закрыть книгу на рассвете</button>
+        <div class="reaction" hidden></div><div class="prompts"></div>
+
+        <div class="wick-finale" aria-hidden="true">
+          <svg viewBox="0 0 112 106" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="tallow"><stop stop-color="#553429"/><stop offset=".13" stop-color="#c88a50"/><stop offset=".33" stop-color="#f9dda0"/><stop offset=".57" stop-color="#d89a57"/><stop offset=".9" stop-color="#874428"/><stop offset="1" stop-color="#4f3027"/></linearGradient>
+              <linearGradient id="brass"><stop stop-color="#261817"/><stop offset=".21" stop-color="#d2944d"/><stop offset=".27" stop-color="#fff3ba"/><stop offset=".42" stop-color="#a56329"/><stop offset=".78" stop-color="#382020"/><stop offset=".93" stop-color="#bd8348"/><stop offset="1" stop-color="#301c17"/></linearGradient>
+            </defs>
+            <path fill="url(#tallow)" d="M37 9Q41 2 47 7Q56 11 67 5Q74 2 75 9V73H37Z"/>
+            <path fill="#f1c888" d="M37 8Q41 4 52 6Q66 3 75 7Q68 13 54 11Q43 8 37 10Z"/>
+            <path fill="#5a3020" d="M56 9Q57 3 53 0H56Q60 4 58 9"/>
+            <path fill="#fff1ba" opacity=".62" d="M38 9C49 4 55 16 70 8Q64 9 64 18C65 32 59 31 60 22C61 13 50 11 48 19Q46 27 48 35C51 49 43 50 44 39L44 18Q44 10 38 9"/>
+            <path fill="url(#brass)" stroke="#c79350" d="M5 77Q2 73 37 70V73Q56 78 75 73V70Q111 73 107 77Q94 88 68 90Q62 94 79 100Q55 106 33 100Q50 94 44 90Q15 87 5 77"/>
+            <path fill="url(#brass)" stroke="#ebb76f" d="M32 63Q56 67 80 63L77 76Q57 84 35 76Z"/>
+            <path stroke="#ffd99b" fill="none" d="M6 77Q56 91 106 77M34 68Q56 73 79 68"/>
+          </svg><i></i><i></i><i></i></div><button type="button" class="finish" hidden>Закрыть книгу на рассвете</button>
       </div>
       <nav class="step" aria-label="Ход по городку">
         <button type="button" class="back" aria-label="Назад">←</button>
@@ -62,8 +80,10 @@
     <div class="path" aria-hidden="true"></div>
   </main>
   <div class="shut" aria-hidden="true"></div>
-  <audio class="cart" src="../../assets/cart.wav" preload="auto"></audio>
-  <audio class="hens" src="../../assets/yard.mp3" preload="auto"></audio>
+  <audio class="cart" src="../../assets/wayside.wav" loop preload="auto"></audio>
+  <audio class="fire" src="../../assets/hearth.wav" loop preload="none"></audio>
+  <audio class="glass" src="../../assets/pharmacy.wav" loop preload="none"></audio>
+  <audio loop class="hens" src="../../assets/yard.mp3" preload="auto"></audio>
   <audio class="procession" src="../../assets/procession.wav" preload="none" loop></audio>
   <audio class="solo" src="../../assets/last-air.wav" preload="none" loop></audio>
   <audio class="wedding" src="../../assets/village-wedding.wav" preload="none" loop></audio>

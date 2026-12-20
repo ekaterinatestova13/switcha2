@@ -75,23 +75,27 @@ function nightSprite(file) {
 const guestHands=nightSprite('guest-hands.png');
 
 const lanternCat=nightSprite('cat-lantern.png');
-let catCels;
+const stride=nightSprite('stride.webp');
+let catCels, strideCels;
 
-function prepareCatCels() {
-  const tileWidth=lanternCat.naturalWidth/4;
-  const tileHeight=lanternCat.naturalHeight/3;
+function prepareCatCels(sheet=lanternCat) {
+  const tileWidth=sheet.naturalWidth/4;
+  const tileHeight=sheet===stride?326:sheet.naturalHeight/3;
   return Array.from({length:12},(_,cell)=>{
     const tile=document.createElement('canvas');
     tile.width=tileWidth;
     tile.height=tileHeight;
     const g=tile.getContext('2d',{willReadFrequently:true});
-    g.drawImage(lanternCat,cell%4*tileWidth,Math.floor(cell/4)*tileHeight,tileWidth,tileHeight,0,0,tileWidth,tileHeight);
+    g.drawImage(sheet,cell%4*tileWidth,Math.floor(cell/4)*tileHeight,tileWidth,tileHeight,0,0,tileWidth,tileHeight);
     const picture=g.getImageData(0,0,tileWidth,tileHeight);
     let low=0;
     for(let i=0;i<picture.data.length;i+=4){
       const alpha=picture.data[i+3];
       const red=picture.data[i],green=picture.data[i+1],blue=picture.data[i+2];
-      if(red>160 && green<38 && blue<34) picture.data[i+3]=0;
+      if(sheet===stride){
+        // Attenuate the pale translucent matte outside the painted fur.
+        picture.data[i+3]=255*(1-easeBetween(green,169,194))*easeBetween(alpha,80,164);
+      }else if(red>160 && green<38 && blue<34) picture.data[i+3]=0;
       else picture.data[i+3]=Math.round(alpha*easeBetween(alpha,38,190));
       if(picture.data[i+3]>143) low=Math.max(low,Math.floor(i/4/tileWidth));
     }
@@ -101,7 +105,7 @@ function prepareCatCels() {
 }
 
 function paintCat(ctx,frame,x,y,width,light){
-  const {tile,low}=catCels[frame];
+  const {tile,low}=frame>=12?strideCels[frame-12]:catCels[frame];
   const height=width*tile.height/tile.width;
   ctx.save();
   ctx.translate(x,y);
@@ -119,58 +123,58 @@ function paintCat(ctx,frame,x,y,width,light){
 function distantCat(ctx,t,world){
   if(!lanternCat.naturalWidth) return;
   catCels??=prepareCatCels();
+  world.entered??=t;
+  const enter=world.flee!=null || matchMedia('(prefers-reduced-motion: reduce)').matches?1:easeBetween(t-world.entered,.24,2.4);
   const elapsed=world.flee==null?-1:t-world.flee;
-  const u=Math.max(0,Math.min(1,(elapsed-.32)/3.45));
-  const run=u*u*(2-u);
-  const x=339-276*run;
-  const y=258+22*Math.sin(run*2.35)-6*run;
-  const size=25+10*run;
-  // Rest, lift, several licks, rub the ear, then lower the paw.
+  const u=Math.max(0,Math.min(1,(elapsed-.46)/6.7));
+  const run=easeBetween(u,0,1);
+  const x=388-50*enter-277*run;
+  const y=251+10*enter+17*Math.sin(run*Math.PI*.85)-1*run;
+  const width=23+4*enter+5*run;
   const wash=[0,0,0,1,1,2,2,5,2,2,5,2,2,5,2,3,3,4,5,2,1,0];
-  const frame=elapsed<0?wash[Math.floor(t*3.25)%wash.length]:
-    elapsed<.32?7:run>=1?6:8+Math.floor(run*40)%4;
+  const walk=enter<1||u>0&&u<1;
+  if(stride.naturalWidth)strideCels??=prepareCatCels(stride);
+  const cycle=(388-x)*.45;
+  const frame=walk?(strideCels?12+Math.floor(cycle)%12:8+Math.floor(cycle/3)%4):elapsed<0?wash[Math.floor(t*3)%wash.length]:u>=1?6:7;
   ctx.save();
-  // Restore the painted seat, front rail and both legs in front of the cat.
-  ctx.clip(new Path2D('M0 0H690V388H0Z M0 0H123V252L75 269L68 292L63 293L65 272H49L42 294L35 294L38 270H0Z M107 253L114 251L120 272L116 274Z'),'evenodd');
-  paintCat(ctx,frame,x,y,size,.85-.42*easeBetween(run,.68,1));
+  ctx.clip(new Path2D('M0 0H690V388H0Z M372 205H417V303H378L372 280Z M0 0H130V232L120 244L75 266L73 293L68 293L68 268L29 261L22 298H14V264H0Z M111 247L117 243L124 269H120Z'),'evenodd');
+  const light=(.61+.28*enter)*(.46+.54*(1-easeBetween(run,.12,.87)))*(walk?.78:1);
+  paintCat(ctx,frame,x,y+(walk?.35*Math.sin(cycle*Math.PI/3):0),width*(walk?1.32:1),light);
   ctx.restore();
 }
 
+const streetAnimals=nightSprite('animals.webp');
+function streetCel(ctx,n,x,y,w,brightness=1,flip=false){
+  if(!streetAnimals.naturalWidth)return;
+  const d=streetAnimals.width/4;
+  ctx.save();ctx.translate(x,y);if(flip)ctx.scale(-1,1);
+  ctx.scale(1,.17);
+  const sh=ctx.createRadialGradient(0,0,0,0,0,w*.45);
+  sh.addColorStop(0,'#1a0b17bc');sh.addColorStop(1,'#18091500');
+  ctx.fillStyle=sh;ctx.fillRect(-w/2,-w/2,w,w);ctx.scale(1,1/.17);
+  ctx.filter='brightness('+brightness+') sepia(.24) saturate(.79)';
+  const bottom=n<8?.986:n<12?.827:.82;
+  ctx.drawImage(streetAnimals,n%4*d+1,Math.floor(n/4)*d+1,d-2,d-2,-w/2,-w*bottom,w,w);
+  ctx.restore();
+}
 function catAtCafe(ctx,t,p) {
-  if(!lanternCat.naturalWidth || p<5.12) return;
-  catCels??=prepareCatCels();
-  const approach=easeBetween(p,5.12,6.53);
-  const x=549+72*Math.sin(approach*1.52);
-  const y=284+98*approach;
-  const width=42+55*approach;
+  if(p<5.12) return;
+  const f=easeBetween(p,5.12,6.45);
+  const x=561+71*Math.sin(f*2.15);
   ctx.save();
-  ctx.clip(new Path2D('M0 0H690V388H0Z M0 0H583L573 265Q581 298 585 325L586 354L572 388H0Z'),'evenodd');
-  const outside=x>585+width*.5;
-  if(outside) {
-    ctx.restore();ctx.save();
-  }
-  ctx.translate(x,y);
-  ctx.scale(-1,1);
-  paintCat(ctx,8+Math.floor(approach*24)%4,0,0,width,1);
+  ctx.clip(new Path2D('M591 230L577 264L581 288L592 332L584 354L584 388H690V230Z'));
+  streetCel(ctx,Math.floor(f*34)%8,x,266+122*f,46+81*f,.68+.23*f);
   ctx.restore();
 }
-
-// Heads pause between steps and dip independently to peck.
 function pigeons(ctx,img,t) {
-  const scale=img.width/690;
-  for(const [x,y,delay] of [[67,246,0],[92,256,2.7]]){
-    const cycle=(t+delay)%6.1;
-    const peck=Math.pow(Math.max(0,Math.sin(cycle*6.9)),2)*easeBetween(cycle,1.3,1.5)*(1-easeBetween(cycle,3.4,3.7));
-    const look=Math.sin(6*cycle)*.14;
-    ctx.save();ctx.translate(x,y);
-    ctx.save();
-    ctx.clip(new Path2D('M-3 7L-4 3L-2 -2H6V7L3 10Z'));
-    ctx.drawImage(img,(x+6)*scale,(y-2)*scale,10*scale,12*scale,-4,-2,10,12);
-    ctx.restore();
-    ctx.translate(0,8);ctx.rotate(peck*1.35+look);ctx.translate(0,-8);
-    ctx.clip(new Path2D('M-5 8L-3 3Q-2 -3 3 0L5 3L2 4L3 10Z'));
-    ctx.drawImage(img,(x-5)*scale,(y-2)*scale,11*scale,13*scale,-5,-2,11,13);
-    ctx.restore();
+  for(const [x,y,delay,w] of [[67,253,0,23],[94,266,3.8,25]]){
+    const cycle=(t+delay)%15, flip=cycle>7.5;
+    const phase=cycle%7.5;
+    const travel=easeBetween(phase,.25,3);
+    const step=Math.floor(travel*21);
+    const peck=[11,12,13,13,14,15,8,8,8];
+    const pose=phase<3?8+step%4:peck[Math.floor((phase-3)*6)%peck.length];
+    streetCel(ctx,pose,x+28*(flip?1-travel:travel),y+.38*Math.sin(step*1.6),w,.76,flip);
   }
 }
 
@@ -264,7 +268,6 @@ function gardenDoor(ctx,img,hall,p,t,world,still){
     lightAt(ctx,506,210,35,.29);
   }
   if(still) return;
-  pigeons(ctx,img,t);
   // The chosen shapes sit well inside the hanging cedar tips.
   ctx.save();
   ctx.clip(cedarTips);
@@ -323,57 +326,6 @@ function studyLife(ctx,img,t){
   ctx.restore();
 }
 
-const folioGrip=nightSprite('folio-spine.webp');
-const shelfVolumes=[
-  {x:89,y:224,w:35,h:166},
-  {x:125,y:229,w:35,h:166},
-  {x:161,y:237,w:37,h:161}
-];
-function pullFolio(ctx,img,folio,t){
-  if(!folio || !folioGrip.naturalWidth) return;
-  const {x,y,w,h}=shelfVolumes[folio.index];
-  const elapsed=t-folio.start;
-  const grab=easeBetween(elapsed,.08,.54);
-  const draw=easeBetween(elapsed,.54,1.3);
-  const hold=easeBetween(elapsed,1.24,1.57);
-  const size=179+draw*122;
-  const viewX=x-48+(1-grab)*555+draw*(ctx.canvas.width<ctx.canvas.height?72:135);
-  const viewY=y-6+(1-grab)*120-draw*10+hold*18;
-  ctx.save();
-  ctx.scale(690/img.width,388/img.height);
-  ctx.fillStyle='rgba(16,7,5,'+(draw*.94)+')';
-  ctx.beginPath();
-  ctx.moveTo(x,y);ctx.lineTo(x+w,y+3);ctx.lineTo(x+w,y+h);ctx.lineTo(x,y+h-4);
-  ctx.closePath();ctx.fill();
-  ctx.translate(viewX,viewY);
-  ctx.rotate(.035*draw+.018*hold);
-  // The sleeve continues past the visible frame even at the start of the pull.
-  const female=folio.role==='female';
-  const taking=elapsed<.51 && guestHands.naturalWidth;
-  const source=taking?guestHands:folioGrip;
-  const sw=source.naturalWidth/2,sh=source.naturalHeight*(taking?.46:1);
-  const sx=female?sw:0;
-  ctx.translate(taking?36:0,taking?42:0);
-  ctx.scale((taking?255:size)/sw,(taking?190:size*sh/sw)/sh);
-  // Continue the woven sleeve along its diagonal with the fabric at the
-  // two trailing edges. Keep the cuff and fingers at their natural scale.
-  const right=sw*.98, bottom=sh*.975;
-  ctx.save();
-  ctx.translate(right,0);
-  ctx.transform(1,.52,0,1,0,0);
-  ctx.drawImage(source,sx+right-24,0,23,bottom,0,0,sw*4,bottom+1);
-  ctx.restore();
-  ctx.save();
-  ctx.translate(0,bottom);
-  ctx.transform(1,0,1/.52,1,0,0);
-  const fabricStart=sw*(taking?.70:female?.68:.715);
-  ctx.drawImage(source,sx+fabricStart,bottom-16,right-fabricStart,15,fabricStart,0,right-fabricStart+2,sh*3);
-  ctx.restore();
-  ctx.drawImage(source,sx,0,right,bottom,0,0,right+.7,bottom+.7);
-  ctx.restore();
-}
-
-
 function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf,chapter}){
   const find=s=>scene.querySelector(s);
   const objects=find('.night-objects'), hint=find('.night-hint');
@@ -392,16 +344,25 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
   const guestWords=key=>role()==='male' ? (maleGuestLines[key] ?? nightLines[key][0]) : nightLines[key][0];
   const stops=[8,10.22,12.06,14.04,19];
   const panels=['Набережная','У столиков кафе','Кошка у террасы','Встреча','Вдоль моря','Сад Белой дачи','Прихожая','Кабинет'];
+  let exchange='',fromBookmark=false;
   const choices=()=>[
-    ['doctor','paw','writer'],
-    answers[0]==='doctor'?['village','two']:answers[0]==='writer'?['two','island']:['village','island'],
-    answers[1]==='village'?['schools','garden']:answers[1]==='island'?['garden','letter']:['book','letter']
+    ['doctor','paw','writer'], ['visit','local','wander'], ['view','garden','letter']
   ];
+  const forbidden=new Set(['interrupt','print','spoiler']);
+  function breakPact(key){
+    const veil=document.createElement('div');
+    veil.className='broken-oath';
+    veil.innerHTML='<small>Договор расторгнут</small><p></p><button>Зажечь свечу снова</button>';
+    veil.querySelector('p').textContent=nightLines[key][1];
+    veil.querySelector('button').onclick=()=>{veil.remove();resetSession();};
+    document.body.append(veil);sound.stop();
+    veil.querySelector('button').focus({preventScroll:true});
+  }
   const section=p=>p<4.48?0:p<6.48?1:p<7.18?0:p<9.28?2:p<10.6?3:p<12.45?4:p<15.55?5:p<17?6:7;
   function distance(){return (scene.offsetHeight-find('.stage').offsetHeight)/(9+limit);}
   function page(p){return (9+p)*distance();}
   function extend(){
-    limit=stops[unlocked ? answers.length+1 : 0];
+    limit=fromBookmark?19:stops[unlocked ? answers.length+1 : 0];
     scene.style.setProperty('--route-length',(9+limit)*100+'svh');
   }
   function stopSpeech(){
@@ -432,18 +393,30 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
     const audible=sound.canNarrate();
     if(audible){
       reading.addEventListener('ended',finishLine);
-      sound.readLine('assets/voices/'+trackKey+'.wav?v=lamplight-1');
+      sound.readLine('assets/voices/'+trackKey+'.wav?v=night2');
     }
     if(!guest) painter.speak(key,audible);
     speechTimer=setTimeout(finishLine,voiceCues[trackKey].length*1000/speechRate+(audible?950:100));
   }
-  function offer(index){
+  function offer(index,second=false){
     replies.replaceChildren();
-    for(const key of choices()[index]){
+    const list=second?['village','practice','two']:choices()[index];
+    const trap=['interrupt','print','spoiler'][index];
+    for(const key of second?list:[...list,trap]){
       const b=document.createElement('button');
       b.type='button';
       b.textContent=guestWords(key);
       b.onclick=()=>{
+        if(forbidden.has(key)){
+          replies.replaceChildren();
+          line('ask-'+key,()=>line(key,()=>breakPact(key)));
+          return;
+        }
+        if(index===1 && !second){
+          exchange=key;replies.replaceChildren();
+          line('ask-'+key,()=>line(key,()=>offer(1,true)));
+          return;
+        }
         answers.length=index;
         answers.push(key);
         extend();
@@ -523,10 +496,10 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
       }
     }
     b.onpointerenter=enter;
-    b.onfocus=enter;
     b.onpointerleave=()=>{
       if(key==='cat' && world.scratch===null){world.hover=false;sound.purr(false);}
     };
+    b.onfocus=e=>{if(e.target.matches(':focus-visible'))enter();};
     b.onclick=()=>{enter();act?.();};
     objects.append(b);
   }
@@ -544,7 +517,7 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
     sit();
     if(world.rest>.5) return;
     line('bench',()=>{
-      for(const key of ['quiet','remember']){
+      for(const key of ['quiet','remember','third']){
         const option=document.createElement('button');
         option.textContent=guestWords(key);
         option.onclick=()=>{
@@ -563,7 +536,7 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
       const back=document.createElement('button');
       back.className='look-back';
       back.type='button';
-      back.textContent='Отойти';
+      back.textContent='К общему виду';
       back.onclick=()=>lookAt(world.look);
       objects.append(back);
     }
@@ -573,7 +546,7 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
     world.inspect={what,at:performance.now()/1000};
     objects.querySelector('.look-back')?.remove();
     const back=document.createElement('button');
-    back.type='button';back.className='look-back';back.textContent='Отойти';
+    back.type='button';back.className='look-back';back.textContent=what==='letter'?'Отложить письмо':'В прихожую';
     back.onclick=()=>{world.inspect=null;back.remove();stopSpeech();caption.textContent='';hint.textContent='';painter.move(position,landing);};
     objects.append(back);
     objects.querySelectorAll('.night-target').forEach(button=>button.disabled=true);
@@ -602,8 +575,8 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
       }
       book.onclick=()=>{
         if(openingBook || index!==0) return;
-        openingBook=true;
-        const motion=still.matches?0:1.55;
+        openingBook=true;hint.textContent='';objects.replaceChildren();
+        const motion=still.matches?0:2.6;
         world.folio={index,role:role(),start:performance.now()/1000};
         painter.move(position,landing);
         sound.play('paper',.24);
@@ -618,7 +591,7 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
       rack.append(book);
     }
     objects.append(rack);
-    speakOnce('books');
+    hint.textContent='Достаньте «Скрипку Ротшильда» с полки';speakOnce('books');
   }
 
   function arrange(p){
@@ -647,7 +620,7 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
     replies.replaceChildren();
     closeCard();
     objects.replaceChildren();
-    chapter(part<5?0:mode==='shelf'?2:1);
+    chapter(0);sound.doves(part===1);
     place.textContent=panels[part];
     caption.parentElement.classList.toggle('conversation',subject>=0);
     caption.parentElement.classList.toggle('in-garden',subject===2);
@@ -661,7 +634,9 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
       }else if(subject===0){
         line('inspect',()=>offer(subject));
       }
-      if(subject!==0 || answers[0]) offer(subject);
+      if(subject!==0 && !answers[subject]) {
+        line(subject===1?'yalta':'where',()=>offer(subject));
+      }else if(answers[subject]) offer(subject,subject===1 && !!exchange);
     }
     if(part===0 && mode!=='return'){
       if(mode==='lamp' && world.flee==null){
@@ -680,16 +655,16 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
       item('Погладить кошку',[36,19,44,55],'cat',scratch);
       hint.textContent='Погладьте кошку';
     }else if(part===4 && subject<0){
-      item('Расспросить о Сахалине',[0,30,30,55],null,()=>line('island'));
+
       hint.textContent='Пройтись с Чеховым ↓';
     }else if(part===5){
-      if(subject<0 || (answers.length===3 && !speaking)) {
+      if(subject<0 || ((fromBookmark||answers.length===3) && !speaking)) {
         item('Присесть на скамью',[9,70,15,20],null,talkBench);
         item('Посмотреть сад',[79,62,18,22],null,()=>lookAt(2));
         item('Осмотреть террасу',[20,51,13,16],null,()=>lookAt(-2));
         item('Заглянуть в окно',[69,48,9,13],null,()=>lookAt(1));
         item('Открыть дверь за ручку',[57.5,51,8,20],null,()=>{
-          if(answers.length===3) travel(16.06);
+          if(fromBookmark||answers.length===3) travel(16.06);
           else travel(14.03);
         });
         if(subject<0) hint.textContent=p<13.65?'Осмотритесь в саду ↓':'Откройте дверь или листайте ↓';
@@ -697,7 +672,14 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
       }
     }else if(part===6){
       item('Присесть на стул',[4,48,16,50],null,sit);
-      item('Сторож у печи',[21,54,15,39],null,()=>sound.play('floor'));
+      item('Гипсовый мопс',[21,54,15,39],null,()=>{
+        world.pan=-.16;
+        line('dog',()=>{
+          caption.dataset.speaker='Из истории музея';
+          caption.textContent='В 1980 году мопса украли. Через полгода туристы нашли его под прошлогодними листьями у водопада Учан-Су. Сторож вернулся домой.';
+        });
+        painter.move(position,landing);
+      });
       item('Семейные фотографии',[3,8,14,39],null,()=>examine('family'));
       item('Войти в кабинет',[44,15,23,69],null,()=>{line('welcome');heard.add('welcome');travel(17.4);});
       hint.textContent='Осмотритесь ↔　За дверью — кабинет ↓';
@@ -735,7 +717,7 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
   });
   for(const name of ['pointerup','pointercancel','lostpointercapture']) stage.addEventListener(name,()=>{drag=undefined;});
   function scroll(){
-    if(!active) return;
+    if(!active||document.querySelector('.broken-oath')) return;
     const value=window.scrollY/distance()-9;
     if(value<-.003){ rewind(Math.max(0,1+value/9));return; }
     const p=Math.min(limit,Math.max(0,value));
@@ -751,7 +733,7 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
       if(p>=at && position<at && p-at<.8) sound.play(key);
     }
     if(p<7.74 && unlocked) {
-      world.scratch=null;unlocked=false;answers.length=0;extend();
+      world.scratch=null;fromBookmark=false;unlocked=false;answers.length=0;extend();
     }
     display(p);
   }
@@ -764,7 +746,7 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
     painter.move(position,landing);
   };
   return {
-    reset(){world.flee=null;answers.length=0;heard.clear();unlocked=false;world.scratch=null;position=0;},
+    reset(){fromBookmark=false;world.entered=null;exchange='';world.flee=null;answers.length=0;heard.clear();unlocked=false;world.scratch=null;position=0;},
     enter(resume){
       if(!resume) this.reset();
       extend();
@@ -774,9 +756,12 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
       window.scrollTo({top:page(position),behavior:'instant'});
       painter.show(true);
     },
+    resumeShelf(){
+      this.reset();unlocked=true;fromBookmark=true;position=18.94;
+    },
     leave(){
       if(!active)return;
-      active=false;stopTravel();stopSpeech();sound.purr(false);
+      active=false;sound.doves(false);stopTravel();stopSpeech();sound.purr(false);
       clearTimeout(bookTimer);openingBook=false;world.folio=null;
       cancelAnimationFrame(restFrame);clearTimeout(startled);
       painter.show(false);

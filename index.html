@@ -9,8 +9,9 @@
   <meta name="description" content="Свеча — литературный спиритический сеанс. Зажги свечу, услышь голос из прошлого и проживи один вечер с писателем.">
   <title>Свеча — литературный сеанс</title>
   <link rel="preload" href="assets/chekhov-desk-evening.jpg" as="image">
-  <link rel="stylesheet" href="style.css?v=lamplight-1">
-  <link rel="stylesheet" href="opening.css?v=lamplight-1">
+  <link rel="stylesheet" href="style.css?v=nocturne-4">
+  <link rel="stylesheet" href="opening.css?v=nocturne-4">
+  <link rel="stylesheet" href="nocturne.css?v=4">
   <script defer src="episode.js?v=edition-3"></script>
   <script defer src="authors.js?v=books4"></script>
   <script defer src="culture.js?v=books3"></script>
@@ -18,21 +19,21 @@
   <script defer src="mayakovsky.js?v=books3"></script>
   <script defer src="walks.js?v=edition-4"></script>
   <script defer src="biographies.js?v=biography-reading4"></script>
-  <script defer src="fortunes.js?v=lamplight-1"></script>
-  <script defer src="sound.js?v=lamplight-1"></script>
-  <script defer src="settings.js?v=lamplight-1"></script>
-  <script defer src="workshop.js?v=lamplight-1"></script>
-  <script defer src="voice-cues.js?v=lamplight-1"></script>
-  <script defer src="night.js?v=lamplight-1"></script>
-  <script defer src="yalta.js?v=lamplight-1"></script>
-  <script defer src="signature.js?v=lamplight-1"></script>
-  <script defer src="opening.js?v=lamplight-1"></script>
-  <script defer src="scene.js?v=lamplight-1"></script>
+  <script defer src="fortunes.js?v=nocturne-4"></script>
+  <script defer src="sound.js?v=nocturne-4"></script>
+  <script defer src="settings.js?v=nocturne-4"></script>
+  <script defer src="workshop.js?v=nocturne-4"></script>
+  <script defer src="voice-cues.js?v=nocturne-4"></script>
+  <script defer src="night.js?v=nocturne-4"></script>
+  <script defer src="yalta.js?v=nocturne-4"></script>
+  <script defer src="signature.js?v=nocturne-4"></script>
+  <script defer src="opening.js?v=nocturne-4"></script>
+  <script defer src="scene.js?v=nocturne-4"></script>
   <script defer src="bookmark-account.js?v=2"></script>
 </head>
 <body>
   <audio id="maya-reading" preload="none" hidden></audio>
-  <audio id="voice-preview" src="assets/voices/inspect.wav?v=lamplight-1" preload="none" hidden></audio>
+  <audio id="voice-preview" src="assets/voices/inspect.wav?v=nocturne-4" preload="none" hidden></audio>
   <audio id="music-preview" src="assets/vocalise.ogg" preload="none" loop hidden></audio>
   <audio id="background-music" preload="none" loop hidden></audio>
   <audio id="violin-audio" src="assets/bach-adagio.ogg" preload="none" hidden></audio>
@@ -47,7 +48,7 @@
         <div class="desk-light"></div>
         <img class="taking-hand" src="assets/signing.png" alt="">
       </div>
-      <button type="button" class="wick-target" id="enter" aria-label="Зажечь фитиль"></button>
+      <button type="button" class="wick-target" id="enter" aria-label="Зажечь свечу"></button>
       <button class="quill" type="button" aria-label="Взять перо" title="Взять перо"></button>
       <div class="summoning" hidden><span class="overture">Сеанс начался</span>Кто-то откликнулся…</div>
       <div class="apparition" aria-hidden="true">
@@ -56,7 +57,7 @@
           <div class="face-target"></div><i class="oil-flame"></i>
         </div>
       </div>
-      <div class="writing-table" hidden>
+      <div class="desk-turn" hidden aria-hidden="true"></div><img class="travelling-pen" src="assets/signing.png" hidden alt=""><div class="writing-table" hidden>
         <div class="table-surface">
           <canvas class="lace" width="338" height="941" aria-hidden="true"></canvas>
           <i class="table-lamplight" aria-hidden="true"></i>
@@ -69,10 +70,10 @@
             <p class="pact-intro">Своей волей отдаю литературе одну ночь. Пока горят три свечи, мне дозволено говорить с теми, кто давно умолк.</p>
             <p>Обещаю не перебивать покойных, не сообщать им тиражей и не выдавать концовок. Узнав себя в рассказе, обязуюсь счесть это совпадением.</p>
             <p class="pact-maxim">Сеанс запоминает только тех, кто назвался.</p>
-            <p class="fineprint">Нарушу слово — дух волен умолкнуть. Первая свеча догорит у дома, вторая — у книжной полки, последняя — на рассвете.</p>
+            <p class="fineprint">Нарушу слово — сеанс оборвётся. В рассказе за каждый неверный совет гаснет свеча. Погаснут три — вернусь к автору.</p>
             <div class="sign-space">
               <span class="autograph" dir="auto"></span><i class="ink-drop"></i>
-              <button type="button" class="sign-pact" aria-haspopup="dialog">Назовите имя или ник</button>
+              <button type="button" class="sign-pact" aria-haspopup="dialog">Назови себя</button>
               <img src="assets/signing.png" class="writing-hand" alt="">
             </div>
           </article>
@@ -81,10 +82,11 @@
       </div>
       <div class="ink-bloom" aria-hidden="true" hidden><canvas width="720" height="720"></canvas></div>
       <dialog id="typecase" aria-label="Подпись гостя">
-        <form autocomplete="off">
           <button type="button" class="fold" aria-label="Закрыть клавиатуру">×</button>
+          <button type="button" class="tool-button to-start" title="В начало игры" aria-label="В начало игры"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 11L12 3 22 11M5 9V21H10V14H14V21H19V9"/></svg></button><button type="button" class="key-score" aria-label="Что звучит">♫</button>
+        <form autocomplete="off">
           <label class="sr-only" for="guest-name">Как вас называть?</label>
-          <div class="type-carriage"><input id="guest-name" placeholder="Имя или ник" inputmode="none" spellcheck="false" maxlength="24" autocomplete="off" required></div>
+          <div class="type-carriage"><span class="paper-label"></span><input id="guest-name" placeholder="Имя или ник" inputmode="none" spellcheck="false" maxlength="24" autocomplete="off" required></div>
           <fieldset class="type-roles"><legend>Роль в сеансе</legend><label><input type="radio" name="guest-role" value="male" checked> Гость</label><label><input type="radio" name="guest-role" value="female"> Гостья</label></fieldset>
           <div class="typestrike" aria-hidden="true"></div>
           <div class="keys"></div>
@@ -97,7 +99,7 @@
         <button type="button" class="opening-back" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg> Назад
         </button>
-        <span class="tool-space"></span>
+        <button type="button" class="tool-button to-start" title="В начало игры" aria-label="В начало игры"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 11L12 3 22 11M5 9V21H10V14H14V21H19V9"/></svg></button><span class="tool-space"></span><button class="continue-book" hidden>К закладке</button><button type="button" id="opening-score" title="Что звучит" aria-label="Что звучит">♫</button>
         <button type="button" class="opening-sound" aria-label="Звук" aria-pressed="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 9h4l5-4v14l-5-4H3z"/>
@@ -125,8 +127,8 @@
         <h2>Ялта <span>1900 год</span></h2>
         <button class="to-map" type="button">Открыть карту</button>
       </div>
-      <button class="scroll-cue" type="button" hidden>
-        <span>Листай вниз</span>
+      <button class="scroll-cue" type="button">
+        <span>Зажечь свечу</span>
         <svg viewBox="0 0 28 18" aria-hidden="true"><path d="m3 3 11 10L25 3"/></svg>
       </button>
       <div class="journey-progress" aria-hidden="true" hidden></div>
@@ -147,7 +149,7 @@
         </ol>
       </div>
       <div class="game-tools" aria-label="Управление игрой">
-        <button type="button" data-arrow-only class="tool-button" id="scene-back" aria-label="Назад" title="Назад"><svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+        <button type="button" class="tool-button to-start" title="В начало игры" aria-label="В начало игры"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 11L12 3 22 11M5 9V21H10V14H14V21H19V9"/></svg></button><button type="button" data-arrow-only class="tool-button" id="scene-back" aria-label="Назад" title="Назад"><svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
         <button type="button" class="tool-button" id="open-notes" aria-label="Что было на самом деле" title="Что было на самом деле" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v14M3 5c4-1 7 0 9 2 2-2 5-3 9-2v13c-4-1-7 0-9 2-2-2-5-3-9-2z"/></svg>
         </button>
@@ -215,7 +217,7 @@
     <ol class="guide-steps">
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg><div><h3>Подпиши условия</h3><p>Зажги свечу, возьми перо и посмотри на стол. После подписи листай вниз до Ялты. В любой момент прогулки можно прокрутить обратно.</p></div></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 20 1-5L16 4l4 4L9 19zm10-14 4 4M4 20h15"/></svg><div><h3>Познакомься с автором</h3><p>Погладь кошку у кафе, выбери вопросы Чехову и листай дальше. Рассмотри предметы в саду и доме, загляни на книжную полку. «Легко» открывает комикс, «Вдумчиво» — текст, «С полями» — текст с твоими заметками.</p></div></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 19h20M6 16a6 6 0 0 1 12 0M12 3v3M4 8l2 2m14-2-2 2"/></svg><div><h3>Дождись рассвета</h3><p>Одна свеча гаснет у дачи, вторая — у книжной полки. Последняя горит до конца рассказа. Читать можно сколько угодно. В конце можно открыть предсказание из книги.</p></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 19h20M6 16a6 6 0 0 1 12 0M12 3v3M4 8l2 2m14-2-2 2"/></svg><div><h3>Дождись рассвета</h3><p>Свечи горят всю прогулку. В рассказе неверный совет гасит одну свечу. После третьего автор ждёт вас в кабинете. Читать можно сколько угодно. В конце можно открыть предсказание из книги.</p></div></li>
     </ol>
   </dialog>
 
@@ -271,7 +273,7 @@
 
   <dialog class="settings notes fortune" id="fortune" aria-labelledby="fortune-title">
     <div class="settings-top"><h2 id="fortune-title">Книжный жребий</h2><form method="dialog"><button class="tool-button" aria-label="Закрыть предсказание">×</button></form></div>
-    <div class="oracle-heading"><span id="oracle-guest"></span><p class="location" id="fortune-book"></p></div>
+    <button type="button" class="tool-button to-start" title="В начало игры" aria-label="В начало игры"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 11L12 3 22 11M5 9V21H10V14H14V21H19V9"/></svg></button><div class="oracle-heading"><span id="oracle-guest"></span><p class="location" id="fortune-book"></p></div>
     <aside class="fortune-random" id="fortune-random" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c0 6-4 10-10 10 6 0 10 4 10 10 0-6 4-10 10-10-6 0-10-4-10-10Z"/><circle cx="12" cy="12" r="2"/></svg>
       <div><strong>Книжный жребий</strong><p>Доверься случаю. Свеча сама выберет одну из сверенных цитат из этой книги.</p></div>
@@ -285,7 +287,7 @@
         <p class="fortune-guide" id="fortune-position" aria-live="polite"></p>
       </div>
       <label class="fortune-recipient" hidden> <input id="fortune-recipient" type="text" maxlength="28" placeholder="Имя или ник" autocomplete="off"></label>
-      <label>Что вы хотите спросить у книги? <input id="fortune-question" type="text" required maxlength="100" placeholder="Напечатайте вопрос" readonly autocomplete="off"></label>
+      <label>Ваш вопрос книге <input id="fortune-question" type="text" required maxlength="100" placeholder="Напечатайте вопрос" readonly autocomplete="off"></label>
       <button class="primary" id="fortune-submit" type="submit">Открыть карточку</button>
     </form>
     <article class="fortune-card" id="fortune-card" hidden>
@@ -300,7 +302,7 @@
         <p id="fortune-source"></p>
         <p><a id="fortune-edition" class="plain-action" target="_blank" rel="noopener" hidden>Открыть текст издания</a></p>
         <div class="fortune-actions">
-          <a class="primary" id="fortune-save" aria-disabled="true">Скачать JPEG</a>
+          <a class="primary" id="fortune-save" aria-disabled="true">Скачать JPEG</a><a class="epub" download="Чехов — Скрипка Ротшильда.epub" href="assets/books/violin.epub">Скачать EPUB</a>
           <button class="choice" type="button" id="fortune-share" hidden>Поделиться</button>
           <button class="choice" type="submit" form="fortune-form" id="fortune-redraw" hidden>Другой жребий</button>
           <a data-arrow-link class="plain-action" id="fortune-link" target="_blank" rel="noopener">Читать о произведении<svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
@@ -629,8 +631,8 @@
           <section class="ending" id="ending" aria-label="Сеанс завершён" hidden>
             <div class="ending-actions">
               <p class="last-words">— Слышите? Уже птицы. А мы с вами так и просидели до утра. До свидания.</p>
-              <button type="button" class="choice" id="reset" hidden>Начать новый сеанс</button>
-              <button type="button" class="primary" id="open-fortune" hidden>Открыть предсказание</button>
+              <button type="button" class="choice" id="reset" hidden>В начало</button>
+              <button type="button" class="primary" id="open-fortune" hidden>Открыть предсказание</button><a class="epub" download="Чехов — Скрипка Ротшильда.epub" href="assets/books/violin.epub">Скачать EPUB</a>
             </div>
             <aside class="bookmark-invitation" aria-labelledby="bookmark-invitation-title">
               <h3 id="bookmark-invitation-title">Забери закладки с собой</h3>
@@ -638,9 +640,9 @@
               <button type="button" class="choice" id="open-bookmark-account" data-bookmark-account>Сохранить закладки</button>
             </aside>
             <aside class="future-authors" aria-labelledby="future-title">
-              <p class="location">✧　На исходе ночи　✧</p>
-              <h3 id="future-title">Кого позовём следующей ночью?</h3>
-              <ul class="future-silhouettes" id="future-track">
+              <p class="location">✧　Сеанс окончен　✧</p>
+              <h3 id="future-title">Приходите завтра</h3>
+              <span class="teaser">Кого позовём следующей ночью?</span><ul class="future-silhouettes" id="future-track">
                 <li class="in-game" style="--preview-bust: url(assets/chekhov-moods.jpg)"><span>Чехов<small>В игре</small></span></li>
                 <li class="upcoming" style="--preview-bust: url(assets/dostoevsky-faces.jpg)"><span>Достоевский<small>Скоро</small></span></li>
                 <li class="upcoming" style="--preview-bust: url(assets/maya-faces.jpg)"><span>Маяковский<small>Скоро</small></span></li>

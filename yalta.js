@@ -196,7 +196,7 @@ function mapleLeaf(ctx,x,y,angle,size,bright,roll=1) {
 }
 
 const promenadeView = {
-  image:'promenade', width:690, height:388, focus:.62,
+  image:'sea', width:690, height:388, focus:.62,
   lamps:[[391,92,39],[347,151,15],[333,172,8]],
   trees:[[191,13],[219,40],[256,28],[283,58],[315,13],[394,12],[437,9],[128,56]],
   birds:[410,690,82], water:[446,187,244,138], glint:[649,14],
@@ -216,7 +216,7 @@ const returnView = {
   birds:[0,319,118],water:[4,193,114,100],glint:[86,16],
   mask:new Path2D('M4 197H115V259L4 292V259H103V226H4Z')
 };
-const stonesView = {image:'down-cat',width:690,height:388,focus:.5};
+const stonesView = {image:'stand-m',width:690,height:388,focus:.5}, stonesFemale={...stonesView,image:'stand-f'};
 const meetingView = {image:'talk2',crop:[2,2,832,466],width:690,height:388,focus:.46,
   lamps:[[83,52,37],[171,164,18],[481,130,14]]};
 const pierView = {image:'promenade-landing',width:690,height:388,focus:.48,
@@ -277,7 +277,7 @@ function coastDetail(ctx,view,img,frame,t) {
 
 const coastImages = new Map();
 function createCoastPainter(canvas,world={}) {
-  const cafeView={image:'terrace-cafe',width:690,height:388,focus:.5};
+  const cafeView={image:'coffee',width:690,height:388,focus:.5};
   const companion={image:'companion-evening',width:690,height:388,focus:.66,lamps:[[101,69,34],[211,125,17],[644,127,23]]};
   const garden={image:'autka',width:690,height:388,focus:.61,lamps:[[91,207,42],[303,111,24],[506,214,21]],trees:[[110,36],[107,160],[175,186],[649,60],[354,10],[492,12]]};
   const hall={image:'hall-evening',width:690,height:388,focus:.5};
@@ -289,7 +289,7 @@ function createCoastPainter(canvas,world={}) {
   const maleAway={...maleCat,image:'cat-step-away-m'};
   const femaleAway={...maleCat,image:'cat-step-away-f'};
   const catViews=[maleCat,femaleCat,maleSwipe,femaleSwipe,maleAway,femaleAway];
-  const views=[promenadeView,wideView,returnView,cafeView,stonesView,...catViews,meetingView,companion,garden,hall,study,pierView];
+  const views=[promenadeView,wideView,returnView,cafeView,stonesView,stonesFemale,...catViews,meetingView,companion,garden,hall,study,pierView];
   skies.set(garden,new Path2D('M196 0H620L615 72L527 79L523 53L505 55L486 84L410 90L420 59L359 11L285 12L249 30L210 49Z'));
   skies.set(companion,new Path2D('M0 0H345L342 109L302 117L253 139L195 134L156 150L0 163Z'));
   let lens={x:0,zoom:0,y:0};
@@ -353,7 +353,7 @@ function createCoastPainter(canvas,world={}) {
       if(!step) return;
       ctx.save();
       ctx.scale(690/831,388/465);
-      ctx.translate((i?1:-1)*10*Math.sin(step*Math.PI),-213*(1-step));
+      ctx.translate((i?1:-1)*10*Math.sin(step*Math.PI),-64*(1-step));ctx.translate(414,0);ctx.scale(.58+.42*step,.53+.47*step);ctx.translate(-414,0);
       ctx.shadowColor='#140704db';
       ctx.shadowBlur=10+16*(1-step);
       ctx.shadowOffsetX=8;
@@ -397,12 +397,13 @@ function createCoastPainter(canvas,world={}) {
     if (!img.naturalWidth) return;
     const {width:w,height:h}=canvas;
     const {width,height}=view;
-    const explore=[study,hall,garden,cafeView,...catViews].includes(view);
+    const explore=[study,hall,garden,cafeView,stonesView,stonesFemale,...catViews].includes(view);
     const minimumWidth=view===hall?380:view===cafeView?395:view===study?420:440;
-    const scale=(explore ? Math.max(w/width,Math.min(h/height,w/minimumWidth)) : Math.max(w/width,h/height))*zoom;
+    const bootsView=view===maleAway||view===femaleAway;
+    const scale=bootsView?Math.max(w/width,Math.min(h/height,w/310)):(explore ? Math.max(w/width,Math.min(h/height,w/minimumWidth)) : Math.max(w/width,h/height))*zoom;
     const crop=view.crop || [0,0,img.naturalWidth,img.naturalHeight];
     ctx.save();
-    const left=(w-width*scale)*focus, top=(h-height*scale)*tilt;
+    const left=(w-width*scale)*focus, top=(h-height*scale)*(bootsView&&height*scale<h?.25:tilt);
     if(height*scale<h){
       if(washImage!==img){
         washCtx.drawImage(img,0,0,32,18);
@@ -422,7 +423,15 @@ function createCoastPainter(canvas,world={}) {
     }
     ctx.scale(scale,scale);
     ctx.drawImage(img,...crop,0,0,width,height);
-    if(view===maleAway || view===femaleAway) approach();
+    if(bootsView){
+      // Enter at the real top edge of the cobbles, masked by the upper vignette.
+      approach();
+      if(top>0){
+        const shade=ctx.createLinearGradient(0,0,0,56);
+        shade.addColorStop(0,'#1a1011');shade.addColorStop(1,'#1a101100');
+        ctx.fillStyle=shade;ctx.fillRect(0,0,690,56);
+      }
+    }
     if(catViews.includes(view) && view!==maleSwipe && view!==femaleSwipe) encounter(ctx,position,t,world);
     if(view===cafeView) {
       coffee(ctx,img,t,still.matches);
@@ -433,10 +442,10 @@ function createCoastPainter(canvas,world={}) {
     if(view===study) {
       if(!still.matches) studyLife(ctx,img,t);
       else studyPendulum(ctx,0);
-      pullFolio(ctx,img,world.folio,still.matches ? world.folio?.start+2 : t);
+
     }
     if((view===meetingView || view===companion) && !still.matches) expression(img,t,view===companion);
-    if(view===promenadeView && canvas.classList.contains('promenade-art')) distantCat(ctx,still.matches?(world.flee==null?0:world.flee+5):t,world);
+    if(view===promenadeView && canvas.classList.contains('promenade-art')) distantCat(ctx,still.matches?(world.flee==null?0:world.flee+8):t,world);
     if(!still.matches) coastDetail(ctx,view,img,[...crop,width,height],t);
     ctx.restore();
     if(height*scale<h){
@@ -453,10 +462,16 @@ function createCoastPainter(canvas,world={}) {
     if(!img.naturalWidth) return;
     const {width:w,height:h}=canvas;
     const sw=img.width/(portrait?3:1), sh=img.height;
-    const ratio=letter||portrait?Math.min(h/sh,w/(sw*(letter?.485:1))):Math.max(w/sw,h/sh);
+    const bookCut=key.startsWith('hold-')||key.startsWith('pull-')||key==='host-door';
+    const ratio=bookCut?Math.max(w/sw,Math.min(h/sh,w/(sw*.65))):letter||portrait?Math.min(h/sh,w/(sw*(letter?.485:1))):Math.max(w/sw,h/sh);
     const dw=sw*ratio*zoom,dh=sh*ratio*zoom;
     ctx.save();ctx.globalAlpha=alpha;
     ctx.fillStyle='#160c08';ctx.fillRect(0,0,w,h);
+    if(bookCut&&dh<h){
+      const size=h/sh;
+      ctx.save();ctx.filter='blur(18px) brightness(.42)';
+      ctx.drawImage(img,(w-sw*size)/2,0,sw*size,h);ctx.restore();
+    }
     if(portrait){
       const wall=getImage('study-evening');
       if(wall.naturalWidth){
@@ -464,8 +479,13 @@ function createCoastPainter(canvas,world={}) {
         ctx.drawImage(wall,(w-wall.width*scale)*.5,(h-wall.height*scale)*.5,wall.width*scale,wall.height*scale);
       }
     }
+    if(key==='host-door'){ctx.translate(w,0);ctx.scale(-1,1);focus=.48;}
     ctx.translate((w-dw)*focus,(h-dh)*.5);
     ctx.drawImage(img,portrait?sw*2:0,0,sw,sh,0,0,dw,dh);
+    if(key.startsWith('hold-')||key==='letter-paper'){
+      const t=performance.now()/1000;
+      lightAt(ctx,dw*.076,dh*.08,dw*.126,.21+.09*Math.sin(t*7)+.035*Math.sin(t*15));
+    }
     if(letter){
       ctx.scale(dw/690,dh/388);ctx.translate(353,0);ctx.rotate(-.015);
       ctx.fillStyle='#492312';ctx.textAlign='center';
@@ -503,7 +523,7 @@ function createCoastPainter(canvas,world={}) {
     lens.zoom+=((target ? .64:Math.abs(world.pan||0)*.71)-lens.zoom)*speed;
     lens.y+=((target===1?-.22:0)-lens.y)*speed;
     if(p<1.38) {
-      viewAt(promenadeView,time,1+motion*(.04+.48*p),narrow?(world.flee==null?.43:.43-.4*easeBetween(time-world.flee,.15,3.8)):.47+.15*(1-easeBetween(p,0,1.38)),.5+bob);
+      viewAt(promenadeView,time,1+motion*(.04+.48*p),narrow?(world.flee==null?.43:.43-.4*easeBetween(time-world.flee,.46,7.16)):.47+.15*(1-easeBetween(p,0,1.38)),.5+bob);
     } else if(p<4.48) {
       const turn=easeBetween(p,2,4);
       const zoom=1+motion*(.29*easeBetween(p,1.38,2)+.18*easeBetween(p,4,4.64));
@@ -512,9 +532,9 @@ function createCoastPainter(canvas,world={}) {
       viewAt(wideView,time,zoom,inset+(1-inset*2)*turn);
     } else if(p<6.48){
       const x=easeBetween(p,4.48,6.48);
-      viewAt(cafeView,time,1+motion*.115*Math.sin(Math.PI*x),.27+.7*x,.44);
+      viewAt(cafeView,time,1+motion*.115*Math.sin(Math.PI*x),Math.min(1,.02+1.12*easeBetween(x,.2,.81)),.44);
     } else if(p<7.43) {
-      viewAt(stonesView,time,1+motion*.17*dip,.5,.49+.16*dip);
+      viewAt(document.querySelector('#opening').dataset.guestRole==='female'?stonesFemale:stonesView,time,1+motion*.17*dip,.5,.49+.16*dip);
     } else if(p<9.28) {
       const crouch=easeBetween(p,7.18,7.96);
       const role=document.querySelector('#opening').dataset.guestRole;
@@ -550,6 +570,12 @@ function createCoastPainter(canvas,world={}) {
       const scan=easeBetween(p,17.05,18.63);
       const focus=Math.max(0,Math.min(1,.91-.91*scan+lens.x));
       viewAt(study,time,1+motion*(.13*easeBetween(p,17,18)+1.65*shelf)+lens.zoom,focus,.45-.12*shelf+lens.y);
+    }
+    if(world.folio && p>=18.18){
+      const dt=still.matches?3:time-world.folio.start;
+      const role=world.folio.role==='female'?'f':'m';
+      if(dt<1.78)cutaway('pull-'+role,easeBetween(dt,0,.53),1+.15*easeBetween(dt,0,1.8),.43);
+      if(dt>1.3)cutaway('hold-'+role,easeBetween(dt,1.3,1.78),1+.09*easeBetween(dt,1.3,3.4),.5);
     }
     if(p>=16.28 && p<17){
       const f=easeBetween(p,16.28,16.54);
@@ -605,7 +631,7 @@ function createCoastPainter(canvas,world={}) {
       const now=performance.now()/1000;
 
       size();
-      if(canvas.classList.contains('promenade-art')) ['family-wall','letter-paper','host-door','chekhov-anger'].forEach(getImage);
+      if(canvas.classList.contains('promenade-art')) ['pull-f','pull-m','hold-f','hold-m','family-wall','letter-paper','host-door','chekhov-anger'].forEach(getImage);
       paint(now);
       refresh();
       if (canvas.classList.contains('promenade-art')) {

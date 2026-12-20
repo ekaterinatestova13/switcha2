@@ -487,7 +487,9 @@ function createWorkshop({ settings, sound, onSelect, onSave, onFinish, onReturnT
       sound.stopPreview();
       sound.stop();
     }
-    const url = immersive ? 'comics/rothschild/village.html?v=lamplight-1&role='+guestRole : 'comics/rothschild/' + page + '.html?mode=reading&level=' + settings.level() +
+    const resumeMark=graphicReader.hasAttribute('data-resume');
+    graphicReader.removeAttribute('data-resume');
+    const url = immersive ? 'comics/rothschild/village.html?v=nocturne4&role='+guestRole+(resumeMark?'&resume=1':'') : 'comics/rothschild/' + page + '.html?mode=reading&level=' + settings.level() +
       '&v=reader6&attempt=' + readingAttempt + '#chapter-1';
     graphicFrame.title = 'Читать «' + work().title + '»';
     document.querySelector('#graphic-reader-title').textContent = work().title;
@@ -588,6 +590,12 @@ function createWorkshop({ settings, sound, onSelect, onSave, onFinish, onReturnT
   window.addEventListener('message', event => {
     if (event.origin !== location.origin || event.source !== graphicFrame.contentWindow || !readingComic || !graphicReader.open) return;
     const { type, completed, stages } = event.data || {};
+    if(type==='svecha:home'){location.assign('./');return;}
+    if(type==='svecha:cabinet'||type==='svecha:alternative'){
+      document.querySelector('#reading-to-cabinet').click();
+      if(type==='svecha:alternative')alternativeEnding();
+      return;
+    }
     if (type === 'svecha:reader-ready') {
       comicStages = 0;
       onReadingReset();

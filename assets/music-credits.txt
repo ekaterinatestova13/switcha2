@@ -27,7 +27,10 @@ https://commons.wikimedia.org/wiki/File:Purring_cat.oga
 https://commons.wikimedia.org/wiki/File:Chickens_demanding_food.ogg
 
 В интерактивном городке использованы собственные синтезированные звуковые эскизы.
-cart.wav — телега, колёса и копыта на улице.
+wayside.wav — улица и отдалённый цокот копыт.
+hearth.wav — потрескивание дров в печке.
+doves.wav — воркование голубей на набережной.
+pharmacy.wav — звуки в приёмной фельдшера.
 village-wedding.wav — танец на свадьбе.
 procession.wav — у кладбища.
 last-air.wav — скрипка у калитки и в финале.

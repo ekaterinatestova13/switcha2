@@ -308,7 +308,7 @@ const workshop = createWorkshop({
   settings,
   sound,
   onReadingReset() {
-    spent = 2;
+    spent = 0;
     clearMoment();
     renderHeader();
   },
@@ -757,6 +757,7 @@ function closeGuestObject(restoreFocus = true) {
 }
 
 function resetSession() {
+  updateRibbon();
   sound.stop();
   sound.setAuthor(null);
   delete scene.dataset.author;
@@ -853,6 +854,14 @@ document.querySelectorAll('[data-human]').forEach(button => button.addEventListe
   renderSurprise();
   humanDialog.showModal();
 }));
+document.querySelector('#opening-score').onclick=()=>{
+  const playing=document.querySelector('#background-music').src.includes('vocalise');
+  const [title,copy]=sessionScores[playing?'chekhov':'candle'];
+  document.querySelector('#score-title').textContent=title;
+  document.querySelector('#score-copy').textContent=copy;
+  document.querySelector('#recording-info').hidden=false;
+  document.querySelector('#music-dialog').showModal();
+};
 musicInfo.addEventListener('click', () => {
   const [title, copy] = sessionScores[scene.dataset.author === 'chekhov' && scene.dataset.phase === 'dawn' ? 'dawn' : scene.dataset.author];
   document.querySelector('#score-title').textContent = title;
@@ -1024,7 +1033,17 @@ document.querySelector('#scene-back').addEventListener('click', () => {
       else showRoom(true);
       break;
     case 'workshop':
-    case 'dawn': workshop.back(() => setPhase('greeting')); break;
+    case 'dawn':
+      if(scene.dataset.author==='chekhov'){
+        try{
+          const key='svecha-lamplight-place-'+(opening.dataset.guestRole||'male');
+          const completed=sessionStorage.getItem(key+'-last');
+          if(completed)sessionStorage.setItem(key,completed);
+        }catch{}
+        workshop.reset();
+        workshop.chooseBook('violin');
+      }else workshop.back(() => setPhase('greeting'));
+      break;
   }
 });
 document.querySelectorAll('[data-session-guide]').forEach(button => {
@@ -1207,4 +1226,55 @@ if (Object.hasOwn(workshopWorks, finishedBook)) {
     selectAuthor(author);
     workshop.finishStandalone(finishedBook);
   } else resetSession();
+}
+
+document.querySelector('.key-score').onclick=()=>{
+  if(scene.dataset.phase==='dawn')musicInfo.click();
+  else document.querySelector('#opening-score').click();
+};
+const ribbonLink=document.querySelector('.continue-book');
+const bookmarkKey='svecha-violin-ribbon-2';
+document.querySelectorAll('.to-start').forEach(button=>button.onclick=()=>location.assign('./'));
+document.querySelector('#graphic-reader').addEventListener('close',updateRibbon);
+function updateRibbon(){
+  try{ribbonLink.hidden=!localStorage.getItem(bookmarkKey);}catch{ribbonLink.hidden=true;}
+}
+function openAtShelf(role){
+  start('promenade','chekhov');
+  opening.dataset.guestRole=role==='female'?'female':'male';
+  metAuthor=true;
+  coast.resumeShelf();
+  walk(true);
+}
+updateRibbon();
+ribbonLink.onclick=()=>{
+  const data=JSON.parse(localStorage.getItem(bookmarkKey)||'{}');
+  openAtShelf(data.role);
+  const easy=document.querySelector('[data-level][value=easy]');
+  if(!easy.checked)easy.click();
+  document.querySelector('#graphic-reader').setAttribute('data-resume','');
+  workshop.chooseBook('violin');
+};
+function alternativeEnding(){
+  const role=opening.dataset.guestRole==='female'?'female':'male';
+  const key='fail-'+role;
+  try{sessionStorage.removeItem('svecha-lamplight-place-'+role);localStorage.removeItem(bookmarkKey);}catch{}
+  const dialog=document.createElement('dialog');
+  dialog.className='alternate';
+  dialog.innerHTML='<small>Рассказ с продолжением</small><p></p><button class="again">Попробовать ещё раз</button> <button class="return">В кабинет</button> <button class="hush" aria-label="Звук"></button>';
+  dialog.querySelector('p').textContent='— '+nightLines[key];
+  const hush=dialog.querySelector('.hush');
+  const label=()=>hush.textContent=settings.readingAudio().enabled?'Выключить звук':'Включить звук';
+  hush.onclick=()=>{document.querySelector('#sound').click();label();};
+  label();
+  document.body.append(dialog);
+  dialog.showModal();
+  void sound.start().then(()=>{if(dialog.open)sound.readLine('assets/voices/'+key+'.wav');});
+  dialog.onclose=()=>{dialog.remove();sound.stopReading();};
+  dialog.querySelector('.again').onclick=()=>{dialog.close();workshop.chooseBook('violin');};
+  dialog.querySelector('.return').onclick=()=>dialog.close();
+}
+const params=new URLSearchParams(location.search);
+if(params.get('ending')==='author'){
+  openAtShelf(params.get('role'));history.replaceState(null,'',location.pathname);alternativeEnding();
 }

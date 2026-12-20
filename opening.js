@@ -43,15 +43,23 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
     preview.show(active && progress >= .852);
     if (!active) return;
     const reduced = still.matches;
-    const down = ramp(.06,.17);
-    const zoom = reduced ? 0 : ramp(.009,.126);
+    const middle=find('.desk-turn'), held=find('.travelling-pen');
+    const down = ramp(.105,.19);
+    const bend=ramp(0,.115);
+    middle.hidden=progress===0||progress>=.196;
+    middle.style.opacity=ramp(.015,.083);
+    middle.style.transform=reduced?'none':`perspective(1400px) translateY(${12*(1-bend)-6*down}%) rotateX(${12*(1-bend)}deg) scale(${1.44-.43*bend+.18*down})`;
+    held.hidden=!taken || progress>=.181 || reduced;
+    held.style.opacity=1-ramp(.132,.18);
+    held.style.transform=`translate(${-42*bend+30*down}%,${18*bend}%) rotate(${-22+21*bend}deg)`;
+    const zoom = reduced ? 0 : bend;
     art.style.transform = reduced ? 'none' :
-      `translate(${-9*zoom}vw, ${(7*zoom-44*down)}dvh) translate(${pointerX}px, ${pointerY}px) scale(${1+zoom*.29})`;
-    art.style.opacity = 1-ramp(.079,.134);
+      `translate(${-9*zoom}vw, ${(-12*bend)}dvh) translate(${pointerX}px, ${pointerY}px) scale(${1+zoom*.29})`;
+    art.style.opacity = 1-ramp(.085,.11);
     shade.style.opacity = 1-ramp(0,.06);
-    quill.hidden = taken;
+    quill.hidden = taken || progress>.018;
     wick.hidden = lit;
-    if (!lit) return;
+    if (!lit) {cue.hidden=false;cue.firstElementChild.textContent='Зажечь свечу';return;}
 
     const lookingAtMap = progress >= .58;
     const tilt = ramp(.552,.686);
@@ -67,12 +75,13 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
     stage.toggleAttribute('data-still',reduced);
     if (!table.hidden) {
       const turn = lookingAtMap ? tilt : down;
-      table.style.opacity = lookingAtMap ? ramp(.61,.673) : ramp(.134,.18);
+      surface.classList.toggle('map-desk',lookingAtMap);
+      table.style.opacity = lookingAtMap ? ramp(.61,.673) : ramp(.114,.185);
       const dive = ramp(.2,.315);
       const magnify = lookingAtMap ? 1 + push * 1.65 : 1 + 3*dive;
       const origin=autograph.origin();
       surface.style.transform = reduced ? 'none' :
-        `translateY(${(1-turn)*44}vh) perspective(1300px) rotateX(${(1-turn)*36}deg) scale(${magnify})`;
+        `translateY(${(1-turn)*(lookingAtMap?44:11)}vh) perspective(1300px) rotateX(${(1-turn)*36}deg) scale(${magnify})`;
       surface.style.transformOrigin = lookingAtMap ? '55% 54%' : origin;
       chart.style.filter = `sepia(${1-color}) saturate(${.78+.3*color}) brightness(${1.08-.08*color})`;
       map.style.setProperty('--color',color);
@@ -112,7 +121,7 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
     destination.inert = finish < .5;
     meter.style.transform = `scaleX(${progress})`;
     cue.hidden = signing || (!signed && progress >= .18);
-    const text = !taken ? 'Взять перо' : progress < .115 ? 'Взглянуть на стол' : 'Листай вниз';
+    const text = !taken && progress<.018 ? 'Взять перо' : progress < .115 ? 'Взглянуть на стол' : 'Листай вниз';
     if (cue.firstElementChild.textContent !== text) cue.firstElementChild.textContent = text;
   }
 
@@ -158,25 +167,25 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
   }
   function takeQuill() {
     light();
-    if (taken) return goTo(.2);
+    if (taken || progress>.018) return goTo(.2);
     taken = true;
     opening.setAttribute('data-taken','');
     sound.play('paper');
     requestPaint();
     pickup = setTimeout(() => {
-      if (progress >= .006 || opening.hidden) return;
+      if (progress >= .006 || opening.hidden || !taken) return;
       if (still.matches) {
-        goTo(.078,true);
+        goTo(.2,true);
         return;
       }
       const started=performance.now();
       function approach(now) {
-        const elapsed=Math.min(1,(now-started)/1700);
-        goTo(.078*easeBetween(elapsed,0,1),true);
+        const elapsed=Math.min(1,(now-started)/3200);
+        goTo(.2*easeBetween(elapsed,0,1),true);
         if(elapsed<1) approachFrame=requestAnimationFrame(approach);
       }
       approachFrame=requestAnimationFrame(approach);
-    }, still.matches ? 0 : 750);
+    }, still.matches ? 0 : 180);
   }
   function signPact() {
     if (signing || signed) return;
@@ -254,6 +263,7 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
     },{passive:true});
   }
   cue.addEventListener('click',()=> {
+    if (!lit) return light();
     if (!taken) return takeQuill();
     goTo(stops.find(stop=>stop>progress+.014) ?? 1);
   });

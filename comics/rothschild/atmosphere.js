@@ -8,11 +8,13 @@ const stillAir=matchMedia('(prefers-reduced-motion: reduce)');
 let motionId,paintedAt=0,setting,base;
 function inspectDetail(key){
   viewDetail.hidden=false;
+  document.body.style.overflow='hidden';
+  viewDetail.querySelector('button').textContent=key==='rx'?'Отложить рецепт':key==='coffin'?'Опустить крышку':'Поставить банку';
   viewDetail.dataset.object=key;
   viewDetail.style.backgroundImage='url("'+asset(key==='rx'?'powders':key)+'")';
   viewDetail.querySelector('button').focus({preventScroll:true});
 }
-function closeDetail(){viewDetail.hidden=true;}
+function closeDetail(){if(!viewDetail.hidden)document.body.style.overflow='';viewDetail.hidden=true;}
 viewDetail.querySelector('button').onclick=closeDetail;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail();});
 medicine.querySelector('.prescription').onclick=()=>inspectDetail('rx');
@@ -102,13 +104,14 @@ function living(now){
   brush.clearRect(0,0,440,248);
   if(setting==='river')river(t);
   if(setting==='workroom'){vapor(293,99,47,-7,t,false);fire(295,146,29,t);}
-  if(setting==='bedside'){fire(404,153,30,t);fire(92,98,19,t);fire(295,27,13,t);}
-  if(setting==='ledger'){vapor(303,172,46,-7,t,false);fire(35,128,24,t);}
+  if(setting==='bedside'){fire(405,151,23,t);haze(91,104,25,'#ffc460',.27+.11*Math.sin(t*7));haze(296,28,12,'#ffb770',.25+.08*Math.sin(t*6));}
+  if(setting==='ledger'){vapor(306,173,44,-7,t,false);fire(30,128,19,t);fire(388,41,12,t);}
+  if(setting==='waiting')fire(52,134,19,t);
   if(setting==='clinic')fire(16,182,21,t);
   if(setting==='powders')fire(424,189,25,t);
   if(setting==='gate'||setting==='porch'){
     breeze(3,4,36,138,t);breeze(399,0,40,123,t);
-    if(setting==='gate'){breeze(113,109,38,-62,t);fire(133,92,19,t);}
+    if(setting==='gate'){haze(133,92,28,'#ffb765',.145+.035*Math.sin(t*4));}
   }
   if(setting==='priest')fire(23,75,21,t);
   if(setting==='lane')fire(397,113,15,t);
@@ -119,7 +122,7 @@ function living(now){
 }
 function animateSetting(place){
   setting=place;
-  medicine.hidden=!['clinic','powders'].includes(place);
+  medicine.hidden=place!=='doctor';
   cancelAnimationFrame(motionId);
   brush.clearRect(0,0,1320,742);
   base=new Image();base.src=asset(place);

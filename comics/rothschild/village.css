@@ -153,3 +153,104 @@ a,button { color:inherit; }
 .book-ink i.visible{transform:translate(calc(var(--dx) * var(--ash,0) * 1em),calc(var(--dy) * var(--ash,0) * 1em)) rotate(calc(var(--turn) * var(--ash,0) * 1deg));opacity:calc(1 - var(--ash,0)*var(--ash,0));filter:drop-shadow(0 0 calc(.33em * var(--ash,0)) #ffcb62)}
 @media(prefers-reduced-motion:no-preference){.page-opening{animation:open-page 1.15s ease-out both}}
 @keyframes open-page{from{filter:brightness(.24);scale:.91}to{filter:none;scale:1}}
+
+/* The story and its controls share a stable frame at either orientation. */
+.landscape{filter:saturate(.79) sepia(.12)}
+.shut{background-image:url(../../assets/daybreak.jpg);z-index:4}
+.shut:before{display:none}
+.screen .telling[data-stage][data-dialogue]{padding:0;top:var(--box-y)}
+.screen .telling[data-stage][data-dialogue] .line{max-width:100%;margin:0}
+.screen .telling[data-stage=gate]{padding-inline:6%}
+.screen .telling[data-stage=gate]:not([data-dialogue]) .line{max-width:100%}
+.screen .telling[data-advice]{background:linear-gradient(transparent,#190f1ce6 31%);text-align:center;padding:1em 4vw .35em;pointer-events:auto}
+.telling[data-advice] .line{font-size:clamp(17px,2.7vmin,26px);max-width:40em;margin:.4em auto}
+.reaction{display:flex;justify-content:center;align-items:center;gap:.8em;color:#ffdd97;letter-spacing:.13em;text-transform:uppercase;font-size:clamp(12px,1.8vmin,17px)}
+.reaction:before{content:"";display:block;width:clamp(46px,8vmin,80px);aspect-ratio:1;border:2px solid #dcb987;border-radius:50%;background:url(art/quiz-reactions.jpg) 0 center/200% 100%}
+.reaction[data-actor=Ротшильд]:before{background-position:right center}
+.reaction[data-result=no]:before{background-image:url(art/quiz-reactions-retry.jpg)}
+.reaction[data-result=ask]:before{background-image:url(../../assets/village-fiddle.jpg);background-position:14% 27%;background-size:610%}
+.reaction[data-result=ask][data-actor=Ротшильд]:before{background-position:77% 26%}
+.prompts{justify-content:center;align-items:stretch}
+.screen :is(.prompts,.step,.inspect,.book-panel,.tools) button,.screen button.finish{
+ border:1px solid #b99260;border-radius:5px;min-height:42px;padding:.52em 1em;color:#ffebc4;
+ background:linear-gradient(#372820f7,#21161af7);font:normal clamp(15px,2vmin,20px)/1.22 Kurale;text-shadow:none;
+ box-shadow:inset 0 0 0 2px #1a100f99,0 2px 6px #180d1180
+}
+.screen :is(.prompts,.step,.inspect,.book-panel,.tools) button:not(:disabled):hover,.screen button.finish:hover{border-color:#ffe6ad;background:#543727}
+.screen .tools button{padding:0;display:grid;place-items:center;min-width:40px;height:40px;min-height:40px;font-size:18px}
+.screen .tools .mute{font-size:14px;padding:0 .6em}
+.screen .prompts button{flex:1;max-width:24em}
+.screen .tools .home{font-size:24px}
+.candles{top:calc(4vmin + 58px);right:6%;gap:13px;pointer-events:none}
+.candles i{height:20px;width:9px;background:linear-gradient(90deg,#ac7853,#ffdfa0,#b08054);box-shadow:0 2px 5px #140903}
+.candles i:before{top:-13px;height:12px;width:6px;left:1.5px}
+.candles i.out{opacity:.68;background:#493532;transform-origin:bottom;transform:scaleY(.5);transition:transform 1s}
+.candles i.out:after,.wick-finale i{content:'';position:absolute;bottom:100%;background:#ffe5c28c;filter:blur(4px);border-radius:50%;width:7px;height:48px;animation:smoke 2.2s ease-out both}
+@keyframes smoke{from{transform:translateY(0) scale(.3)}to{opacity:0;transform:translate(12px,-59px) scale(2.4) rotate(-23deg)}}
+.wick-finale{display:none}
+[data-dawn] .telling{display:grid;place-items:center;text-align:center;padding:2rem 1rem;background:linear-gradient(transparent,#140e17d6 26%);bottom:0}
+[data-dawn] .telling .line{font:italic clamp(18px,3vmin,32px)/1.25 Georgia;margin:1.25em auto}
+[data-dawn] .step{bottom:1rem}
+[data-dawn] .candles{visibility:hidden}
+[data-dawn] .wick-finale{display:block;width:40px;height:min(12svh,112px);margin:1rem auto .5rem;position:relative}
+.wick-finale svg{position:absolute;height:100%;width:auto;left:50%;transform:translateX(-50%);filter:drop-shadow(0 6px 6px #160d0a)}
+.wick-finale:after{content:'';position:absolute;left:25%;bottom:96%;width:50%;height:44%;border-radius:60% 40% 50% 50% / 78% 78% 22% 22%;background:linear-gradient(#fffde2,#fff3aa 80%,#be7342);box-shadow:0 0 15px 6px #ffd36b,0 0 48px 24px #fa821c;transform-origin:bottom;animation:last-match 2s both}
+@keyframes last-match{65%{transform:skewX(9deg)}100%{opacity:0;transform:scale(.04) skewX(-38deg)}}
+.wick-finale i{opacity:0;left:40%;animation:curl 3s 1.8s both}
+.wick-finale i+i{animation-delay:2.1s;left:50%}.wick-finale i:last-child{animation-delay:2.6s}
+@keyframes curl{30%{opacity:.72}100%{transform:translate(-23px,-90px) scale(3) rotate(25deg);opacity:0}}
+.book-panel{position:absolute;z-index:7;top:50%;left:50%;transform:translate(-50%,-50%);width:min(90vw,490px);background:#20161bf7;outline:1px solid #bc9867;outline-offset:-7px;color:#ffe8c9;padding:1.6em;text-align:center;max-height:73svh;overflow:auto;box-shadow:0 18px 90px #130e14}
+.book-panel h2{font:normal 1.32em Kurale;margin:.3em 0}
+.book-panel p{font-size:.9em}
+.book-panel details>*{display:block;margin:.5em auto;font-size:16px}
+.book-panel .extras{margin-bottom:1em}
+.screen .abacus{position:absolute;inset:49% auto auto 10%;height:34%;width:21%;padding:0;border:none;background:none;pointer-events:auto}
+.medical .jar{inset:27% auto auto 68%;width:26%;height:66%}
+.medical .prescription{inset:80% auto auto 15%;width:30%;height:18%}
+.screen .medical button:hover,.screen .details-room button:hover,.screen .abacus:hover,.screen .medical button:focus-visible{outline:0;box-shadow:none;background:radial-gradient(ellipse,#ffe09036,transparent 71%)}
+.screen .medical button:after,.screen .abacus:after{content:"";position:absolute;top:38%;left:42%;width:13%;height:16%;background:radial-gradient(ellipse,#ffe7a7,transparent 68%);animation:sparkle 3s infinite}
+@keyframes sparkle{0%,100%{opacity:.12}40%{opacity:.88;transform:translate(14px,-5px)}}
+.screen .rail{width:100%;display:flex;gap:.45em;justify-content:center;padding:.5em 0;background:linear-gradient(transparent 46%,#cca675 47%,#70533d 53%,transparent 54%);border-inline:7px solid #89562e}
+.screen .rail button{border-radius:45%;background:linear-gradient(#905023,#d79c5d,#452516);width:12%;min-height:36px;padding:0;transform:translateX(65%);transition:transform .28s}
+.screen .rail .counted{transform:translateX(-65%);background:#824737}
+.upper{z-index:9}
+.screen .inspect button{right:50%;bottom:11%;transform:translateX(50%);white-space:nowrap}
+.screen [data-object=rx] .rx{background:#e2c29d url(../../assets/pact-evening.jpg) 45% 44% /240% auto;font:clamp(18px,3.8vmin,38px)/1.3 Marck,serif;transform:rotate(-2deg);width:min(84vw,15em);padding:1.35em}
+@media(max-width:720px){
+ .upper{inset:12px 3% auto;align-items:center;gap:3px}
+ .upper .crumb{font-size:9px;letter-spacing:0}.upper .crumb strong{font-size:1.35em}
+ .tools{gap:4px}.screen .tools button{min-width:34px;min-height:37px;height:37px}
+ .candles{top:68px;right:5%}
+ .screen .prompts{gap:.4em;flex-direction:column;align-items:center}
+ .screen .prompts button{width:100%}.step{bottom:.6rem}
+ .screen .telling:not([data-dialogue]) .line{font-size:16px;line-height:1.25}
+ [data-dawn] .telling{bottom:3rem}
+}
+@media(max-height:500px){
+ .screen .prompts{flex-direction:row}.reaction:before{width:36px}
+ .telling[data-advice] .line{font-size:16px}
+ .wick-finale{max-height:40px}.candles{top:76px}
+ .screen [data-object=rx] .rx{font-size:16px;padding:.7em}
+ .screen .inspect button{bottom:4%}
+}
+
+@media(orientation:portrait){
+ .scenery:is([data-place=doctor],[data-place=waiting],[data-place=workroom],[data-place=ledger],[data-place=gate],[data-place=wedding],[data-place=bedside],[data-place=street],[data-place=clinic],[data-place=priest],[data-place=boys],[data-place=powders]){
+   width:159vw;top:43%;box-shadow:0 0 42px 12px #36202c
+ }
+ .scenery[data-place=doctor]{width:118vw}
+ .screen{background:radial-gradient(ellipse,#60374a,#211722 79%)}
+ .screen .telling:not([data-dialogue]) .line{margin-inline:auto}
+ .screen .step{gap:.4em;bottom:.6rem;right:4%}
+ .screen .step button{padding:.52em .7em}
+}
+@media(max-height:500px){.screen .step button{min-height:34px;padding:.3em .7em}}
+.screen .book-panel details>summary{display:none}
+.screen .book-panel details>label{margin-top:0}
+.screen .book-panel details>button{margin:auto}
+.screen .book-panel .dismiss{min-width:55%}
+.screen .tools .hear{font-size:21px}
+.screen .telling[data-advice] .reaction{order:-1}
+.screen .telling[data-advice]{display:flex;flex-direction:column;justify-content:center}
+.screen .telling[data-advice] .line{min-height:1em}
+.screen[data-opening] .telling{display:none}

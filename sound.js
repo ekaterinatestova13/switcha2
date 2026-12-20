@@ -116,7 +116,7 @@ function createRoomSound(settings) {
 
   function updateLevels() {
     updateViolinVolume();
-    purr(catClose);
+    purr(catClose);doves(atCafe);
     for(const a of [score,dialogueSample,musicSample,reading,narration,violin,purring]) a.muted=!settings.sound;
     narration.volume = settings.sound ? settings.mix.voice / 100 : 0;
     dialogueSample.volume = narration.volume;
@@ -312,6 +312,16 @@ function createRoomSound(settings) {
       oscillator.stop(start + duration + .02);
   }
 
+  const coo=new Audio('assets/doves.wav');
+  coo.loop=true;
+  let atCafe=false;
+  function doves(value){
+    atCafe=value;
+    coo.volume=settings.mix.nature/100*.47;
+    if(active && value && settings.sound && coo.volume && !document.hidden)void coo.play().catch(()=>{});
+    else coo.pause();
+  }
+  document.addEventListener('visibilitychange',()=>doves(atCafe));
   const purring=new Audio('assets/purring.mp3');
   purring.loop=true;
   let catClose=false;
@@ -425,7 +435,7 @@ function createRoomSound(settings) {
     }
   }
 
-  return { play, purr, refresh, start, stop, locate, setAuthor, preview, stopPreview, readLine, stopReading: () => reading.pause(),
+  return { play, doves, purr, refresh, start, stop, locate, setAuthor, preview, stopPreview, readLine, stopReading: () => reading.pause(),
     canNarrate: () => settings.sound && settings.mix.voice > 0,
     canPlayEffects: () => settings.sound && settings.mix.effects > 0 && context?.state === 'running' };
 }

@@ -19,7 +19,8 @@ const places={
   bedside:'village-bedside',clinic:'village-clinic',river:'village-riverbank',
   gate:'village-fiddle',dawn:'village-dawn-fiddle'
 };
-for(const key of ['street','porch','leeches','powders','ledger','coffin','procession','priest']) places[key]='village-'+key;
+for(const key of ['waiting','doctor','boys','lone','street','porch','leeches','powders','ledger','coffin','procession','priest']) places[key]='village-'+key;
+places.ledger='village-accounts';
 const locations=['lane','wedding','bedside','clinic','bedside','lane','river','gate','gate','dawn','dawn'];
 const asset=place=>'../../assets/'+places[place]+'.jpg';
 let musicHold=false, previousStage='', lateral=0, lookFrom=null;
@@ -49,14 +50,78 @@ let progress = 0;
 let saved = 0;
 const responses = new Map();
 
+// The choice changes the reader's candle count, never Chekhov's prose.
 const suggestions = {
-  2: ['Ротшильд', ['Скажите ему, что вам обидно.', 'Помолчите. Может быть, он сам услышит.'],
-    ['Мне обидно, Яков. Я тоже играю как умею.', 'Ротшильд опускает флейту. На миг в зале слышны одни шаги.']],
-  5: ['Яков', ['Спросите Марфу про вербу.', 'Дайте ей самой договорить.'],
-    ['Марфа, а верба ещё стоит там, у реки?', 'Яков задерживается у постели. Марфа вспоминает речку и маленькую девочку.']],
-  9: ['Яков', ['Позовите его поближе.', 'Сыграйте ему ещё раз.'],
-    ['Подойди, Ротшильд. Послушай, какая у неё нынче мелодия.', 'Яков берёт скрипку. Ротшильд остаётся у калитки и слушает.']],
+  2: ['Ротшильд','Яков обидел меня. Как мне ответить?',
+    ['Скажите ему, что уважаете его талант.', 'Потребуйте, чтобы Якова прогнали из оркестра.'],0,
+    'Ротшильд говорит об уважении к таланту Якова.'],
+  5: ['Яков','Марфа спрашивает, помню ли я ту вербу. Что мне сказать?',
+    ['Помню. И дочку нашу помню.', 'Это тебе мерещится.'],1,
+    'Как ни старался Яков, вспомнить ни девочку, ни вербу ему не удалось.'],
+  9: ['Яков','Ротшильд боится подойти. Как мне его окликнуть?',
+    ['Подойди, ничего. Подойди!', 'Уходи, сегодня я не играю.'],0,
+    'На этот раз Яков ласково зовёт Ротшильда к себе.']
 };
+const markerKey='svecha-violin-ribbon-2';
+let losses=0;
+const panel=find('.book-panel');
+const extras=find('.extras');
+function clearPanel(){
+  const tools=extras.querySelector('details');if(tools){tools.hidden=true;find('.tools').append(tools);}
+  panel.hidden=true;
+  musicHold=false;
+  document.body.style.overflow='';
+  soundAt();
+}
+function showPanel(title,copy,button='Продолжить'){
+  panel.querySelector('h2').textContent=title;
+  panel.querySelector('p').textContent=copy;
+  const tools=extras.querySelector('details');if(tools){tools.hidden=true;find('.tools').append(tools);}
+  extras.replaceChildren();
+  panel.hidden=false;
+  const dismiss=find('.dismiss');
+  dismiss.textContent=button;
+  dismiss.onclick=clearPanel;
+  dismiss.focus({preventScroll:true});
+  document.body.style.overflow='hidden';
+}
+function extra(label,act){
+  const button=document.createElement('button');
+  button.textContent=label;button.onclick=act;extras.append(button);
+}
+function ribbon(){
+  try{
+    localStorage.setItem(markerKey,JSON.stringify({role,id:scenes[index].id,index,answers:[...responses].map(([n,r])=>[scenes[n].chapter,r.option])}));
+    return true;
+  }catch{return false;}
+}
+function pauseBook(){
+  const stored=ribbon();
+  musicHold=true;soundAt();
+  showPanel(stored?'Закладка на месте':'Пауза',stored?'Вернуться к этому месту можно с обложки в этом браузере.':'Браузер запретил сохранение. Можно продолжить в этой вкладке.');
+  const tools=find('.tools details');
+  extras.append(tools);tools.hidden=false;tools.open=true;
+}
+function home(){
+  if(parent===window)location.href='../../';
+  else notify('svecha:home');
+}
+find('.home').onclick=home;
+find('.mark').onclick=pauseBook;
+function scoreTitle(){
+  return {wedding:'Свадебный танец',procession:'Похоронная процессия',solo:'Последняя мелодия'}[playingScore]||'Звуки городка';
+}
+let playingScore='';
+function countLights(){
+  losses=[...responses.values()].filter(r=>!r.correct).length;
+  candles.forEach((c,i)=>c.classList.toggle('out',i<losses));
+  find('.candles').setAttribute('aria-label','Свечей горит: '+(3-losses));
+  if(losses>saved){saved=losses;notify('svecha:rothschild-progress',{stages:losses});}
+}
+function wrongEnding(){
+  if(parent!==window)notify('svecha:alternative');
+  else {sessionStorage.removeItem(readingPlace);location.href='../../?ending=author&role='+role;}
+}
 
 function notify(type, data={}) {
   if (parent!==window) parent.postMessage({type,...data}, location.origin);
@@ -90,10 +155,19 @@ function readStory(source) {
       if(n===2 && copy.startsWith('Яков никогда')) place='ledger';
       if(n===3 && !beat) place='ledger';
       if(n===3 && beat) place='bedside';
-      if(n===4 && beat>=6) place='powders';
+      if(n===4){
+        if(/пьяв|пияв/.test(copy)) place='clinic';
+        else if(beat<2||actor==='Яков') place='waiting';
+        else if(actor==='Фельдшер'||beat===2)place='doctor';
+        else place='clinic';
+      }
       if(n===5 && /обмыли|кладбищ/.test(copy)) place='procession';
-      if(n===6 && (actor||beat>=2)) place='street';
+      if(n===6)place=copy.startsWith('Ротшильд помертвел')?'boys':actor||beat>=2?'street':'lone';
       if(n===8) place=beat===0?'bedside':beat===1?'powders':'porch';
+      const choice=suggestions[n];
+      if(choice && ((n===2&&actor==='Ротшильд')||(n===5&&copy.includes('мерещится'))||(n===9&&copy.includes('Подойди, ничего')))){
+        scenes.push({chapter:n,place,text:choice[1],choice});
+      }
       if(n===10) place=copy.startsWith('И теперь')?'dawn':'priest';
       // Split only at actual changes of narrator, speech and inner monologue.
       const segments=actor?[...item.children].map(node=>[node.textContent,node.matches('.speech')?actor:'']):
@@ -103,16 +177,16 @@ function readStory(source) {
         const text=part.trim().replace(/^—\s*/,'');
         if(!text)continue;
         if(actor&&!who){attribution.push(text);continue;}
-        for(const passage of chunks(text,who?115:innerWidth<600?170:258)){
+        for(const passage of chunks(text,who?100:170)){
           scenes.push({chapter:n,place,actor:who,thought,text:passage});
         }
       }
       if(attribution.length) scenes.at(-1).aside=attribution.join(' ');
     }
-    const choice=suggestions[n];
-    if(choice) scenes.push({chapter:n,place:n===2?'wedding':n===5?'bedside':place,text:'Что подскажете?',choice});
+
   }
   scenes.push({chapter:11,place:'dawn',text:'За окном уже светает. Пора закрыть книгу.'});
+  scenes.forEach((scene,i)=>scene.id=scene.chapter+'-'+i);
   for(let beginning=0;beginning<scenes.length;){
     let ending=beginning+1;
     while(ending<scenes.length && scenes[ending].place===scenes[beginning].place) ending++;
@@ -128,7 +202,7 @@ function readStory(source) {
 const faces={
   workroom:{Яков:[.195,.19]},wedding:{Яков:[.29,.34],Ротшильд:[.69,.418]},
   bedside:{Яков:[.55,.411],Марфа:[.436,.428]},
-  clinic:{Фельдшер:[.228,.34],Яков:[.861,.492]},
+  waiting:{Яков:[.675,.45]},doctor:{Фельдшер:[.47,.262]},clinic:{Фельдшер:[.228,.34],Яков:[.861,.492]},
   powders:{Фельдшер:[.393,.34],Яков:[.686,.425]},
   street:{Яков:[.421,.31],Ротшильд:[.654,.304]},river:{Яков:[.16,.43]},
   gate:{Яков:[.215,.331],Ротшильд:[.721,.298]},priest:{Яков:[.349,.43],Батюшка:[.532,.374]},
@@ -150,16 +224,18 @@ function composeFrame(){
   const {clientWidth:w,clientHeight:h}=scenery;
   const anchor=activeMouth;
   const zoom=reduced.matches?1:1.02+progress*.105+(anchor ? .095 : 0);
-  const x=anchor?.[0]??.5;
+  const current=scenes[index];
+  const focus=current.choice?faces[current.place]?.[current.choice[0]]:null;
+  const x=anchor?.[0]??focus?.[0]??({ledger:.26,doctor:.595,waiting:.66,workroom:.54}[current.place]??.5);
   const side=x>.5?.63:.37;
-  const limit=(w*zoom-innerWidth)/2;
+  const limit=Math.max(0,(w*zoom-innerWidth)/2);
   const pan=Math.min(limit,Math.max(-limit,(.5-x)*w*zoom+(anchor?side-.5:0)*innerWidth-lateral*w/100));
-  const tilt=Math.min((h*zoom-screen.offsetHeight)/2,progress*h*.042);
+  const tilt=Math.max(0,Math.min((h*zoom-screen.offsetHeight)/2,progress*h*.042));
   scenery.style.transform='translate('+pan+'px,'+(-tilt)+'px) scale('+zoom+')';
   if(!anchor) return;
   const mx=innerWidth*.5+(x-.5)*w*zoom+pan;
-  const my=screen.offsetHeight*.5+(anchor[1]-.5)*h*zoom-tilt;
-  const top=Math.max(my+34,screen.offsetHeight*(innerWidth<700?.59:.56));
+  const my=scenery.offsetTop+(anchor[1]-.5)*h*zoom-tilt;
+  const top=Math.min(screen.offsetHeight-Math.max(56,telling.offsetHeight)-62, Math.max(my+26,screen.offsetHeight*(innerWidth<700?.56:.53)));
   const width=Math.min(innerWidth*.84,420);
   const left=Math.max(innerWidth*.06,Math.min(innerWidth*.94-width,mx-width*(x>.5?.76:.24)));
   telling.style.setProperty('--box-x',left+'px');
@@ -210,39 +286,73 @@ function showText(text) {
   printing=requestAnimationFrame(write);
 }
 
+new ResizeObserver(requestPaint).observe(telling);
 function choose(data, sceneIndex){
   prompts.replaceChildren();
-  if(!data) return;
-  const [actor,options,results]=data;
-  for(const [option,text] of options.entries()){
+  const face=find('.reaction');
+  face.hidden=!data;
+  telling.toggleAttribute('data-advice',!!data);
+  if(!data)return;
+  const [actor,,options,right,fact]=data;
+  face.dataset.actor=actor;
+  const result=responses.get(sceneIndex);
+  face.dataset.result=result?result.correct?'yes':'no':'ask';
+  face.textContent=result?result.correct?'Верно · все огни на месте':'Мимо · одна свеча погасла':'Ваш совет';
+  if(result){
+    if(losses>=3)extraEnding();
+    return;
+  }
+  options.forEach((text,option)=>{
     const button=document.createElement('button');
-    button.type='button';
-    button.textContent=text;
+    button.type='button';button.textContent=text;
     button.onclick=()=>{
-      const role=option===0?actor:'';
-      responses.set(sceneIndex,{actor:role,text:results[option]});
-      frameSpeech(role,false);
-      showText(results[option]);
-      prompts.replaceChildren();
+      if(sceneIndex!==index||responses.has(index))return;
+      responses.set(index,{correct:option===right,text:fact,option});
+      countLights();showText(fact);choose(data,index);requestPaint();
+      if(option!==right){
+        find('.candles').animate([{scale:'1'},{scale:'1.65',offset:.27},{scale:'1.65',offset:.71},{scale:'1'}],{duration:1650});
+        touchWood();
+      }
+      save();
     };
     prompts.append(button);
-  }
+  });
 }
-
-function soundAt(chapter){
+function extraEnding(){
+  const exit=document.createElement('button');
+  exit.textContent='Все три погасли · К Чехову';
+  exit.onclick=wrongEnding;
+  prompts.append(exit);
+}
+let fadeFrame;
+function soundAt(){
   const place=scenes[index]?.place;
   const playing=soundEnabled&&!musicHold&&!screen.hasAttribute('data-opening')&&!document.hidden;
-  const song=place==='wedding'?'wedding':place==='procession'?'procession':['porch','gate','dawn'].includes(place)?'solo':'';
+  playingScore=place==='wedding'?'wedding':['procession','lone'].includes(place)?'procession':['porch','gate','dawn'].includes(place)?'solo':'';
+  const outside=['lane','street','boys','gate','porch','river','lone'].includes(place);
+  const levels={cart:ambientLevel*(outside?.59:.06),hens:natureLevel*(outside?.19:.022),
+    fire:ambientLevel*(['bedside','ledger','workroom','priest'].includes(place)?.65:0),
+    glass:effectsLevel*(['clinic','doctor','waiting','powders'].includes(place)?.66:0)};
+  const targets=[];
   for(const [id,player] of Object.entries(audio)){
-    const ambient=id==='hens'||id==='cart';
-    const volume=ambient?(id==='hens'?natureLevel*.38:ambientLevel*.55):musicLevel*.55;
-    const wanted=ambient?place==='lane':song===id && music;
-    player.muted=!playing||!wanted||volume===0;
-    player.volume=volume;
-    if(!player.muted){
-      if(player.paused && (!player.ended||player.loop)) void player.play().catch(()=>{});
-    }else if(!player.paused)player.pause();
+    const target=levels[id]??(playingScore===id&&music?musicLevel*.55:0);
+    const silence=!playing||(!musicLevel&&!(id in levels))||(!target&&id in levels&&(!ambientLevel||!effectsLevel||!natureLevel));
+    if(silence){player.muted=true;player.pause();player.volume=0;continue;}
+    if(target&&player.paused){player.volume=0;void player.play().catch(()=>{});}
+    player.muted=false;
+    targets.push([player,player.volume,target]);
   }
+  cancelAnimationFrame(fadeFrame);
+  const at=performance.now();
+  function fade(now){
+    const t=ease(0,720,now-at);
+    for(const [player,from,target] of targets){
+      player.volume=from+(target-from)*t;
+      if(t===1&&!target)player.pause();
+    }
+    if(t<1)fadeFrame=requestAnimationFrame(fade);
+  }
+  fadeFrame=requestAnimationFrame(fade);
   if(audioContext) effectsBus.gain.value=playing?effectsLevel:0;
 }
 let ambientLevel=.55,natureLevel=.45,effectsBus;
@@ -257,7 +367,7 @@ function prepareEffects(){
 }
 
 function save(){
-  try {sessionStorage.setItem(readingPlace,String(Math.max(0,index)));}
+  try {sessionStorage.setItem(readingPlace,JSON.stringify({index,answers:[...responses].map(([n,r])=>[scenes[n].chapter,r.option])}));}
   catch { /* The story also works without storage. */ }
 }
 
@@ -279,20 +389,17 @@ function enter(next){
   telling.dataset.stage=scene.place;
   room.hidden=scene.place!=='workroom';
   const restored=responses.get(index);
-  const actor=restored?.actor||scene.actor||'';
+  const actor=scene.actor||'';
   frameSpeech(actor,scene.thought);
   find('.aside').textContent=scene.aside||'';
   showText(restored?.text||scene.text);
-  choose(restored?null:scene.choice,next);
+  choose(scene.choice,next);
   find('.abacus').hidden=!(scene.place==='ledger');
   find('.finish').hidden=scene.chapter!==11;
   find('.back').disabled=false;
   find('.forward').hidden=next===scenes.length-1;
-  const spent=scene.chapter>=11?3:2;
-  screen.toggleAttribute('data-dawn',spent===3);
-  for(let n=0;n<3;n++) candles[n].classList.toggle('out',n<spent);
-  find('.candles').setAttribute('aria-label','Свечей горит: '+(3-spent));
-  while(saved<spent) notify('svecha:rothschild-progress',{stages:++saved});
+  screen.toggleAttribute('data-dawn',scene.chapter===11);
+  countLights();
   soundAt(scene.chapter);
   save();
 }
@@ -302,12 +409,28 @@ function ease(from,to,value){
   return f*f*(3-2*f);
 }
 
+let lastHeight=screen.offsetHeight, lastPosition=null;
 function paint(){
   frame=undefined;
   if(!scenes.length || screen.hasAttribute('data-closing')) return;
-  const position=scrollY/(screen.offsetHeight*.83);
+  const currentHeight=screen.offsetHeight;
+  // Closing the reader can produce one last resize with a zero-height iframe.
+  if(!currentHeight) return;
+  if(lastPosition!==null&&currentHeight!==lastHeight){
+    scrollTo({top:lastPosition*currentHeight*.83,behavior:'instant'});
+  }
+  lastHeight=currentHeight;
+  const position=scrollY/(currentHeight*.83);
+  lastPosition=position;
   const walking=Math.max(0,position-openingLength);
-  const next=Math.max(0,Math.min(scenes.length-1,Math.floor(walking+.08)));
+  let next=Math.max(0,Math.min(scenes.length-1,Math.floor(walking+.08)));
+  const stop=scenes.findIndex((s,n)=>s.choice&&(!responses.has(n)||losses===3&&s.chapter===9));
+  if(stop>=0 && next>stop){
+    next=stop;lastPosition=openingLength+next+.01;
+    scrollTo({top:(openingLength+next+.01)*screen.offsetHeight*.83,behavior:'instant'});
+  }
+  find('.forward').disabled=next===stop;
+  if(!viewDetail.hidden && next!==index)closeDetail();
   const opening=position<openingLength;
   const wasOpening=screen.hasAttribute('data-opening');
   screen.toggleAttribute('data-opening',opening);
@@ -325,17 +448,21 @@ function paint(){
   picture.style.opacity=String(atlas);
   picture.style.mixBlendMode=dive>.64?'normal':'multiply';
   ink.style.setProperty('--ash', String(ash));
-  find('.paper-town').style.setProperty('--rise',atlas);
+
   composeFrame();
 }
 
 function navigate(step){
+  if(!panel.hidden){clearPanel();return;}
+  if(!viewDetail.hidden){closeDetail();return;}
+  if(step>0&&find('.forward').disabled)return;
 
   if(screen.hasAttribute('data-opening') && step>0) {
     window.scrollTo({top:(openingLength+.018)*screen.offsetHeight*.83,behavior:reduced.matches?'instant':'smooth'});
     return;
   }
   soundAt(scenes[index]?.chapter);
+  if(step<0 && screen.hasAttribute('data-opening')){if(parent===window)home();else notify('svecha:cabinet');return;}
   if(step<0 && index===0) {
     window.scrollTo({top:0,behavior:'instant'});
     return;
@@ -348,19 +475,17 @@ function navigate(step){
 function clickAbacus(){
   if(!soundEnabled || !effectsLevel) return;
   prepareEffects();
-  for(let tick=0;tick<6;tick++){
-    const seed=audioContext.createBuffer(1,.052*audioContext.sampleRate,audioContext.sampleRate);
-    const samples=seed.getChannelData(0);
-    const pitch=520+tick*49;
-    for(let i=0;i<samples.length;i++){
-      const time=i/audioContext.sampleRate;
-      samples[i]=.11*(Math.sin(time*2*Math.PI*pitch)+.32*(Math.random()*2-1))*Math.exp(-time*110);
-    }
-    const source=audioContext.createBufferSource();
-    source.buffer=seed;
-    source.connect(effectsBus);
-    source.start(audioContext.currentTime+tick*.072);
+  const seed=audioContext.createBuffer(1,.052*audioContext.sampleRate,audioContext.sampleRate);
+  const samples=seed.getChannelData(0);
+  const pitch=520;
+  for(let i=0;i<samples.length;i++){
+    const time=i/audioContext.sampleRate;
+    samples[i]=.11*(Math.sin(time*2*Math.PI*pitch)+.32*(Math.random()*2-1))*Math.exp(-time*110);
   }
+  const source=audioContext.createBufferSource();
+  source.buffer=seed;
+  source.connect(effectsBus);
+  source.start(audioContext.currentTime);
 }
 
 function touchWood(){
@@ -405,7 +530,18 @@ screen.addEventListener('pointermove',event=>{
 });
 for(const event of ['pointerup','pointercancel','lostpointercapture']) screen.addEventListener(event,()=>{lookFrom=null;});
 
-find('.abacus').onclick=clickAbacus;
+find('.abacus').onclick=()=>{
+  showPanel('Счёты Якова','Тысяча рублей под четыре процента. Переложите четыре костяшки по десять рублей.');
+  const rail=document.createElement('div');rail.className='rail';
+  extras.append(rail);
+  let total=0;
+  for(let i=0;i<4;i++){
+    const bead=document.createElement('button');bead.setAttribute('aria-label','Прибавить десять рублей');
+    bead.onclick=()=>{bead.disabled=true;bead.classList.add('counted');clickAbacus();total+=10;
+      panel.querySelector('p').textContent=total<40?total+' рублей. Ещё '+(4-total/10)+' из четырёх.':'Сорок рублей процентов. Яков и эти деньги записал в убыток, хотя никогда их не получал.';};
+    rail.append(bead);
+  }
+};
 find('.forward').onclick=()=>navigate(1);
 find('.back').onclick=()=>navigate(-1);
 function displaySound(){
@@ -426,10 +562,8 @@ find('.mix').hidden=parent===window;
 find('.mix').onclick=()=>notify('svecha:mixer');
 document.addEventListener('pointerdown',()=>soundAt(scenes[index]?.chapter),{passive:true});
 find('.hear').onclick=()=>{
-  music=!music;
-  musicHold=false;
-  find('.hear').setAttribute('aria-pressed',String(music));
-  soundAt(scenes[index]?.chapter);
+  showPanel(scoreTitle(),playingScore?'Инструментальная миниатюра для игры «Свеча» · синтезированная запись.':'Слышны только звуки окружающего мира. Музыка появится по ходу рассказа.');
+  extra(music?'Выключить музыку':'Включить музыку',()=>{music=!music;clearPanel();});
 };
 find('.reveal').onclick=()=>{
   cancelAnimationFrame(printing);
@@ -449,12 +583,13 @@ find('.finish').onclick=()=>{
   musicHold=true;soundAt(11);
   find('.finish').disabled=true;
   setTimeout(()=>{
-  try {sessionStorage.removeItem(readingPlace);} catch {}
+  try {sessionStorage.setItem(readingPlace+'-last',sessionStorage.getItem(readingPlace));sessionStorage.removeItem(readingPlace);localStorage.removeItem(markerKey);} catch {}
   if(parent===window) location.href='../../index.html?finish=violin';
   else notify('svecha:rothschild-finished',{completed:true});
   },reduced.matches?0:2110);
 };
 document.addEventListener('keydown',event=>{
+  if(!panel.hidden){if(event.key==='Escape')clearPanel();return;}
   if(event.target.matches('input,button,summary,a')) return;
   if(event.key==='ArrowRight' || event.key==='ArrowLeft'){
     event.preventDefault();
@@ -479,7 +614,7 @@ window.addEventListener('message', event=>{
     natureLevel=(event.data.nature??45)/100;
     ambientLevel=(event.data.ambient??55)/100;
     displaySound();
-    musicHold=false;
+    musicHold=!panel.hidden&&panel.querySelector('h2').textContent.includes('Закладка');
     musicLevel=(event.data.music??42)/100;
     effectsLevel=(event.data.effects??70)/100;
     find('.hear').setAttribute('aria-pressed',String(music));
@@ -504,11 +639,20 @@ fetch('index.html').then(response=>{
     musicLevel=(pref.music??60)/100;effectsLevel=(pref.effects??70)/100;
     natureLevel=(pref.nature??45)/100;ambientLevel=(pref.ambient??55)/100;
     speed.value=localStorage.getItem('svecha-village-speed')??44;
-    restore=Number(sessionStorage.getItem(readingPlace))||0;
+    const marked=new URLSearchParams(location.search).has('resume');
+    const data=JSON.parse((marked?localStorage.getItem(markerKey):sessionStorage.getItem(readingPlace))||'null');
+    restore=data?.index||0;
+    for(const [chapter,option] of data?.answers||[]){
+      const n=scenes.findIndex(s=>s.chapter===chapter&&s.choice);
+      if(n<0||![0,1].includes(option))continue;
+      const choice=scenes[n].choice;
+      responses.set(n,{option,text:choice[4],correct:choice[3]===option});
+    }
+    countLights();
   }catch { /* The story starts on its first page. */ }
   if(!Number.isFinite(restore)||restore<0) restore=0;
   if(restore) window.scrollTo({top:(openingLength+Math.min(restore,scenes.length-1))*screen.offsetHeight*.83,behavior:'instant'});
   displaySound();paint();
 }).catch(()=>{
-  showText('Не удалось открыть страницы. Можно открыть рассказ через меню «Чтение».');
+  showText('Не удалось открыть страницы. Обновите страницу.');
 });

@@ -354,6 +354,7 @@ function createFortune() {
     const file = exportFile;
     if (!file) return;
     const status = get('export-status');
+    if (panel.classList.contains("oracle")) return;
     if (typeof window.showSaveFilePicker === 'function') {
       event.preventDefault();
       try {
@@ -401,7 +402,7 @@ function createFortune() {
       const deck = decks.get(session.key);
       [text, location] = drawRandomExcerpt(session, deck);
       fileSuffix = 'zhrebiy-' + (deck.last + 1);
-      submit.textContent = 'Перелистнуть';
+      submit.textContent = 'Ещё предсказание';
       try {
         localStorage.setItem(fortuneDeckKey(session.key), JSON.stringify(deck));
       } catch {
@@ -459,7 +460,7 @@ function createFortune() {
     get('redraw').hidden = !random;
     apply.page.disabled = true;
     apply.line.disabled = true;
-    submit.textContent = random ? 'Открыть наугад' : 'Открыть карточку';
+    submit.textContent = random ? 'Открыть предсказание' : 'Открыть карточку';
     submit.disabled = true;
     get('position').textContent = '';
     get('guide').hidden = Boolean(excerptBook);

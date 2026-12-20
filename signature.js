@@ -6,6 +6,11 @@ function makeAutograph(root,sound,accept) {
   const layouts=[['йцукенгшщзхъ','фывапролджэ','ячсмитьбюё'],['qwertyuiop','asdfghjkl','zxcvbnm'],['1234567890','-_.@!?#&','()/+,:']];
   let layout=0, caps=true;
   const carriage=find('.type-carriage');
+  function advance(){
+    const n=input.value.length;
+    carriage.style.setProperty('--shift',(Math.min(n,24)*-.24)+'%');
+    carriage.style.setProperty('--letter',Math.min(2.4,58/Math.max(1,n))+'cqw');
+  }
   function strike(returning=false) {
     sound.play(returning?'carriage':'key');
     carriage.getAnimations().forEach(animation=>animation.cancel());
@@ -16,7 +21,7 @@ function makeAutograph(root,sound,accept) {
         {duration:returning?430:95,easing:'ease-out'}
       );
     }
-    carriage.style.setProperty('--advance',Math.min(input.value.length,24));
+    advance();
   }
   const redraw=()=>{
     keys.replaceChildren();
@@ -44,7 +49,7 @@ function makeAutograph(root,sound,accept) {
             else if(input.value.length-z+a<input.maxLength) input.setRangeText(glyph,a,z,'end');
             caps=!input.value;
           }
-          input.focus({preventScroll:true});
+          advance();input.focus({preventScroll:true});
           redraw();
         });
         group.append(b);
@@ -66,6 +71,8 @@ function makeAutograph(root,sound,accept) {
     caps=!input.value;
     if(asking) document.body.append(dialog);
     redraw();
+    carriage.querySelector('.paper-label').textContent=asking?'Ваш вопрос книге':'Назови себя';
+    advance();
     dialog.showModal();
     input.focus({preventScroll:true});
   }
