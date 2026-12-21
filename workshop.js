@@ -410,7 +410,7 @@ function createWorkshop({ settings, sound, onSelect, onSave, onFinish, onReturnT
     ui['work-title'].focus({ preventScroll: true });
     onFinish();
     if(key==='violin'){
-      void sound.start().then(()=>{if(ui.experience.dataset.phase==='dawn')sound.readLine('assets/voices/goodnight.wav');});
+      void sound.start().then(()=>{if(ui.experience.dataset.phase==='dawn')sound.readSessionLine('goodnight');});
     }
   }
 

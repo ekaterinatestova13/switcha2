@@ -236,8 +236,13 @@ function renderHeader() {
 }
 
 function setPhase(phase) {
+  const previous = scene.dataset.phase;
   if (phase !== 'promenade') coast.leave();
+  if (previous === 'briefing' && phase !== 'briefing') sound.stopReading();
   scene.dataset.phase = phase;
+  if (previous !== 'briefing' && phase === 'briefing' && scene.dataset.author === 'chekhov') {
+    sound.readSessionLine('portrait');
+  }
   if (scene.dataset.author === 'chekhov') sound.setAuthor(phase === 'dawn' ? 'dawn' : phase==='promenade'?'alley':'chekhov');
   endSession.hidden = phase === 'ritual' || phase === 'dawn';
   quietEnding.hidden = true;
@@ -1287,7 +1292,7 @@ function alternativeEnding(){
   label();
   document.body.append(dialog);
   dialog.showModal();
-  void sound.start().then(()=>{if(dialog.open)sound.readLine('assets/voices/'+key+'.wav');});
+  void sound.start().then(()=>{if(dialog.open)sound.readSessionLine(key);});
   dialog.onclose=()=>{dialog.remove();sound.stopReading();};
   dialog.querySelector('.again').onclick=()=>{dialog.close();workshop.chooseBook('violin');};
   dialog.querySelector('.return').onclick=()=>dialog.close();

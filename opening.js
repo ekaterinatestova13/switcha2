@@ -31,6 +31,7 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
   const stops = [0,.078,.2,.34,.47,.54,.697,.798,.932,1];
   let progress = 0, pointerX = 0, pointerY = 0;
   let lit = false, taken = false, signed = false, signing = false;
+  let portraitVoiceActive = false;
   let frame, penFrame, pickup, approachFrame;
   const autograph = makeAutograph(opening,sound,signPact);
   const ramp = (a,b) => easeBetween(progress,a,b);
@@ -140,6 +141,12 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
   function distance() {
     return Math.max(1,(opening.offsetHeight-stage.offsetHeight)*(signed ? 1 : 5));
   }
+  function syncPortraitVoice(visible) {
+    if (portraitVoiceActive === visible) return;
+    portraitVoiceActive = visible;
+    if (visible) sound.readSessionLine('portrait');
+    else sound.stopReading();
+  }
   let lastStageHeight=stage.offsetHeight;
   function readScroll() {
     // When the mobile address bar or keyboard changes the viewport, keep the same shot.
@@ -151,6 +158,7 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
     if (signing) return goTo(.2,true);
     const previous = progress;
     progress = Math.max(0,Math.min(signed ? 1 : .2, window.scrollY/distance()));
+    syncPortraitVoice(signed && progress >= .433 && progress < .58);
     if (previous > 0 && !progress && !signing) return onReset();
     if (signed && progress >= .9998) {
       cancelAnimationFrame(penFrame);
@@ -247,6 +255,7 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
     penFrame=requestAnimationFrame(stroke);
   }
   function reset() {
+    syncPortraitVoice(false);
     clearTimeout(pickup);
     cancelAnimationFrame(approachFrame);
     approachFrame=0;
@@ -310,7 +319,11 @@ function createOpeningJourney({ opening, sound, onEnter, onReset }) {
   still.addEventListener('change',requestPaint);
   document.addEventListener('visibilitychange',requestPaint);
   requestPaint();
-  return {light,reset,resume,pause:requestPaint};
+  function pause() {
+    syncPortraitVoice(false);
+    requestPaint();
+  }
+  return {light,reset,resume,pause};
 }
 
 

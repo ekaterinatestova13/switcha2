@@ -345,6 +345,10 @@ function createRoomSound(settings) {
     void reading.play().catch(() => {});
   }
 
+  function readSessionLine(key) {
+    readLine(`assets/voices/${key}.wav?v=minimax1`);
+  }
+
   function play(action, delay = 0) {
     if (!settings.sound) return;
     if (action === 'intro') {
@@ -440,7 +444,7 @@ function createRoomSound(settings) {
     }
   }
 
-  return { play, currentScore:()=>author, terrace, purr, refresh, start, stop, locate, setAuthor, preview, stopPreview, readLine, stopReading: () => reading.pause(),
+  return { play, currentScore:()=>author, terrace, purr, refresh, start, stop, locate, setAuthor, preview, stopPreview, readLine, readSessionLine, stopReading: () => reading.pause(),
     canNarrate: () => settings.sound && settings.mix.voice > 0,
     canPlayEffects: () => settings.sound && settings.mix.effects > 0 && context?.state === 'running' };
 }

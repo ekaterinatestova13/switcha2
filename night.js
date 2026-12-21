@@ -411,7 +411,7 @@ function createPromenade({scene,sound,rewind,renderStop,openCard,closeCard,shelf
     const audible=sound.canNarrate();
     if(audible){
       reading.addEventListener('ended',finishLine);
-      sound.readLine('assets/voices/'+trackKey+'.wav?v=night2');
+      sound.readSessionLine(trackKey);
     }
     if(!guest) painter.speak(key,audible);
     speechTimer=setTimeout(finishLine,voiceCues[trackKey].length*1000/speechRate+(audible?950:100));
